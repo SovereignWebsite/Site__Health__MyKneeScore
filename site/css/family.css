@@ -3,3 +3,5 @@
 .family-bar a { color:inherit; text-decoration:none; margin:0 0.6rem; }
 .family-bar a[aria-current="page"] { font-weight:700; }
 .family-bar a:hover { text-decoration:underline; }
+/* On the seed's pages (start, agents, admin, policy), the seed's "Sovereign Website" corner menu sits below the bar. */
+.family-bar ~ .family-credit { --family-top: 4rem; }
