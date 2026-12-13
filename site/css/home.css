@@ -590,3 +590,6 @@
   #resultDial { --value: 0; }
   .holistic-note { margin-top:0.9rem; color:var(--text-muted); }
 
+
+  /* The Drive panel sits on the dark result card: its Privacy link takes the footer's link colour. */
+  .drive-keep a { color: var(--gold-pale); }
