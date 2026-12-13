@@ -1,6 +1,9 @@
-// Google sign-in and Google Drive for the Short Knee Score result screen. Each result the person chooses to save goes
-// to a spreadsheet in their own Google Drive through the template's drive-store.mjs (unchanged copy); nothing goes to
-// this site. Hidden until config.clientId is set and the page is served from config.origin.
+// Google sign-in and Google Drive for the Short Knee Score. When the test opens, the person is asked once to sign in
+// with Google (one consent: who they are, the site's hidden app data folder and only the files this site makes; Dinis,
+// 13 Dec 2026), or to go on without saving, as on the original site. Signed in, each result is saved at the end to a
+// spreadsheet in their own Google Drive through the template's drive-store.mjs (unchanged copy), and their earlier
+// saved scores are listed; nothing goes to this site. Not signed in, the result screen still offers "Continue with
+// Google and save". Hidden unless config.clientId is set and the page is served from config.origin.
 import { config } from './config.js';
 import { questions } from './short-knee-score.mjs';
 import { scoreOf } from './score.mjs';
@@ -20,16 +23,24 @@ const MESSAGES = {
 const box = document.getElementById('driveBox');
 const form = document.getElementById('kneeForm');
 const result = document.getElementById('result');
+const app = document.getElementById('quizApp');
+const gate = document.getElementById('driveGate');
 
-if (box && form && config.clientId && location.origin === config.origin) start();
+if (box && form && app && gate && config.clientId && location.origin === config.origin) start();
 
 async function start() {
   const btn = document.getElementById('driveSave');
   const msg = document.getElementById('driveMsg');
   const list = document.getElementById('driveHistory');
+  const intro = document.getElementById('driveIntro');
+  const gateBtn = document.getElementById('driveGateGo');
+  const gateSkip = document.getElementById('driveGateSkip');
+  const gateMsg = document.getElementById('driveGateMsg');
+  const gateTitle = document.getElementById('driveGateTitle');
+  const label = btn.textContent;
+  const gateLabel = gateBtn.textContent;
   const say = (t) => { msg.textContent = t; };
-  const label = btn.textContent; // restored after a blocked window's "Continue with Google"
-  let store, signedIn = false, savedFor = null;
+  let store, user = null, skipped = false, savedFor = null;
   try {
     const [{ createDriveStore }, { loadGis }] = await Promise.all([import('./drive-store.mjs'), import('./gis.mjs')]);
     await loadGis();
@@ -57,30 +68,79 @@ async function start() {
     }));
     list.hidden = items.length === 0;
   }
-  // A new result can be saved once; a retake makes a new one.
-  new MutationObserver(() => { if (!result.classList.contains('show')) { savedFor = null; btn.disabled = false; } })
-    .observe(result, { attributes: true, attributeFilter: ['class'] });
+  function signedInView() {
+    intro.textContent = `Signed in with Google${user && user.name ? ` as ${user.name}` : ''}. Your results are saved to a spreadsheet in your own Google Drive, never to us.`;
+    btn.hidden = true;
+  }
+  // Sign in and set up Drive. signIn() asks Google before its first await, so the window opens from the tap (Safari).
+  function connect() {
+    return store.signIn().then((me) => { user = me; return store.grantDrive(); }).then(signedInView);
+  }
+  const errorText = (err) => MESSAGES[err && err.code] || 'Google could not complete this. Check your connection and try again.';
 
-  btn.addEventListener('click', () => {
+  async function save() {
     const a = answers();
     if (!a || savedFor) return;
-    btn.disabled = true;
-    // signIn() asks Google before its first await, so the window opens from this tap (Safari).
-    const ready = signedIn ? Promise.resolve() : store.signIn().then(() => store.grantDrive()).then(() => { signedIn = true; });
-    ready.then(async () => {
-      say('Saving to your Google Drive...');
-      const item = { id: crypto.randomUUID().replace(/-/g, ''), savedAt: new Date().toISOString(), label: LABEL, answers: a };
+    const item = { id: crypto.randomUUID().replace(/-/g, ''), savedAt: new Date().toISOString(), label: LABEL, answers: a };
+    savedFor = item.id;
+    say('Saving to your Google Drive...');
+    try {
       await store.save(item);
-      savedFor = item.id;
-      btn.textContent = label;
       say('Saved to your Google Drive.');
       show(await store.history());
-    }).catch((err) => {
+    } catch (err) {
+      savedFor = null;
+      btn.hidden = false; btn.disabled = false; btn.textContent = label;
+      say(errorText(err));
+    }
+  }
+
+  // The sign-in step, in front of question 1, each time the test opens until the person signs in or skips.
+  function openGate() {
+    if (user || skipped || !gate.hidden) return;
+    gateMsg.textContent = '';
+    gateBtn.disabled = false; gateBtn.textContent = gateLabel;
+    app.classList.add('gating');
+    gate.hidden = false;
+    gateTitle.focus();
+  }
+  function closeGate() {
+    if (gate.hidden) return;
+    app.classList.remove('gating');
+    gate.hidden = true;
+    const h = app.querySelector('.q-slide.active .q-title');
+    if (h) h.focus();
+  }
+  new MutationObserver(() => {
+    if (app.classList.contains('open') && !app.hidden) openGate(); else closeGate();
+  }).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'] });
+  if (app.classList.contains('open')) openGate();
+
+  gateBtn.addEventListener('click', () => {
+    gateBtn.disabled = true;
+    gateMsg.textContent = '';
+    connect().then(closeGate).catch((err) => {
+      gateBtn.disabled = false;
+      gateBtn.textContent = err && err.code === 'popup_blocked' ? 'Continue with Google' : gateLabel;
+      gateMsg.textContent = errorText(err);
+    });
+  });
+  gateSkip.addEventListener('click', () => { skipped = true; closeGate(); });
+
+  // Signed in: the result is saved as soon as it shows. A retake makes a new one.
+  new MutationObserver(() => {
+    if (result.classList.contains('show')) { if (user) save(); }
+    else { savedFor = null; if (!user) { btn.disabled = false; btn.textContent = label; } }
+  }).observe(result, { attributes: true, attributeFilter: ['class'] });
+
+  // Not signed in at the start: the result screen's button signs in and saves in one go.
+  btn.addEventListener('click', () => {
+    if (!answers() || savedFor || user) return;
+    btn.disabled = true;
+    connect().then(save).catch((err) => {
       btn.disabled = false;
-      const code = err?.code;
-      // drive-store's codes (G17 v0.8.0 err.reason underneath): a blocked window gets a fresh tap on the same button.
-      btn.textContent = code === 'popup_blocked' ? 'Continue with Google' : label;
-      say(MESSAGES[code] || 'Google could not save this result. Check your connection and try again.');
+      btn.textContent = err && err.code === 'popup_blocked' ? 'Continue with Google' : label;
+      say(errorText(err));
     });
   });
 }

@@ -593,3 +593,11 @@
 
   /* The Drive panel sits on the dark result card: its Privacy link takes the footer's link colour. */
   .drive-keep a { color: var(--gold-pale); }
+
+  /* Sign in with Google at the start of the test (js/mks-drive.mjs): shown in front of question 1. */
+  .drive-gate { padding: clamp(2rem, 6vh, 4rem) 0; overflow-y: auto; flex: 1; }
+  .quiz-app.gating .q-stage { display: none; }
+  .drive-gate-text { margin: 0.4rem 0 1.4rem; color: var(--text-muted); line-height: 1.6; }
+  .drive-gate-text a { color: var(--green-ink); }
+  .drive-gate-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .drive-gate-msg { margin-top: 1rem; color: var(--text-muted); min-height: 1.4em; }

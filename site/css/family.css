@@ -5,3 +5,11 @@
 .family-bar a:hover { text-decoration:underline; }
 /* On the seed's pages (start, agents, admin, policy), the seed's "Sovereign Website" corner menu sits below the bar. */
 .family-bar ~ .family-credit { --family-top: 4rem; }
+@media (min-width: 900px) { .family-bar ~ .family-credit { --family-top: 2.4rem; } }
+/* The build's version strip (assets/sws-version.css, "vX: what changed  GitHub") joins the family bar's dark row
+   on wide screens, so there is no separate light row at the top (Dinis, 13 Dec 2026); on narrow screens it stays a
+   row of its own, in the bar's colours. */
+body > .sws-top { background: #0d2a21; color: #e8d9b0; border-bottom: 0; }
+@media (min-width: 900px) {
+  body > .sws-top { position: absolute; top: 0; right: 0; z-index: 50; padding: 0.3rem 1rem; }
+}

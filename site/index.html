@@ -217,6 +217,20 @@
     </div>
   </div>
 
+  <div class="drive-gate" id="driveGate" hidden>
+    <div class="wrap narrow">
+      <h2 class="q-title" id="driveGateTitle" tabindex="-1">Keep your results in your own Google Drive</h2>
+      <div class="q-card">
+        <p class="q-topic">Before you start &middot; optional</p>
+        <p class="drive-gate-text">Sign in with Google once and each result you get is saved to a spreadsheet in your own Google Drive, with your earlier scores beside it. Google asks one time for your name, email address and picture, and for access to only the files this site makes in your Drive and its own hidden app data folder. Nothing is sent to us. <a href="privacy.html">Privacy</a></p>
+        <div class="drive-gate-actions">
+          <button type="button" class="btn btn-gold" id="driveGateGo">Continue with Google</button>
+          <button type="button" class="btn btn-ghost-green" id="driveGateSkip">Continue without saving</button>
+        </div>
+        <p class="drive-gate-msg" id="driveGateMsg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
   <div class="q-stage">
     <div class="wrap">
       <form class="quiz-form" id="kneeForm">
@@ -406,7 +420,7 @@
         <div class="pdf-box">
           <p class="keep-title">Keep your results</p>
           <div class="drive-keep" id="driveBox" hidden>
-            <p class="pdf-note">Save this result to your own Google Drive, and see your earlier saved scores. It goes to a spreadsheet in your Drive, never to us. <a href="privacy.html">Privacy</a></p>
+            <p class="pdf-note"><span id="driveIntro">Save this result to your own Google Drive, and see your earlier saved scores. It goes to a spreadsheet in your Drive, never to us.</span> <a href="privacy.html">Privacy</a></p>
             <button type="button" class="btn btn-gold" id="driveSave">Continue with Google and save</button>
             <p class="pdf-note" id="driveMsg" role="status" aria-live="polite"></p>
             <ol class="pdf-note" id="driveHistory" hidden></ol>
