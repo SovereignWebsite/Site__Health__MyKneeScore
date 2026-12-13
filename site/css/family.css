@@ -1,0 +1,5 @@
+/* Health family bar (AgileCell__Service__Health family.md): the only family element above My Knee Score's own look. */
+.family-bar { background:#0d2a21; color:#e8d9b0; font:500 0.8rem/1.6 'Hanken Grotesk',sans-serif; text-align:center; padding:0.3rem 1rem; }
+.family-bar a { color:inherit; text-decoration:none; margin:0 0.6rem; }
+.family-bar a[aria-current="page"] { font-weight:700; }
+.family-bar a:hover { text-decoration:underline; }

@@ -12,9 +12,9 @@ test('the questions saved to Drive are the questions on the page', () => {
   for (const q of page) assert.deepEqual(q.options.map((o) => o.value), [10, 7.5, 5, 2.5, 0]);
 });
 
-test('the score kept with each Drive entry uses the page\'s own weights', () => {
-  const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
-  const block = html.match(/var weights = \{([\s\S]*?)\};/)[1];
+test('the score kept with each Drive entry uses the page\'s own weights (js/home-quiz.js)', () => {
+  const quiz = readFileSync(new URL('../site/js/home-quiz.js', import.meta.url), 'utf8');
+  const block = quiz.match(/var weights = \{([\s\S]*?)\};/)[1];
   const pageWeights = Object.fromEntries([...block.matchAll(/(q\d+):\s*(\d+)/g)].map((m) => [m[1], Number(m[2])]));
   assert.equal(Object.values(pageWeights).reduce((a, b) => a + b, 0), 100);
   const all = (v) => Object.fromEntries(Object.keys(pageWeights).map((k) => [k, v]));

@@ -16,4 +16,4 @@ SovereignWebsite/Site__Template__Health-Check dev at **c3697185967be94db7b7c7c0d
 site/js/config.js is this site's own: origin, storePrefix "mykneescore", titles, productName, sharing: false, and the label rule /^Short Knee Score$/ (a person's own data on the live site, Dinis 13 Dec 2026). clientId stays empty until this site's own client exists.
 
 ## Scoring
-Exactly as the original page's own code (`finish()` in site/index.html). Do not change the arithmetic.
+Exactly as the original page's own code (`finish()` in site/js/home-quiz.js, moved out of site/index.html unchanged except that bar widths are set directly rather than in style attributes, for the Content-Security-Policy). Do not change the arithmetic.
