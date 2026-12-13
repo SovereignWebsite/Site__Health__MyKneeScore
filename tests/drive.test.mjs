@@ -49,3 +49,12 @@ test('sharing is off in phase one: no shared report can be made', async () => {
   await assert.rejects(store.shareSnapshot({ id: 'fictional0004' }), (e) => e.code === 'disabled');
   assert.equal(config.sharing, false);
 });
+
+test('a blocked or closed Google window gives the codes mks-drive.mjs handles (G17 v0.8.0)', async () => {
+  const blocked = fakeGoogle();
+  blocked.env.gis.initTokenClient = (cfg) => ({ requestAccessToken: () => cfg.error_callback({ type: 'popup_failed_to_open' }) });
+  await assert.rejects(open(blocked.env).signIn(), (e) => e.code === 'popup_blocked');
+  const closed = fakeGoogle();
+  closed.env.gis.initTokenClient = (cfg) => ({ requestAccessToken: () => cfg.error_callback({ type: 'popup_closed' }) });
+  await assert.rejects(open(closed.env).signIn(), (e) => ['cancelled', 'consent'].includes(e.code));
+});

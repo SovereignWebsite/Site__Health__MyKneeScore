@@ -6,6 +6,17 @@ import { questions } from './short-knee-score.mjs';
 import { scoreOf } from './score.mjs';
 
 const LABEL = 'Short Knee Score';
+// This site's wording for drive-store's error codes (its own messages name the health check).
+const MESSAGES = {
+  popup_blocked: "Google's window was blocked. Tap Continue with Google to open it.",
+  cancelled: 'Sign-in was cancelled. Nothing was saved.',
+  consent: 'Google access was cancelled or not fully granted. Nothing was saved.',
+  drive_declined: 'Google signed you in without Drive access, which is needed to save. Try again and allow Drive.',
+  expired: 'Google access expired. Tap the button to sign in again.',
+  account_changed: 'The Google account changed. Tap the button to sign in again.',
+  busy: 'Still working on the last request. Wait a moment.',
+  unavailable: 'Google sign-in did not load. Check your connection, then reload the page.',
+};
 const box = document.getElementById('driveBox');
 const form = document.getElementById('kneeForm');
 const result = document.getElementById('result');
@@ -64,7 +75,10 @@ async function start() {
       show(await store.history());
     }).catch((err) => {
       btn.disabled = false;
-      say(err?.message || 'Google could not save this result. Try again.');
+      const code = err?.code;
+      // drive-store's codes (G17 v0.8.0 err.reason underneath): a blocked window gets a fresh tap on the same button.
+      if (code === 'popup_blocked') btn.textContent = 'Continue with Google';
+      say(MESSAGES[code] || 'Google could not save this result. Check your connection and try again.');
     });
   });
 }
