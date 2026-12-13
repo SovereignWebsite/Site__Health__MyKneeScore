@@ -31,6 +31,17 @@
   function esc(v) {
     return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  // Custom properties and widths from data-css-* attributes, set through element.style rather than style attributes,
+  // so the page needs no 'unsafe-inline' in its Content-Security-Policy (cl-1.security.semgrep MKS-1). Same values.
+  function cssVars(root) {
+    if (!root) return root;
+    [].forEach.call(root.querySelectorAll("[data-css-n],[data-css-value],[data-css-w]"), function (e) {
+      if (e.hasAttribute("data-css-n")) e.style.setProperty("--n", e.getAttribute("data-css-n"));
+      if (e.hasAttribute("data-css-value")) e.style.setProperty("--value", e.getAttribute("data-css-value"));
+      if (e.hasAttribute("data-css-w")) e.style.width = e.getAttribute("data-css-w") + "%";
+    });
+    return root;
+  }
   function toast(msg) {
     var t = document.createElement("div");
     t.className = "toast";
@@ -186,7 +197,7 @@
     return rows.map(function (b) {
       var lv = levelOfPct(b.pct);
       return '<div class="rp-bar"><span class="rp-bar-name">' + esc(b.label) + '</span>' +
-        '<span class="rp-bar-track"><span class="rp-bar-fill rp-' + lv + '" style="width:' + Math.max(0, Math.min(100, b.pct)) + '%"></span></span>' +
+        '<span class="rp-bar-track"><span class="rp-bar-fill rp-' + lv + '" data-css-w="' + Math.max(0, Math.min(100, b.pct)) + '"></span></span>' +
         '<span class="rp-bar-val">' + esc(b.value) + '</span></div>';
     }).join("");
   }
@@ -252,6 +263,7 @@
       document.body.appendChild(el);
     }
     el.innerHTML = reportHtml(d, name, when);
+    cssVars(el);
     var oldTitle = document.title;
     // The browser uses the title as the PDF file name
     document.title = "My Knee Score report - " + S.acronym + " - " + when.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -390,13 +402,13 @@
       } else if (q.type === "scale") {
         // 0 to 10 in one row (SK15), as on the old SK11 page
         var n = q.options.length;
-        html += '<div class="scale q-scale" role="radiogroup" aria-label="' + esc(q.text) + '" style="--n:' + n + '">';
+        html += '<div class="scale q-scale" role="radiogroup" aria-label="' + esc(q.text) + '" data-css-n="' + n + '">';
         q.options.forEach(function (o, k) {
           var id = name + "-" + k;
           html += '<input type="radio" name="' + name + '" id="' + id + '" value="' + esc(o.value) + '"' + (answers[q.id] === o.value ? " checked" : "") + '>' +
             '<label for="' + id + '" aria-label="' + esc(o.label) + '">' + esc(o.value) + '</label>';
         });
-        html += '</div><div class="scale-ends q-scale" style="--n:' + n + '"><span>' + esc(q.lowLabel || "Worst") + '</span><span>' + esc(q.highLabel || "Best") + '</span></div>';
+        html += '</div><div class="scale-ends q-scale" data-css-n="' + n + '"><span>' + esc(q.lowLabel || "Worst") + '</span><span>' + esc(q.highLabel || "Best") + '</span></div>';
       } else if (q.type === "fields") {
         html += '<div class="q-fields">';
         q.fields.forEach(function (f) {
@@ -425,6 +437,7 @@
       }
       html += '</div>';
       body.innerHTML = html;
+      cssVars(body);
 
       fill.style.width = (((i + (isAnswered(q) ? 1 : 0)) / total) * 100) + "%";
       meta.textContent = q.intro || q.outro ? q.section : "Question " + num + " of " + (S.numOf || (total - offset - outros));
@@ -599,7 +612,7 @@
       if (r) {
         var z = E.ragZone(r.score, S.scoringRange.max, higher);
         var pos = Math.max(0, Math.min(100, z.dialPosition));
-        html += '<div class="dial" style="--value:' + pos + ';">' + DIAL_ARC + '<div class="dial-num">' + r.score +
+        html += '<div class="dial" data-css-value="' + pos + '">' + DIAL_ARC + '<div class="dial-num">' + r.score +
           '<small>out of ' + S.scoringRange.max + '</small></div></div>' +
           '<p class="result-band">' + esc(z.zone) + ' knee function</p>' +
           '<p class="result-dir">' + (higher ? "Higher score = better function" : "Lower score = better function") + '</p>' +
@@ -646,6 +659,7 @@
         '<button type="button" class="btn btn-ghost" data-act="print">Print</button>' +
         (S.paediatric ? '<a class="btn btn-ghost" href="../paediatrics.html">All paediatric scores</a></div>' : '<a class="btn btn-ghost" href="index.html">All scores</a></div>');
       resultEl.innerHTML = html;
+      cssVars(resultEl);
       resultEl.classList.add("show");
       resultEl.querySelector('[data-act="retake"]').addEventListener("click", reset);
       resultEl.querySelector('[data-act="print"]').addEventListener("click", function () { window.print(); });
@@ -662,19 +676,19 @@
   // Shared pieces for SK11 and PK7
   // ---------------------------------------------------------------
   function scaleHtml(name, max, value) {
-    var h = '<div class="scale" role="radiogroup" style="--n:' + (max + 1) + '">';
+    var h = '<div class="scale" role="radiogroup" data-css-n="' + (max + 1) + '">';
     for (var v = 0; v <= max; v++) {
       var id = name + "-" + v;
       h += '<input type="radio" name="' + name + '" id="' + id + '" value="' + v + '"' + (value === v ? " checked" : "") + '>' +
         '<label for="' + id + '">' + v + '</label>';
     }
-    return h + '</div><div class="scale-ends" style="--n:' + (max + 1) + '"><span>Worst</span><span>Best</span></div>';
+    return h + '</div><div class="scale-ends" data-css-n="' + (max + 1) + '"><span>Worst</span><span>Best</span></div>';
   }
 
   function liveHtml() {
     return '<aside class="live" aria-live="polite">' +
       '<p class="eyebrow">Your score</p>' +
-      '<div class="dial" id="liveDial" style="--value:0;">' + DIAL_ARC + '<div class="dial-num"><span id="liveNum">0</span><small>out of 100</small></div></div>' +
+      '<div class="dial" id="liveDial" data-css-value="0">' + DIAL_ARC + '<div class="dial-num"><span id="liveNum">0</span><small>out of 100</small></div></div>' +
       '<span class="live-score" id="liveNumMobile">0</span>' +
       '<p class="live-band" id="liveBand">Not started</p>' +
       '<p class="live-status" id="liveStatus"></p>' +
@@ -740,6 +754,7 @@
       });
       h += aboutToolHtml() + '<div id="report"></div></div>' + liveHtml();
       root.innerHTML = h;
+      cssVars(root);
       bind();
       refresh();
     }
@@ -844,6 +859,7 @@
       });
       h += aboutToolHtml() + '<div id="report"></div></div>' + liveHtml();
       root.innerHTML = h;
+      cssVars(root);
       bind();
       refresh();
     }

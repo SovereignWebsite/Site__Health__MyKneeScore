@@ -3,12 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Advanced knee scores | My Knee Score</title>
-<script>
-  // Embed mode (?embed=1): the page shows only the questionnaire, for an iFrame
-  // on a sister site. Set before the page draws, so the site header never flashes.
-  if (/[?&]embed=1(&|$)/.test(location.search)) { document.documentElement.classList.add("embed"); }
-</script>
+<script src="/js/inline/874e64d9e7.js"></script>
 <meta name="description" content="Clinically used knee questionnaires including KOOS, IKDC, Lysholm, Kujala and more. Answer online and get your score instantly.">
 <link rel="canonical" href="https://mykneescore.health.sovereignweb.site/advanced/">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -53,23 +51,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
 </header>
-<script>
-  /* Phone menu button: opens a list of every page */
-  (function () {
-    var nav = document.querySelector(".nav"), btn = nav && nav.querySelector(".nav-toggle");
-    if (!btn) { return; }
-    function set(open) {
-      nav.classList.toggle("open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    }
-    btn.addEventListener("click", function () { set(!nav.classList.contains("open")); });
-    nav.querySelector("ul").addEventListener("click", function (e) { if (e.target.closest("a")) { set(false); } });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("open")) { set(false); btn.focus(); }
-    });
-  })();
-</script>
+<script src="/js/inline/35e501d271.js"></script>
 <main id="top">
   <section class="hero hero-slim">
     <div class="wrap">

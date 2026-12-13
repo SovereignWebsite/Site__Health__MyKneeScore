@@ -1,0 +1,8 @@
+/* Moved out of style attributes for the Content-Security-Policy (cl-1.security.semgrep MKS-1). Same values as the original. */
+.cta-row-start { justify-content:flex-start; margin-top:1.6rem; }
+.section-head-tight { margin-bottom:1rem; }
+.bar i.v41 { --v:41; }
+.bar i.v48 { --v:48; }
+.bar i.v57 { --v:57; }
+.bar i.v66 { --v:66; }
+.bar i.v78 { --v:78; }
