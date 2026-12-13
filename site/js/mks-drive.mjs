@@ -28,6 +28,7 @@ async function start() {
   const msg = document.getElementById('driveMsg');
   const list = document.getElementById('driveHistory');
   const say = (t) => { msg.textContent = t; };
+  const label = btn.textContent; // restored after a blocked window's "Continue with Google"
   let store, signedIn = false, savedFor = null;
   try {
     const [{ createDriveStore }, { loadGis }] = await Promise.all([import('./drive-store.mjs'), import('./gis.mjs')]);
@@ -71,13 +72,14 @@ async function start() {
       const item = { id: crypto.randomUUID().replace(/-/g, ''), savedAt: new Date().toISOString(), label: LABEL, answers: a };
       await store.save(item);
       savedFor = item.id;
+      btn.textContent = label;
       say('Saved to your Google Drive.');
       show(await store.history());
     }).catch((err) => {
       btn.disabled = false;
       const code = err?.code;
       // drive-store's codes (G17 v0.8.0 err.reason underneath): a blocked window gets a fresh tap on the same button.
-      if (code === 'popup_blocked') btn.textContent = 'Continue with Google';
+      btn.textContent = code === 'popup_blocked' ? 'Continue with Google' : label;
       say(MESSAGES[code] || 'Google could not save this result. Check your connection and try again.');
     });
   });
