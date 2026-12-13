@@ -1,0 +1,12 @@
+/* Accessibility contrast (WCAG AA 4.5:1), Dinis 13 Dec 2026: "darken the colours just enough to pass".
+   Only the original's labels that failed the deploy's axe check change, each by the least that passes:
+   gold #b58f47 on light backgrounds becomes #846833; on the dark example card it becomes #b89450;
+   grey #6b7a70 becomes #67756c; grey #7c9284 becomes #607166. Everything else keeps the original colours. */
+.a-hero .eyebrow,
+.holistic-grid .eyebrow,
+.q-card .q-topic,
+article.card[data-part] .sub { color: #846833; }
+.dial-card .eyebrow { color: #b89450; }
+.preview-label,
+.quiz-hint { color: #67756c; }
+article.card[data-part] .tag { color: #607166; }
