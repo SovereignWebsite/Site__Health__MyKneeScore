@@ -9,11 +9,11 @@ mykneescore.health.sovereignweb.site: My Knee Score, rebuilt with its owner's ag
 - `site/js/short-knee-score.mjs`: the ten questions, generated from the page's own form (`node tools/gen-questions.mjs`). `site/js/score.mjs`: the page's own scoring, for saved results. `tests/`: both checked against the page.
 
 ## Reused from the health-check template (unchanged copies)
-SovereignWebsite/Site__Template__Health-Check dev at **43c1a09f7b3f6d1f11b854b9c8d90a3700420542** (the reuse options: createDriveStore questionCount, labelRule, config, painStore; config.storePrefix). Its review by cl-1.google.dev and scan by cl-1.security.semgrep are pending; the site goes live only once both pass. Never edited here; changes go to cl-1.health.template@dinis.
-- site/js/: drive-store.mjs, store.mjs, gis.mjs and their local imports crypto.mjs, device.mjs, pain-store.mjs, questionnaire.mjs, report-file.mjs, sheet-format.mjs
+SovereignWebsite/Site__Template__Health-Check dev at **c3697185967be94db7b7c7c0d4cb4a89970ac1b0** (the reuse options: createDriveStore questionCount, labelRule, config, painStore; config.storePrefix, productName, sharing). Reviewed PASS by cl-1.google.dev; the scan by cl-1.security.semgrep is pending; the site goes live only once both pass. Never edited here; changes go to cl-1.health.template@dinis.
+- site/js/: drive-store.mjs, store.mjs, gis.mjs and their local imports crypto.mjs, drive-error.mjs, device.mjs, pain-store.mjs, questionnaire.mjs, report-file.mjs, sheet-format.mjs
 - site/vendor/g17/v0.7.0/ (G17 Google library)
-- tests/fake-google.mjs: the template's fakeGoogle test helper (plus its assert import)
-site/js/config.js is this site's own: origin, storePrefix "mykneescore", titles, and the label rule /^Short Knee Score$/ (a person's own data on the live site, Dinis 13 Dec 2026). clientId stays empty until this site's own client exists.
+- tests/fake-google.mjs: the template's fakeGoogle test helper from 43c1a09 (plus its assert import)
+site/js/config.js is this site's own: origin, storePrefix "mykneescore", titles, productName, sharing: false, and the label rule /^Short Knee Score$/ (a person's own data on the live site, Dinis 13 Dec 2026). clientId stays empty until this site's own client exists.
 
 ## Scoring
 Exactly as the original page's own code (`finish()` in site/index.html). Do not change the arithmetic.

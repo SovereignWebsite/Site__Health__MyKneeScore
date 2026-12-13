@@ -7,7 +7,7 @@
 import { forgetDevice, forgetEarlierVersions } from './device.mjs';
 import { GoogleStore } from './store.mjs';
 import { createDataKey } from './crypto.mjs';
-import { DriveStoreError } from './report-file.mjs';
+import { DriveStoreError } from './drive-error.mjs';
 import { validateAnswers } from './questionnaire.mjs';
 import { config as siteConfig } from './config.js';
 import { savePains, listPains } from './pain-store.mjs';
@@ -25,7 +25,7 @@ const invalidRecord = () => fail('invalid_record', 'The saved Health Check data 
 
 function checkResponse(item, questions, labelRule) {
   if (!validId(item?.id) || typeof item.savedAt !== 'string' || !Number.isFinite(Date.parse(item.savedAt)) ||
-      typeof item.label !== 'string' || item.label.length > 120 || !labelRule.test(item.label) ||
+      typeof item.label !== 'string' || item.label.length > 120 || (labelRule !== null && !labelRule.test(item.label)) ||
       !item.answers || Object.keys(item.answers).length !== questions.length ||
       !validateAnswers(questions, item.answers).ok) {
     fail('invalid_response', 'Choose one complete fictional response for this test.');
@@ -35,13 +35,20 @@ function checkResponse(item, questions, labelRule) {
 // Options for another site that reuses this module unchanged (cl-1.health.conductor's request, 13 Dec 2026); every
 // default is the health check's:
 //   questionCount  how many questions a check has (default 18); null accepts any number of distinct questions.
-//   labelRule      what a check's label must match (default: test, synthetic or fictional, as phase one requires).
-//   config         the site's config (default ./config.js): storePrefix, spreadsheetTitle, painTitle, responseLabel.
+//   labelRule      what a check's label must match (default: test, synthetic or fictional). null: any label, for a
+//                  live site where people keep their own real data (Dinis, 13 Dec 2026 ~18:46Z, recorded in
+//                  cl-1.health.conductor's decisions.md); set config.responseLabel to null with it.
+//   config         the site's config (default ./config.js): storePrefix, spreadsheetTitle, painTitle, responseLabel,
+//                  clientProject (the Google Cloud project number its client ID must start with), sharing (false: no
+//                  report sharing; phase one of the live health sites has none, Dinis 13 Dec 2026 ~18:46Z).
 //   painStore      { savePains, listPains } (default ./pain-store.mjs).
 export function createDriveStore({ clientId = '', questions, env = {}, questionCount = 18, labelRule = TEST_LABEL, config = siteConfig, painStore = { savePains, listPains } }) {
   const count = questionCount ?? questions.length;
   if (!Number.isInteger(count) || count < 1 || questions.length !== count || new Set(questions.map(q => q.id)).size !== count) invalidRecord();
-  if (!(labelRule instanceof RegExp) || labelRule.global || labelRule.sticky) fail('configuration', 'The label rule must be a regular expression without the g or y flag.');
+  if (labelRule !== null && (!(labelRule instanceof RegExp) || labelRule.global || labelRule.sticky)) fail('configuration', 'The label rule must be null or a regular expression without the g or y flag.');
+  const project = config.clientProject ?? '374618197906';
+  if (!/^[0-9]{6,20}$/.test(project)) fail('configuration', 'The client project must be a Google Cloud project number.');
+  const clientOk = new RegExp(`^${project}-[a-zA-Z0-9_-]+\\.apps\\.googleusercontent\\.com$`);
   if (typeof painStore?.savePains !== 'function' || typeof painStore?.listPains !== 'function') fail('configuration', 'The pain store needs savePains and listPains.');
   const store = new GoogleStore({ ...config, clientId }, { questions, env });
   let user, busy = false, opened = false;
@@ -140,7 +147,7 @@ export function createDriveStore({ clientId = '', questions, env = {}, questionC
     // starts in the same tap, after the request, and is finished before sign-in returns or fails.
     signIn: () => exclusive(async () => {
       clear();
-      if (!/^374618197906-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(clientId)) {
+      if (!clientOk.test(clientId)) {
         fail('configuration', 'Configure the Health Check client in sovereign-web-platform.');
       }
       const asked = store.signIn();
@@ -170,7 +177,7 @@ export function createDriveStore({ clientId = '', questions, env = {}, questionC
     // action asks for the token, and for an account that granted it before Google's window closes by itself. Any refusal or timeout leaves nobody signed in; the page offers its button.
     autoSignIn: () => exclusive(async () => {
       clear();
-      if (!/^374618197906-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(clientId)) {
+      if (!clientOk.test(clientId)) {
         fail('configuration', 'Configure the Health Check client in sovereign-web-platform.');
       }
       await forgetEarlierVersions();
@@ -249,6 +256,7 @@ export function createDriveStore({ clientId = '', questions, env = {}, questionC
       return { created: !old };
     }),
     shareSnapshot: preview => exclusive(async () => {
+      if (config.sharing === false) fail('disabled', 'Sharing is not offered on this site.');
       requireAccess();
       if (!opened) fail('locked', 'Open or save a response before sharing.');
       const receipt = await store.shareSnapshot(preview);
@@ -256,6 +264,7 @@ export function createDriveStore({ clientId = '', questions, env = {}, questionC
       return receipt;
     }),
     revokeShare: receipt => exclusive(async () => {
+      if (config.sharing === false) fail('disabled', 'Sharing is not offered on this site.');
       requireAccess();
       if (!validId(receipt.permissionId) || shares.get(receipt.fileId) !== receipt.permissionId) {
         fail('unknown_share', 'Manage earlier reports in Google Drive.');

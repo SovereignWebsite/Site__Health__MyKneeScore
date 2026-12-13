@@ -40,3 +40,12 @@ test('a label other than the site\'s, or an incomplete result, is refused', asyn
   const partial = fictional('fictional0003', 5); delete partial.answers.q10;
   await assert.rejects(store.save(partial), (e) => e.code === 'invalid_response');
 });
+
+test('sharing is off in phase one: no shared report can be made', async () => {
+  const fake = fakeGoogle();
+  const store = open(fake.env);
+  await store.signIn(); await store.grantDrive();
+  await store.save(fictional('fictional0004', 10));
+  await assert.rejects(store.shareSnapshot({ id: 'fictional0004' }), (e) => e.code === 'disabled');
+  assert.equal(config.sharing, false);
+});
