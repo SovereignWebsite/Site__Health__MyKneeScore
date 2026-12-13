@@ -601,3 +601,4 @@
   .drive-gate-text a { color: var(--green-ink); }
   .drive-gate-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
   .drive-gate-msg { margin-top: 1rem; color: var(--text-muted); min-height: 1.4em; }
+  .drive-keep [hidden] { display: none; }

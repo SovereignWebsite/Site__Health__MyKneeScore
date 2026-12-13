@@ -73,8 +73,10 @@ async function start() {
     btn.hidden = true;
   }
   // Sign in and set up Drive. signIn() asks Google before its first await, so the window opens from the tap (Safari).
+  // The person counts as signed in only once Drive is set up too, so a failed grant leaves every button working.
   function connect() {
-    return store.signIn().then((me) => { user = me; return store.grantDrive(); }).then(signedInView);
+    let me = null;
+    return store.signIn().then((m) => { me = m; return store.grantDrive(); }).then(() => { user = me || {}; signedInView(); });
   }
   const errorText = (err) => MESSAGES[err && err.code] || 'Google could not complete this. Check your connection and try again.';
 
@@ -87,6 +89,7 @@ async function start() {
     try {
       await store.save(item);
       say('Saved to your Google Drive.');
+      if (user) btn.hidden = true;
       show(await store.history());
     } catch (err) {
       savedFor = null;
@@ -133,10 +136,12 @@ async function start() {
     else { savedFor = null; if (!user) { btn.disabled = false; btn.textContent = label; } }
   }).observe(result, { attributes: true, attributeFilter: ['class'] });
 
-  // Not signed in at the start: the result screen's button signs in and saves in one go.
+  // The result screen's button: signed in, it saves (a retry after a failed automatic save); not signed in, it signs
+  // in and saves in one go.
   btn.addEventListener('click', () => {
-    if (!answers() || savedFor || user) return;
+    if (!answers() || savedFor) return;
     btn.disabled = true;
+    if (user) { save(); return; }
     connect().then(save).catch((err) => {
       btn.disabled = false;
       btn.textContent = err && err.code === 'popup_blocked' ? 'Continue with Google' : label;
