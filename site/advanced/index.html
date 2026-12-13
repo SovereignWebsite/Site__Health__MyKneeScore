@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced knee scores | My Knee Score</title>
+<script>
+  // Embed mode (?embed=1): the page shows only the questionnaire, for an iFrame
+  // on a sister site. Set before the page draws, so the site header never flashes.
+  if (/[?&]embed=1(&|$)/.test(location.search)) { document.documentElement.classList.add("embed"); }
+</script>
+<meta name="description" content="Clinically used knee questionnaires including KOOS, IKDC, Lysholm, Kujala and more. Answer online and get your score instantly.">
+<link rel="canonical" href="https://mykneescore.health.sovereignweb.site/advanced/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Knee Score">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Advanced knee scores | My Knee Score">
+<meta property="og:description" content="Clinically used knee questionnaires including KOOS, IKDC, Lysholm, Kujala and more. Answer online and get your score instantly.">
+<meta property="og:url" content="https://mykneescore.health.sovereignweb.site/advanced/">
+<meta property="og:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Knee Score. Put a number on your knee.">
+<meta name="twitter:title" content="Advanced knee scores | My Knee Score">
+<meta name="twitter:description" content="Clinically used knee questionnaires including KOOS, IKDC, Lysholm, Kujala and more. Answer online and get your score instantly.">
+<meta name="twitter:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta name="twitter:image:alt" content="My Knee Score. Put a number on your knee.">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/advanced.css">
+</head>
+<body>
+<header>
+<div class="sh-top" style="background:#0d2a21;color:#e8d9b0;font:500 0.8rem/1.6 'Hanken Grotesk',sans-serif;text-align:center;padding:0.3rem 1rem"><a href="https://health.sovereignweb.site/" style="color:inherit;text-decoration:none">&larr; health.sovereignweb.site</a></div>
+  <div class="wrap nav">
+    <a class="wordmark" href="../index.html">My<span>Knee</span>Score</a>
+    <nav aria-label="Main">
+      <ul id="mainMenu">
+        <li><a href="../index.html#how">How it works</a></li>
+        <li><a href="../female-knee-score.html">Female Knee Score</a></li>
+        <li><a href="../paediatrics.html">Paediatrics</a></li>
+        <li><a href="../track-progress.html">Track progress</a></li>
+        <li><a href="../anatomy.html">Knee anatomy</a></li>
+        <li class="nav-adv"><a href="index.html" aria-current="page">Advanced<span class="nav-long"> scores</span></a></li>
+        <li><a class="start-link" href="../index.html#quiz">Start the test</a></li>
+      </ul>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<script>
+  /* Phone menu button: opens a list of every page */
+  (function () {
+    var nav = document.querySelector(".nav"), btn = nav && nav.querySelector(".nav-toggle");
+    if (!btn) { return; }
+    function set(open) {
+      nav.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    }
+    btn.addEventListener("click", function () { set(!nav.classList.contains("open")); });
+    nav.querySelector("ul").addEventListener("click", function (e) { if (e.target.closest("a")) { set(false); } });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("open")) { set(false); btn.focus(); }
+    });
+  })();
+</script>
+<main id="top">
+  <section class="hero hero-slim">
+    <div class="wrap">
+      <p class="eyebrow">Advanced scores</p>
+      <h1>The questionnaires clinicians use.</h1>
+      <p class="lede">These are the knee scores used by surgeons, physiotherapists and researchers. Each one asks about a specific kind of knee problem. Pick the one that fits you, answer the questions, and get your score straight away.</p>
+      <p class="hero-note">Free. No account needed. Nothing you enter leaves your device.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Choose a score</p>
+        <h2>Published knee scores</h2>
+        <p>Not sure where to start? The main <a href="../index.html#quiz">My Knee Score test</a> is the quickest check. Use these when a clinician asks for a specific score, or when you want more detail on one area. Scores for children and teenagers are on the <a href="../paediatrics.html">Paediatrics</a> page.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter by category">
+        <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-filter="Sports Knee" aria-pressed="false">Sports Knee</button>
+        <button type="button" class="chip" data-filter="General Knee" aria-pressed="false">General Knee</button>
+        <button type="button" class="chip" data-filter="ACL/Ligament" aria-pressed="false">ACL/Ligament</button>
+        <button type="button" class="chip" data-filter="Arthroplasty" aria-pressed="false">Arthroplasty</button>
+        <button type="button" class="chip" data-filter="Meniscus" aria-pressed="false">Meniscus</button>
+        <button type="button" class="chip" data-filter="Patellofemoral" aria-pressed="false">Patellofemoral</button>
+      </div>
+      <div class="score-grid" id="scoreGrid">
+        <a class="score-card" href="ikdc.html" data-cat="Sports Knee">
+          <span class="sc-acronym">IKDC</span>
+          <span class="sc-name">International Knee Documentation Committee Subjective Knee Evaluation Form</span>
+          <span class="sc-meta">18 questions &middot; 5-8 min</span>
+          <span class="sc-tags"><span class="tag">Sports Knee</span><span class="tag">Gold Standard</span></span>
+        </a>
+        <a class="score-card" href="koos.html" data-cat="General Knee">
+          <span class="sc-acronym">KOOS</span>
+          <span class="sc-name">Knee Injury and Osteoarthritis Outcome Score</span>
+          <span class="sc-meta">42 questions &middot; 10-15 min</span>
+          <span class="sc-tags"><span class="tag">General Knee</span><span class="tag">Gold Standard</span></span>
+        </a>
+        <a class="score-card" href="lysholm.html" data-cat="ACL/Ligament">
+          <span class="sc-acronym">Lysholm</span>
+          <span class="sc-name">Lysholm Knee Scoring Scale</span>
+          <span class="sc-meta">8 questions &middot; 3-5 min</span>
+          <span class="sc-tags"><span class="tag">ACL/Ligament</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="tegner.html" data-cat="Sports Knee">
+          <span class="sc-acronym">Tegner</span>
+          <span class="sc-name">Tegner Activity Scale</span>
+          <span class="sc-meta">1 question &middot; 1 min</span>
+          <span class="sc-tags"><span class="tag">Sports Knee</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="koos-jr.html" data-cat="Arthroplasty">
+          <span class="sc-acronym">KOOS-JR</span>
+          <span class="sc-name">KOOS for Joint Replacement</span>
+          <span class="sc-meta">7 questions &middot; 2-3 min</span>
+          <span class="sc-tags"><span class="tag">Arthroplasty</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="womet.html" data-cat="Meniscus">
+          <span class="sc-acronym">WOMET</span>
+          <span class="sc-name">Western Ontario Meniscal Evaluation Tool</span>
+          <span class="sc-meta">16 questions &middot; 5-8 min</span>
+          <span class="sc-tags"><span class="tag">Meniscus</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="kujala.html" data-cat="Patellofemoral">
+          <span class="sc-acronym">Kujala/AKPS</span>
+          <span class="sc-name">Kujala Anterior Knee Pain Scale</span>
+          <span class="sc-meta">13 questions &middot; 5-7 min</span>
+          <span class="sc-tags"><span class="tag">Patellofemoral</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="acl-qol.html" data-cat="ACL/Ligament">
+          <span class="sc-acronym">ACL-QOL</span>
+          <span class="sc-name">ACL Quality of Life Questionnaire</span>
+          <span class="sc-meta">32 questions &middot; 10-12 min</span>
+          <span class="sc-tags"><span class="tag">ACL/Ligament</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="norwich-pis.html" data-cat="Patellofemoral">
+          <span class="sc-acronym">NPI</span>
+          <span class="sc-name">Norwich Patellar Instability Score</span>
+          <span class="sc-meta">19 questions &middot; 5-8 min</span>
+          <span class="sc-tags"><span class="tag">Patellofemoral</span><span class="tag">Validated</span></span>
+        </a>
+        <a class="score-card" href="fjs-12.html" data-cat="Arthroplasty">
+          <span class="sc-acronym">FJS-12</span>
+          <span class="sc-name">Forgotten Joint Score</span>
+          <span class="sc-meta">12 questions &middot; 3-5 min</span>
+          <span class="sc-tags"><span class="tag">Arthroplasty</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="acl-rsi.html" data-cat="ACL/Ligament">
+          <span class="sc-acronym">ACL-RSI</span>
+          <span class="sc-name">ACL Return to Sport after Injury Scale</span>
+          <span class="sc-meta">12 questions &middot; 3-5 min</span>
+          <span class="sc-tags"><span class="tag">ACL/Ligament</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="marx.html" data-cat="Sports Knee">
+          <span class="sc-acronym">Marx</span>
+          <span class="sc-name">Marx Activity Rating Scale</span>
+          <span class="sc-meta">4 questions &middot; 1-2 min</span>
+          <span class="sc-tags"><span class="tag">Sports Knee</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="kss-2011.html" data-cat="Arthroplasty">
+          <span class="sc-acronym">KSS-2011</span>
+          <span class="sc-name">New Knee Society Knee Scoring System (2011)</span>
+          <span class="sc-meta">9 questions &middot; 10-15 min</span>
+          <span class="sc-tags"><span class="tag">Arthroplasty</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="bpii.html" data-cat="Patellofemoral">
+          <span class="sc-acronym">BPII</span>
+          <span class="sc-name">Banff Patella Instability Instrument</span>
+          <span class="sc-meta">23 questions &middot; 10-15 min</span>
+          <span class="sc-tags"><span class="tag">Patellofemoral</span><span class="tag">Validated</span></span>
+        </a>
+        <a class="score-card" href="cincinnati.html" data-cat="Sports Knee">
+          <span class="sc-acronym">CKRS</span>
+          <span class="sc-name">Cincinnati Knee Rating System</span>
+          <span class="sc-meta">11 questions &middot; 5-8 min</span>
+          <span class="sc-tags"><span class="tag">Sports Knee</span><span class="tag">Well Validated</span></span>
+        </a>
+        <a class="score-card" href="sane.html" data-cat="General Knee">
+          <span class="sc-acronym">SANE</span>
+          <span class="sc-name">Single Assessment Numeric Evaluation</span>
+          <span class="sc-meta">1 question &middot; &lt;1 min</span>
+          <span class="sc-tags"><span class="tag">General Knee</span><span class="tag">Validated</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">In development</p>
+        <h2>My Knee Score tools</h2>
+        <p>Scores developed by My Knee Score. They have not yet been validated in published research, so treat the result as a guide.</p>
+      </div>
+      <div class="score-grid">
+        <a class="score-card" href="sk15.html" data-cat="General Knee">
+          <span class="sc-acronym">SK15</span>
+          <span class="sc-name">mykneescore Short Knee - SK15</span>
+          <span class="sc-meta">15 questions &middot; 3-4 min</span>
+          <span class="sc-tags"><span class="tag">General Knee</span><span class="tag tag-warn">Awaiting Validation</span></span>
+        </a>
+        <a class="score-card" href="ks5.html" data-cat="General Knee">
+          <span class="sc-acronym">KS5</span>
+          <span class="sc-name">mykneescore Knee Sleep Score - KS5</span>
+          <span class="sc-meta">5 questions &middot; 1 min</span>
+          <span class="sc-tags"><span class="tag">General Knee</span><span class="tag tag-warn">Unvalidated</span></span>
+        </a>
+        <a class="score-card" href="lk32.html" data-cat="General Knee">
+          <span class="sc-acronym">LK32</span>
+          <span class="sc-name">mykneescore Long Knee Score - LK32</span>
+          <span class="sc-meta">32 questions &middot; 8-10 min</span>
+          <span class="sc-tags"><span class="tag">General Knee</span><span class="tag tag-warn">Awaiting Validation</span></span>
+        </a>
+        <a class="score-card" href="fk21.html" data-cat="General Knee">
+          <span class="sc-acronym">FK21</span>
+          <span class="sc-name">mykneescore Female Knee Score - FK21</span>
+          <span class="sc-meta">21 questions &middot; 6-8 min</span>
+          <span class="sc-tags"><span class="tag">General Knee</span><span class="tag tag-warn">Awaiting Validation</span></span>
+        </a>
+      </div>
+      <p class="coming">Coming soon, once licence permission is in place: Oxford Knee Score and WOMAC.</p>
+    </div>
+  </section>
+</main>
+<section class="disclaimer" aria-label="Important">
+  <div class="wrap">
+    <strong>Important.</strong> These questionnaires are provided for education and self-tracking. A score is not a diagnosis and does not replace advice from a doctor or physiotherapist. Seek urgent care for a knee that is hot, red and swollen, follows a significant injury, or will not bear weight.
+  </div>
+</section>
+<footer>
+  <div class="wrap foot">
+    <p>&copy; 2026 mykneescore.com</p>
+    <p><a href="../index.html#quiz">Take the test</a> &middot; <a href="../anatomy.html">Knee anatomy</a> &middot; <a href="index.html">Advanced scores</a> &middot; <a href="#top">Back to top</a></p>
+    <p class="foot-find">Our sites: <a href="https://mykneescan.com/?utm_source=mykneescore&amp;utm_medium=referral&amp;utm_campaign=footer" target="_blank" rel="noopener">mykneescan.com</a> &middot; <a href="https://kneelens.com/?utm_source=mykneescore&amp;utm_medium=referral&amp;utm_campaign=footer" target="_blank" rel="noopener">kneelens.com</a></p>
+    <p class="foot-find">Find me: <a href="https://chinmaygupte.com" target="_blank" rel="noopener">chinmaygupte.com</a> &middot; <a href="https://sportshealing.com" target="_blank" rel="noopener">sportshealing.com</a></p>
+    <p class="foot-find">Technology by RiskMandate &middot; <a href="../privacy.html">Privacy</a></p>
+  </div>
+</footer>
+<script src="assets/hub.js"></script>
+</body>
+</html>

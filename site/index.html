@@ -1,107 +1,1434 @@
-<!doctype html>
-<html lang="en-GB">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Knee Score</title>
-<meta name="description" content="A knee score with your data in your own Google Drive and a Google sign-in.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Knee Score | Measure your knee health in five minutes</title>
+<meta name="description" content="Answer ten questions about your knee. Get a score out of 100, clear guidance on treatment, and a simple way to track your recovery over time.">
+<link rel="canonical" href="https://mykneescore.health.sovereignweb.site/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="My Knee Score">
 <meta property="og:locale" content="en_GB">
+<meta property="og:title" content="My Knee Score | Measure your knee health in five minutes">
+<meta property="og:description" content="Answer ten questions about your knee. Get a score out of 100, clear guidance on treatment, and a simple way to track your recovery over time.">
 <meta property="og:url" content="https://mykneescore.health.sovereignweb.site/">
-<meta property="og:title" content="My Knee Score">
-<meta property="og:description" content="A knee score with your data in your own Google Drive and a Google sign-in.">
 <meta property="og:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
-<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="My Knee Score">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="My Knee Score">
-<meta name="twitter:description" content="A knee score with your data in your own Google Drive and a Google sign-in.">
+<meta property="og:image:alt" content="My Knee Score. Put a number on your knee.">
+<meta name="twitter:title" content="My Knee Score | Measure your knee health in five minutes">
+<meta name="twitter:description" content="Answer ten questions about your knee. Get a score out of 100, clear guidance on treatment, and a simple way to track your recovery over time.">
 <meta name="twitter:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
-<link rel="canonical" href="https://mykneescore.health.sovereignweb.site/">
+<meta name="twitter:image:alt" content="My Knee Score. Put a number on your knee.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // Embed mode (?embed=1): the page shows only the questionnaire, for an iFrame
+  // on a sister site. Set before the page draws, so the site header never flashes.
+  if (/[?&]embed=1(&|$)/.test(location.search)) { document.documentElement.classList.add("embed"); }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5d5c57;--accent:#2f6b4f;--line:#e4e1d8}
-@media (prefers-color-scheme:dark){:root{--bg:#141513;--fg:#ecebe6;--muted:#a8a69e;--accent:#7fc3a0;--line:#2c2d29}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:44rem;margin:0 auto;padding:10vh 1rem 4rem}
-.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem}
-.mark{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
-h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:.4rem 0 1rem}
-p{color:var(--muted);margin:0 0 1rem}a{color:var(--accent)}
-footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
-/* The Sovereign Website credit on a customer's site: one small, muted control at the far top right that opens a
-   pop-up menu of the family links. Not a strip and not a menu bar: the site is about its owner (Dinis, 20 November
-   2026: "It needs to fundamentally be about the site and who is it about ... top right pop-up menu").
-   CSS only (details/summary), so no script and no CSP issue. It sits in the page's corner, above the owner's header;
-   a site whose own header uses that corner moves it with --family-top / --family-right.
-   To remove it, the owner sets one attribute: <html data-family-credit="off">. */
-.family-credit{--fam-fg:var(--family-fg,#5a5a5a);--fam-strong:var(--family-fg-strong,#111);--fam-bg:var(--family-bg,#fff);
-  position:absolute;top:var(--family-top,.4rem);right:var(--family-right,.75rem);z-index:50;font-size:.75rem;line-height:1.4}
-@media (prefers-color-scheme:dark){.family-credit{--fam-fg:var(--family-fg,#b5b5b5);--fam-strong:var(--family-fg-strong,#fff);--fam-bg:var(--family-bg,#1c1c1c)}}
-.family-credit summary{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:var(--fam-fg);list-style:none;min-height:24px;padding:.15rem .3rem;border-radius:4px}
-.family-credit summary::-webkit-details-marker{display:none}
-.family-credit summary::after{content:"";width:.35rem;height:.35rem;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg) translateY(-2px)}
-.family-credit summary:hover,.family-credit summary:focus-visible,.family-credit[open] summary{color:var(--fam-strong)}
-.family-credit ul{position:absolute;right:0;top:100%;margin:.25rem 0 0;padding:.35rem 0;list-style:none;min-width:11rem;
-  background:var(--fam-bg);border:1px solid rgba(127,127,127,.3);border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
-.family-credit a{display:block;padding:.3rem .8rem;min-height:24px;color:var(--fam-fg);text-decoration:none}
-.family-credit a:hover,.family-credit a:focus-visible{color:var(--fam-strong);background:rgba(127,127,127,.1)}
-.family-credit .family-gap{border-bottom:1px solid rgba(127,127,127,.25);padding-bottom:.3rem;margin-bottom:.3rem}
-[data-family-credit="off"] .family-credit{display:none}
-@media print{.family-credit{display:none}}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;max-width:44rem;margin:0 auto;padding:2.2rem 1rem 0}
-.top .name{font-weight:600;color:var(--fg);text-decoration:none}
-.own{display:flex;gap:1rem;margin-left:auto;font-size:.95rem}
-.own a,.site-links a{color:var(--accent);font-weight:600}
-.site-links{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;margin-bottom:.8rem;font-size:.95rem}
-@media (max-width:40rem){.own{margin:0;width:100%}}
-h2{font-size:1.25rem;margin:2rem 0 .5rem}ol,ul.plain{color:var(--muted);padding-left:1.2rem}li{margin:.35rem 0}
-pre{background:rgba(127,127,127,.1);padding:.8rem 1rem;border-radius:6px;white-space:pre-wrap;font-size:.9rem;color:var(--fg)}
-code{font-size:.9em}main a,main code{overflow-wrap:anywhere}
-@media (max-width:599px){footer,.family-credit,.family,.site-links{font-size:15px}}
+  :root {
+    --green-deep: #0e2b22;
+    --green-ink:  #16382d;
+    --green-soft: #23503f;
+    --sage:       #7c9284;
+    --gold:       #b58f47;
+    --gold-pale:  #e6d5ac;
+    --ivory:      #faf7ef;
+    --paper:      #f3efe3;
+    --text:       #22312a;
+    --line:       rgba(22, 56, 45, 0.16);
+    --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+    --body: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+    /* Extended palette. Every colour used on the page is named here, so no
+       literal appears anywhere below. The RGB triplets exist so an alpha
+       variant does not need a second copy of the colour value. */
+    --white:            #fff;
+    --rust:             #8c4a2f;
+    --green-mist:       #a6c1b2;
+    --green-light:      #b6cdbf;
+    --bone:             #e9e2ce;
+    --bone-active:      #cfdbd0;
+    --bone-detail:      #c8cfc4;
+    --text-muted:       #45564c;
+    --text-muted-deep:  #3c4c43;
+    --text-soft:        #6b7a70;
+    --text-soft-deep:   #55665c;
+    --ivory-rgb:        250, 247, 239;
+    --gold-rgb:         181, 143, 71;
+    --gold-pale-rgb:    230, 213, 172;
+    --green-ink-rgb:    22, 56, 45;
+    --bone-rgb:         233, 226, 206;
+    --bone-active-rgb:  207, 219, 208;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+
+  body {
+    font-family: var(--body);
+    font-size: clamp(1.0rem, 0.95rem + 0.3vw, 1.125rem);
+    line-height: 1.65;
+    color: var(--text);
+    background: var(--ivory);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .wrap { width: min(1080px, 92%); margin-inline: auto; }
+
+  a { color: var(--green-ink); }
+  a:focus-visible, button:focus-visible, input:focus-visible + label {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .eyebrow {
+    font-family: var(--body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.12; color: var(--green-ink); }
+  h1 { font-size: clamp(2.5rem, 1.8rem + 3.4vw, 4.4rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(1.9rem, 1.5rem + 1.8vw, 2.9rem); }
+  h3 { font-size: clamp(1.3rem, 1.15rem + 0.7vw, 1.65rem); }
+
+  /* ---------- Header ---------- */
+  header {
+    background: var(--green-deep);
+    color: var(--ivory);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid rgba(var(--gold-pale-rgb), 0.25);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 0;
+  }
+  .wordmark {
+    font-family: var(--body);
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--ivory);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .wordmark span { color: var(--gold-pale); }
+  .nav ul { display: flex; gap: clamp(0.9rem, 2.5vw, 2rem); list-style: none; }
+  .nav ul a {
+    color: var(--ivory);
+    text-decoration: none;
+    font-size: 1.1rem;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: border-color 0.2s;
+  }
+  .nav ul a:hover { border-color: var(--gold); }
+  .nav .start-link {
+    color: var(--green-deep);
+    background: var(--gold-pale);
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    border-bottom: none;
+  }
+  .nav .start-link:hover { background: var(--white); border-bottom: none; }
+  @media (max-width: 1100px) {
+    .wordmark { font-size: 1.35rem; }
+    .nav ul { gap: clamp(0.6rem, 1.6vw, 1.1rem); }
+    .nav ul a { font-size: 0.95rem; white-space: nowrap; }
+    .nav .start-link { padding: 0.4rem 0.85rem; }
+  }
+  /* Seven menu items: on narrower screens the least used make way, so the menu stays on one line. All are in the phone menu. */
+  @media (max-width: 1180px) {
+    .nav ul li:nth-child(1) { display: none; }
+  }
+  @media (max-width: 960px) {
+    .nav ul li:nth-child(4) { display: none; }
+  }
+  @media (max-width: 780px) {
+    .nav ul li:nth-child(5) { display: none; }
+  }
+  @media (max-width: 760px) {
+    .wordmark { font-size: 1.25rem; }
+    .nav ul { gap: 0.6rem; }
+    .nav ul a { font-size: 0.9rem; }
+  }
+  @media (max-width: 700px) {
+    .nav ul li:not(:last-child):not(.nav-adv) { display: none; }
+    .nav ul { gap: 0.9rem; }
+    .nav .nav-long { display: none; }
+  }
+  @media (max-width: 700px) {
+    .nav ul a { white-space: nowrap; }
+  }
+  @media (max-width: 440px) {
+    .nav { gap: 0.6rem; }
+    .wordmark { font-size: 1.25rem; }
+    .nav ul { gap: 0.7rem; }
+    .nav ul a { font-size: 0.95rem; }
+    .nav .start-link { padding: 0.4rem 0.75rem; }
+  }
+  @media (max-width: 350px) {
+    .wordmark { font-size: 1.1rem; }
+    .nav ul { gap: 0.5rem; }
+    .nav ul a { font-size: 0.88rem; }
+    .nav .start-link { padding: 0.35rem 0.6rem; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(var(--gold-rgb), 0.15), transparent 60%),
+      var(--green-deep);
+    color: var(--ivory);
+    padding: clamp(3.5rem, 8vw, 6.5rem) 0 clamp(3.5rem, 8vw, 6rem);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .hero h1 { color: var(--ivory); }
+  .hero h1 em { font-style: italic; color: var(--gold-pale); }
+  .hero p.lede {
+    margin-top: 1.2rem;
+    max-width: 34em;
+    font-size: clamp(1.05rem, 1rem + 0.4vw, 1.25rem);
+    color: rgba(var(--ivory-rgb), 0.88);
+  }
+  .hero-actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; }
+  .btn {
+    display: inline-block;
+    font-family: var(--body);
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 0.85rem 1.7rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-gold { background: var(--gold); color: var(--green-deep); }
+  .btn-gold:hover { background: var(--gold-pale); }
+  .btn-ghost { background: transparent; color: var(--ivory); border-color: rgba(var(--ivory-rgb), 0.45); }
+  .btn-ghost:hover { border-color: var(--gold-pale); color: var(--gold-pale); }
+  .hero-note { font-size: 0.88rem; color: rgba(var(--ivory-rgb), 0.6); margin-top: 1rem; }
+
+  /* Score dial: the signature element */
+  .dial-card {
+    background: var(--green-ink);
+    border: 1px solid rgba(var(--gold-pale-rgb), 0.3);
+    border-radius: 18px;
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+    text-align: center;
+  }
+  .dial {
+    --value: 76;
+    width: min(260px, 70vw);
+    aspect-ratio: 2 / 1.1;
+    margin: 0.5rem auto 0;
+    position: relative;
+  }
+  /* The arc is an SVG path, so the ring has one even thickness and rounded
+     ends. pathLength="100" lets the score (0 to 100) be the dash length. */
+  .dial-arc { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dial-arc path { fill: none; stroke-width: 11; stroke-linecap: round; }
+  .dial-track { stroke: rgba(var(--ivory-rgb), 0.14); }
+  /* The 200 gap stops the dash repeating at the far end. The opacity hides
+     the round end cap when the score is 0. */
+  .dial-fill { stroke: var(--gold); stroke-dasharray: var(--value) 200; stroke-opacity: clamp(0, calc(var(--value) * 100), 1); }
+  @media (prefers-reduced-motion: no-preference) {
+    .dial-fill { transition: stroke-dasharray 0.8s ease; }
+  }
+  .dial-num {
+    position: absolute;
+    inset: auto 0 0 0;
+    font-family: var(--display);
+    font-size: clamp(3rem, 9vw, 4.2rem);
+    font-weight: 600;
+    color: var(--ivory);
+    line-height: 1;
+  }
+  .dial-num small { display: block; font-family: var(--body); font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-pale); margin-top: 0.4rem; }
+  .dial-caption { margin-top: 1rem; font-size: 0.92rem; color: rgba(var(--ivory-rgb), 0.75); }
+
+  /* ---------- Sections ---------- */
+  section { padding: clamp(3.5rem, 8vw, 6rem) 0; }
+  .section-head { max-width: 42em; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .section-head p { margin-top: 0.9rem; color: var(--text-muted); }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.2rem, 2.5vw, 2rem); counter-reset: step; }
+  .step {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 1.6rem 1.5rem;
+  }
+  .step::before {
+    counter-increment: step;
+    content: counter(step);
+    font-family: var(--display);
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+    margin-bottom: 0.6rem;
+  }
+  .step h3 { margin-bottom: 0.5rem; }
+  .step p { font-size: 0.98rem; color: var(--text-muted); }
+
+  /* Whole-body strip */
+  .holistic {
+    background: var(--paper);
+    border-block: 1px solid var(--line);
+  }
+  .holistic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .holistic ul { list-style: none; margin-top: 1.2rem; }
+  .holistic li { padding: 0.7rem 0 0.7rem 1.6rem; border-bottom: 1px solid var(--line); position: relative; }
+  .holistic li:last-child { border-bottom: none; }
+  .holistic li::before { content: ""; position: absolute; left: 0; top: 1.15rem; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+
+  /* ---------- Questionnaire preview (main page) ---------- */
+  .quiz-intro p { max-width: 40em; }
+  .preview-label { font-size: 0.85rem; letter-spacing: 0.04em; color: var(--text-soft); margin: 0 0 1.2rem; }
+  .q-preview { display: grid; gap: 1.6rem; }
+
+  /* Question sits above the answer box, not on its border */
+  .q-title {
+    font-family: var(--display);
+    font-weight: 600;
+    color: var(--green-ink);
+    font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2.3rem);
+    line-height: 1.15;
+    margin: 0 0.2rem 0.9rem;
+  }
+  .q-title:focus { outline: none; }
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(1.3rem, 3vw, 1.9rem);
+  }
+  .q-card .q-topic {
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.9rem;
+  }
+  .opts { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+  .opts input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .opts label {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.5rem 1.05rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    background: var(--ivory);
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .opts label:hover { border-color: var(--gold); }
+  .opts input:checked + label {
+    background: var(--green-ink);
+    border-color: var(--green-ink);
+    color: var(--gold-pale);
+    font-weight: 600;
+  }
+  .pill {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.5rem 1.05rem;
+    font-size: 0.95rem;
+    background: var(--ivory);
+    color: var(--text-muted);
+  }
+  .preview-cta { margin-top: 2.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+  .quiz-hint { font-size: 0.9rem; color: var(--text-soft); }
+  .btn-green { background: var(--green-ink); color: var(--gold-pale); border: none; font-family: var(--body); }
+  .btn-green:hover { background: var(--green-soft); }
+  .btn-ghost-green { background: transparent; color: var(--green-ink); border: 1px solid var(--line); }
+  .btn-ghost-green:hover { border-color: var(--gold); }
+  .btn-green:disabled, .btn-ghost-green:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ---------- Questionnaire screen ---------- */
+  .quiz-app {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--ivory);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .quiz-app[hidden] { display: none; }
+  .quiz-app.open { display: flex; flex-direction: column; }
+
+  .quiz-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--green-deep);
+    color: var(--ivory);
+    padding: 0.9rem 0;
+    border-bottom: 1px solid rgba(var(--gold-pale-rgb), 0.25);
+  }
+  .quiz-topbar-inner { display: flex; align-items: center; gap: 1rem; }
+  .quiz-exit {
+    flex: none;
+    background: transparent;
+    color: var(--ivory);
+    border: 1px solid rgba(var(--ivory-rgb), 0.45);
+    border-radius: 999px;
+    padding: 0.4rem 1rem;
+    font-family: var(--body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .quiz-exit:hover { border-color: var(--gold-pale); color: var(--gold-pale); }
+  /* Embed mode: there is no page behind the test, so no Exit button. */
+  .embed .quiz-exit { visibility: hidden; }
+  .progress-track { flex: 1; height: 8px; background: rgba(var(--ivory-rgb), 0.18); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 8.3%; background: var(--gold); border-radius: 999px; transition: width 0.3s ease; }
+  .progress-meta { flex: none; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-pale); font-weight: 600; white-space: nowrap; }
+
+  .q-stage { flex: 1; display: flex; align-items: flex-start; padding: clamp(2rem, 6vw, 4.5rem) 0 3rem; }
+  .quiz-form .q-slide { display: none; }
+  .quiz-form .q-slide.active { display: block; }
+  .quiz-form .q-about { display: none; }
+  .quiz-form .q-about.active { display: block; }
+  .about-label { display: block; font-weight: 600; color: var(--green-ink); margin: 0 0 0.4rem; }
+  .about-age { width: 8rem; font: inherit; color: var(--text); padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--ivory); }
+  .about-age:hover { border-color: var(--gold); }
+  .about-hint { font-size: 0.85rem; color: var(--text-muted); margin: 0.35rem 0 1.2rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .quiz-form .q-slide.active { animation: qfade 0.3s ease; }
+  }
+  @keyframes qfade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .quiz-form .opts label { font-size: 1rem; padding: 0.6rem 1.2rem; }
+
+  .q-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.8rem; }
+
+  /* Result */
+  .result {
+    display: none;
+    margin-top: 1.6rem;
+    background: var(--green-deep);
+    color: var(--ivory);
+    border-radius: 16px;
+    padding: clamp(1.6rem, 4vw, 2.5rem);
+    text-align: center;
+  }
+  .result.show { display: block; }
+  .result h3 { color: var(--gold-pale); }
+  .result h3:focus { outline: none; }
+  .result .dial { margin-top: 1rem; }
+  .result-band { font-family: var(--display); font-size: 1.6rem; margin-top: 1rem; color: var(--ivory); }
+  .result-advice { max-width: 38em; margin: 0.8rem auto 0; color: rgba(var(--ivory-rgb), 0.88); }
+  /* Clinical review prompt, scores under 60 */
+  .scan-note { max-width: 38em; margin: 1.2rem auto 0; text-align: left; border: 1px solid var(--gold); border-radius: 12px; padding: 0.9rem 1.1rem; font-size: 0.98rem; font-weight: 500; color: var(--ivory); background: rgba(var(--ivory-rgb), 0.06); }
+  .scan-note[hidden] { display: none; }
+  .scan-note a { color: var(--gold-pale); font-weight: 700; text-decoration: underline; }
+  .result .small { font-size: 0.85rem; color: rgba(var(--ivory-rgb), 0.55); margin-top: 1.4rem; }
+
+  /* Category breakdown */
+  .breakdown { margin-top: 1.4rem; text-align: left; }
+  .breakdown-title { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-pale); margin-bottom: 0.8rem; text-align: center; }
+  /* Two columns, each item a label and value over a thin bar, so ten items
+     take five short rows. Keeps the result short inside an iFrame. */
+  .breakdown-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 1.4rem; max-width: 36em; margin: 0 auto; }
+  .cat { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name val" "bar bar"; align-items: baseline; gap: 0.2rem 0.5rem; }
+  .cat-name { grid-area: name; font-size: 0.86rem; line-height: 1.3; color: var(--ivory); }
+  .cat-track { grid-area: bar; height: 6px; background: rgba(var(--ivory-rgb), 0.16); border-radius: 999px; overflow: hidden; }
+  .cat-fill { height: 100%; background: linear-gradient(90deg, var(--sage), var(--green-light)); border-radius: 999px; transition: width 0.5s ease; }
+  .cat-val { grid-area: val; text-align: right; font-family: var(--display); font-size: 0.98rem; font-weight: 600; color: var(--gold-pale); font-variant-numeric: tabular-nums; }
+  /* Embed mode: there is no site to return to */
+  .embed #doneBtn { display: none; }
+  .result-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 1.6rem; }
+
+  /* Disclaimer + footer */
+  .disclaimer {
+    background: var(--paper);
+    border-block: 1px solid var(--line);
+    padding: 2rem 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+  footer {
+    background: var(--green-deep);
+    color: rgba(var(--ivory-rgb), 0.75);
+    padding: 2.2rem 0;
+    font-size: 0.9rem;
+  }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; }
+  .foot-find { flex-basis: 100%; margin: 0; font-size: 0.9rem; }
+  .foot-version { flex-basis: 100%; margin: 0; font-size: 0.82rem; color: rgba(var(--ivory-rgb), 0.55); }
+  footer a { color: var(--gold-pale); text-decoration: none; display: inline-block; padding: 0.35rem 0; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px) {
+    .hero-grid, .holistic-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .dial-card { max-width: 420px; margin-inline: auto; }
+  }
+  @media (max-width: 520px) {
+    .cat { grid-template-columns: 92px 1fr 34px; gap: 0.6rem; }
+    .quiz-topbar-inner { flex-wrap: wrap; }
+    .progress-meta { order: 3; width: 100%; text-align: center; }
+  }
+  /* PDF report: name box on the result screen */
+  .pdf-box { max-width: 26rem; margin: 1.6rem auto 0; text-align: left; }
+  .pdf-box label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--gold-pale); }
+  .pdf-box input { width: 100%; font: inherit; color: var(--text); padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--ivory); }
+  .pdf-box input:hover { border-color: var(--gold); }
+  .pdf-box .btn { margin-top: 0.8rem; width: 100%; justify-content: center; }
+  .pdf-note { font-size: 0.82rem; color: rgba(var(--ivory-rgb), 0.7); margin-top: 0.35rem; }
+  .pdf-opt { font-weight: 400; }
+  .keep-title { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: var(--gold-pale); margin-bottom: 0.6rem; }
+  .pdf-box label.keep-mail { margin-top: 1.1rem; }
+  .keep-row { display: flex; gap: 0.5rem; align-items: stretch; }
+  .keep-row input { flex: 1; min-width: 0; }
+  .pdf-box .keep-row .btn { width: auto; margin-top: 0; flex: none; padding-inline: 1.3rem; }
+  .mail-msg:empty { display: none; }
+
+  /* PDF report: only shown when printing it with "Save as PDF" */
+  .pdf-report { display: none; }
+  @page report { size: A4; margin: 14mm 14mm 16mm; }
+  @media print {
+    body.print-report { overflow: visible !important; background: var(--white); }
+    body.print-report > *:not(.pdf-report) { display: none !important; }
+    body.print-report .pdf-report { display: block; page: report; }
+    .pdf-report, .pdf-report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; color: var(--text); }
+    .pdf-report { font-family: var(--body); font-size: 10.5pt; line-height: 1.45; }
+    .pdf-report h1, .pdf-report h2, .pdf-report p { margin-left: 0; margin-right: 0; margin-bottom: 0; }
+    .rp-head { display: flex; justify-content: space-between; align-items: center; background: var(--green-deep); border-radius: 10px; padding: 10pt 14pt; }
+    .rp-head .rp-mark { font-family: var(--display); font-size: 18pt; font-weight: 600; color: var(--ivory); }
+    .rp-head .rp-mark b { color: var(--gold); font-weight: 600; }
+    .rp-head .rp-kind { font-size: 8.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-pale); }
+    .rp-title { font-family: var(--display); font-size: 20pt; font-weight: 600; color: var(--green-ink); margin: 12pt 0 6pt; line-height: 1.15; }
+    .rp-meta { display: grid; grid-template-columns: 1.3fr 1.5fr 1fr; gap: 8pt; border: 1px solid var(--line); border-radius: 10px; padding: 8pt 12pt; background: var(--ivory); }
+    .rp-k { display: block; font-size: 7.5pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+    .rp-v { display: block; font-weight: 600; color: var(--green-ink); }
+    .rp-score { display: grid; grid-template-columns: 110pt 1fr auto; gap: 16pt; align-items: center; margin-top: 12pt; padding: 12pt 14pt; border: 1px solid var(--line); border-radius: 12px; break-inside: avoid; }
+    .rp-ring { width: 110pt; height: 110pt; }
+    .rp-ring circle { fill: none; stroke-width: 12; }
+    .rp-ring-track { stroke: var(--paper); }
+    .rp-ring-fill { stroke-linecap: round; }
+    .rp-ring-fill.rp-good { stroke: var(--green-soft); }
+    .rp-ring-fill.rp-fair { stroke: var(--gold); }
+    .rp-ring-fill.rp-poor { stroke: var(--rust); }
+    .rp-big { font-family: var(--display); font-size: 40pt; font-weight: 600; line-height: 1; color: var(--green-ink); }
+    .rp-big small { font-family: var(--body); font-size: 10pt; font-weight: 500; color: var(--text-muted); }
+    .rp-chip { display: inline-block; margin-top: 6pt; padding: 3pt 10pt; border-radius: 999px; font-weight: 700; font-size: 10pt; }
+    .rp-bg-good { background: var(--green-soft); }
+    .rp-bg-fair { background: var(--gold); }
+    .rp-bg-poor { background: var(--rust); }
+    .rp-chip.rp-bg-good, .rp-chip.rp-bg-poor { color: var(--ivory); }
+    .rp-chip.rp-bg-fair { color: var(--green-deep); }
+    .rp-dir { font-size: 9pt; color: var(--text-muted); margin-top: 4pt; }
+    .rp-key p { font-size: 9pt; margin-top: 3pt; display: flex; align-items: center; gap: 6pt; }
+    .rp-dot { display: inline-block; width: 9pt; height: 9pt; border-radius: 50%; }
+    .rp-sec { margin-top: 14pt; }
+    .rp-sec h2 { font-family: var(--display); font-size: 14pt; font-weight: 600; color: var(--green-ink); border-bottom: 2px solid var(--gold); padding-bottom: 3pt; margin-bottom: 6pt; break-after: avoid; }
+    .rp-bar { display: grid; grid-template-columns: 120pt 1fr 44pt; gap: 10pt; align-items: center; break-inside: avoid; }
+    .rp-bar + .rp-bar { margin-top: 5pt; }
+    .rp-bar-name { font-size: 9.5pt; }
+    .rp-bar-track { height: 9pt; background: var(--paper); border-radius: 999px; overflow: hidden; }
+    .rp-bar-fill { display: block; height: 100%; border-radius: 999px; }
+    .rp-bar-fill.rp-good { background: var(--green-soft); }
+    .rp-bar-fill.rp-fair { background: var(--gold); }
+    .rp-bar-fill.rp-poor { background: var(--rust); }
+    .rp-bar-val { text-align: right; font-weight: 700; font-size: 9.5pt; color: var(--green-ink); }
+    .rp-table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+    .rp-table th { text-align: left; background: var(--green-ink); color: var(--gold-pale); font-weight: 600; padding: 4pt 6pt; }
+    .rp-table td { padding: 4pt 6pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .rp-table tbody tr:nth-child(even) td { background: var(--ivory); }
+    .rp-table tr { break-inside: avoid; }
+    .rp-table td:first-child { width: 22pt; color: var(--text-muted); }
+    .rp-table td:last-child { font-weight: 600; color: var(--green-ink); }
+    .rp-track p { font-size: 9.5pt; margin-bottom: 6pt; }
+    .rp-track .rp-table td { height: 18pt; }
+    .rp-track .rp-table td:first-child { width: 90pt; color: var(--text); }
+    .rp-track .rp-table td:nth-child(2) { width: 60pt; }
+    .rp-scan { margin-top: 10pt; padding: 8pt 12pt; border: 1px solid var(--gold); border-radius: 8px; background: var(--ivory); font-weight: 600; color: var(--green-ink); break-inside: avoid; }
+    .rp-scan a { color: var(--green-soft); font-weight: 700; }
+    .rp-foot { margin-top: 14pt; padding-top: 8pt; border-top: 1px solid var(--line); font-size: 8.5pt; color: var(--text-muted); }
+    .rp-foot a { color: var(--green-soft); font-weight: 600; }
+  }
+
+  /* Menu stays on one line: links never wrap, and all six fit on wide screens */
+  .nav ul a { white-space: nowrap; }
+  @media (min-width: 1101px) {
+    .nav ul { gap: 1.4rem; }
+    .nav ul a { font-size: 1rem; }
+  }
+
+  /* Phone menu button: every page link in a dropdown */
+  .nav-toggle { display: none; }
+  @media (max-width: 700px) {
+    .nav { position: relative; }
+    .nav > nav { margin-left: auto; }
+    .nav ul li.nav-adv { display: none; }
+    .nav-toggle { display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 2.6rem; height: 2.4rem; padding: 0 0.62rem; background: transparent; border: 1px solid rgba(var(--gold-pale-rgb), 0.45); border-radius: 10px; cursor: pointer; flex: none; }
+    .nav-toggle span { display: block; height: 2px; background: var(--ivory); border-radius: 2px; }
+    .nav-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .nav.open ul { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; background: var(--green-deep); border-top: 1px solid rgba(var(--gold-pale-rgb), 0.25); padding: 0.3rem 0 1rem; z-index: 30; }
+    .nav.open ul li { display: block !important; }
+    .nav.open ul a { display: block; padding: 0.85rem 0.2rem; font-size: 1.05rem; border-bottom: 1px solid rgba(var(--gold-pale-rgb), 0.15); }
+    .nav.open ul .nav-long { display: inline; }
+    .nav.open ul .start-link { margin-top: 0.9rem; text-align: center; border-bottom: none; }
+  }
+
+  /* Header spans the full screen: logo and Start the test sit in the corners */
+  header .wrap.nav { width: auto; max-width: none; margin-inline: 0; padding-inline: clamp(1rem, 3vw, 2.5rem); }
+  @media (max-width: 700px) {
+    header .nav.open ul { padding-inline: clamp(1rem, 3vw, 2.5rem); }
+  }
+
+  /* Hero fills the first screen below the header, edge to edge.
+     --header-h is set from the real header height by a script below the header. */
+  .hero { min-height: calc(100vh - var(--header-h, 4.5rem)); min-height: calc(100svh - var(--header-h, 4.5rem)); display: flex; align-items: center; }
+  .hero > .hero-grid { width: 100%; max-width: none; margin-inline: 0; padding-inline: clamp(1rem, 3vw, 2.5rem); }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<details class="family-credit">
-  <summary>Sovereign Website</summary>
-  <ul>
-    <li><a href="/start/">Start here</a></li>
-    <li><a href="/agents/">Use with your AI</a></li>
-    <li class="family-gap"><a href="/admin/">How this site was made</a></li>
-    <li><a href="https://sovereignwebsite.ai/">Sovereign Website</a></li>
-    <li><a href="https://sovereignwebsite.org/">Principles</a></li>
-    <li><a href="https://sovereignwebsite.site/">Hosted</a></li>
-    <li><a href="https://hub.sovereignweb.site/">Hub</a></li>
-    <li><a href="https://agents.sovereignweb.site/">Agents</a></li>
-    <li><a href="https://vault.sovereignwebsite.site/">Vault</a></li>
-    <li><a href="https://agenticcells.ai/">AgentiCCells</a></li>
-    <li><a href="https://riskmandate.ai/">RiskMandate</a></li>
-    <li><a href="https://newsroom.sgit.ai/">Newsroom</a></li>
-  </ul>
-</details>
-<header class="top">
-  <a class="name" href="/">My Knee Score</a>
-  <nav class="own" aria-label="This site">
-    <a href="/start/">Start here</a>
-    <a href="/agents/">Use with your AI</a>
-  </nav>
+
+<header>
+<div class="sh-top" style="background:#0d2a21;color:#e8d9b0;font:500 0.8rem/1.6 'Hanken Grotesk',sans-serif;text-align:center;padding:0.3rem 1rem"><a href="https://health.sovereignweb.site/" style="color:inherit;text-decoration:none">&larr; health.sovereignweb.site</a></div>
+  <div class="wrap nav">
+    <a class="wordmark" href="#top">My<span>Knee</span>Score</a>
+    <nav aria-label="Main">
+      <ul id="mainMenu">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="female-knee-score.html">Female Knee Score</a></li>
+        <li><a href="paediatrics.html">Paediatrics</a></li>
+        <li><a href="track-progress.html">Track progress</a></li>
+        <li><a href="anatomy.html">Knee anatomy</a></li>
+        <li class="nav-adv"><a href="advanced/index.html">Advanced<span class="nav-long"> scores</span></a></li>
+        <li><a class="start-link" href="#quiz" data-open-quiz>Start the test</a></li>
+      </ul>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
 </header>
-<main id="main">
-<div class="mark">mykneescore.health.sovereignweb.site</div>
-<h1>My Knee Score</h1>
-<p>A knee score with your data in your own Google Drive and a Google sign-in.</p>
-<p>This site was made by one request to the Sovereign Website pipeline. Its files, its history and its address are in a repository its owner controls, and can move anywhere.</p>
-<footer>
-<nav class="site-links" aria-label="About this site">
-  <a href="/start/">Start here</a>
-  <a href="/agents/">Use with your AI</a>
-  <a href="/admin/">How this site was made</a>
-  <a href="/policy/">How this site is governed</a>
-</nav>
-A sovereign website, made with the <a href="https://sovereignwebsite.org/">open pattern</a>. Source: <a href="https://github.com/SovereignWebsite/Site__Health__MyKneeScore">github.com/SovereignWebsite/Site__Health__MyKneeScore</a>.</footer>
+<script>
+  /* Phone menu button: opens a list of every page */
+  (function () {
+    var nav = document.querySelector(".nav"), btn = nav && nav.querySelector(".nav-toggle");
+    if (!btn) { return; }
+    function set(open) {
+      nav.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    }
+    btn.addEventListener("click", function () { set(!nav.classList.contains("open")); });
+    nav.querySelector("ul").addEventListener("click", function (e) { if (e.target.closest("a")) { set(false); } });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("open")) { set(false); btn.focus(); }
+    });
+  })();
+</script>
+
+<script>
+  /* The hero fills the screen below the header, whatever the header height.
+     The exact height is rounded down, so the green always reaches the bottom of
+     the screen (offsetHeight rounds, which left a thin white line). It is
+     measured again whenever the header changes size, e.g. once fonts load. */
+  (function () {
+    var h = document.querySelector("header");
+    function set() { document.documentElement.style.setProperty("--header-h", Math.floor(h.getBoundingClientRect().height) + "px"); }
+    set();
+    window.addEventListener("resize", set);
+    if (window.ResizeObserver) { new ResizeObserver(set).observe(h); }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(set); }
+  })();
+</script>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">A five minute knee health check</p>
+        <h1>Put a number on your knee.</h1>
+        <p class="lede">Ten questions about pain, movement and daily life. One score out of 100. Clear guidance on what to do next, and a simple way to see whether your knee is getting better.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="#quiz" data-open-quiz>Start the test</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+        <p class="hero-note">Free. No account needed. Suitable for ages 11 to 99.</p>
+      </div>
+      <div class="dial-card">
+        <p class="eyebrow">Example result</p>
+        <div class="dial" style="--value: 76;">
+          <svg class="dial-arc" viewBox="0 0 200 110" aria-hidden="true"><path class="dial-track" d="M 16 100 A 84 84 0 0 1 184 100" pathLength="100"/><path class="dial-fill" d="M 16 100 A 84 84 0 0 1 184 100" pathLength="100"/></svg>
+          <div class="dial-num">76<small>out of 100</small></div>
+        </div>
+        <p class="dial-caption">A score of 76 suggests mild symptoms. Most people at this level improve with targeted exercise.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps, five minutes</h2>
+        <p>The questions cover the domains standard knee questionnaires use: pain, stiffness, swelling, stability, function and activity.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Answer ten questions</h3>
+          <p>Tell us about pain, stairs, walking, sleep and everyday activities over the past four weeks. No jargon, no measurements needed.</p>
+        </div>
+        <div class="step">
+          <h3>Get your score</h3>
+          <p>Your answers produce a single score from 0 to 100. Higher is healthier. The score appears instantly, with a breakdown by category.</p>
+        </div>
+        <div class="step">
+          <h3>Follow the guidance</h3>
+          <p>Each score band comes with a clear next step, from home exercise to a specialist review. Retake the test to track change.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Whole body -->
+  <section class="holistic">
+    <div class="wrap holistic-grid">
+      <div>
+        <p class="eyebrow">Beyond the joint</p>
+        <h2>Your knee is part of a whole body</h2>
+        <p style="margin-top:0.9rem; color:var(--text-muted);">A knee rarely fails on its own. Weight, muscle strength, sleep, mood and activity all shape how a knee feels and how well it heals. Your score reflects the joint, but the guidance treats the person.</p>
+      </div>
+      <ul>
+        <li><strong>Strength and balance.</strong> Weak hips and thighs load the knee unevenly. Guidance includes whole-leg exercise, not just knee bends.</li>
+        <li><strong>Weight and metabolism.</strong> Each kilogram lost removes roughly four kilograms of force from the knee with every step.</li>
+        <li><strong>Sleep and mood.</strong> Poor sleep amplifies pain. The questionnaire asks about night pain for this reason.</li>
+        <li><strong>Activity, not rest.</strong> For most knees, the right movement is medicine. Complete rest usually makes stiffness worse.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Questionnaire preview + entry point -->
+  <section id="quiz">
+    <div class="wrap">
+      <div class="section-head quiz-intro">
+        <p class="eyebrow">The test</p>
+        <h2>Score your knee now</h2>
+        <p>Ten short questions about pain, movement and daily life. Think about your <strong>worst knee</strong> over the <strong>past four weeks</strong>. It takes about five minutes.</p>
+      </div>
+
+      <p class="preview-label">A few examples of what you will be asked</p>
+      <div class="q-preview">
+
+        <div class="q-example">
+          <h3 class="q-title">How comfortable is your knee during usual activities?</h3>
+          <div class="q-card">
+            <p class="q-topic">Comfort</p>
+            <div class="opts">
+              <span class="pill">Completely comfortable</span>
+              <span class="pill">Mostly comfortable</span>
+              <span class="pill">Moderately comfortable</span>
+              <span class="pill">Uncomfortable most of the time</span>
+              <span class="pill">Very uncomfortable</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-example">
+          <h3 class="q-title">How free is your knee from sharp catching pain, locking or freezing up?</h3>
+          <div class="q-card">
+            <p class="q-topic">Mechanical symptoms</p>
+            <div class="opts">
+              <span class="pill">Never</span>
+              <span class="pill">Rarely</span>
+              <span class="pill">Sometimes</span>
+              <span class="pill">Often</span>
+              <span class="pill">Most days</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-example">
+          <h3 class="q-title">What is your current activity level?</h3>
+          <div class="q-card">
+            <p class="q-topic">Activity level</p>
+            <div class="opts">
+              <span class="pill">I can play sport with no difficulty</span>
+              <span class="pill">I can play sport with difficulty</span>
+              <span class="pill">I can run and jump</span>
+              <span class="pill">I can run</span>
+              <span class="pill">I can walk but not run</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="preview-cta">
+        <button type="button" class="btn btn-gold" data-open-quiz>Start the test</button>
+        <span class="quiz-hint">Free, and no account needed. Nothing is saved unless you note it down.</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    <div class="wrap">
+      <strong>Important.</strong> My Knee Score is an educational self-assessment. It uses the Short Knee Score, a weighted scoring developed in house. It has not been clinically validated, it is not a diagnosis, and it does not replace advice from a doctor or physiotherapist. Seek urgent care for a knee that is hot, red and swollen, follows a significant injury, or will not bear weight.
+    </div>
+  </div>
+
 </main>
+
+<footer>
+  <div class="wrap foot">
+    <p>© 2026 mykneescore.com</p>
+    <p><a href="#quiz" data-open-quiz>Take the test</a> · <a href="track-progress.html#meaning">Score guide</a> · <a href="anatomy.html">Knee anatomy</a> · <a href="advanced/index.html">Advanced scores</a> · <a href="#top">Back to top</a></p>
+    <p class="foot-find">Our sites: <a href="https://mykneescan.com/?utm_source=mykneescore&amp;utm_medium=referral&amp;utm_campaign=footer" target="_blank" rel="noopener">mykneescan.com</a> &middot; <a href="https://kneelens.com/?utm_source=mykneescore&amp;utm_medium=referral&amp;utm_campaign=footer" target="_blank" rel="noopener">kneelens.com</a></p>
+    <p class="foot-find">Find me: <a href="https://chinmaygupte.com" target="_blank" rel="noopener">chinmaygupte.com</a> &middot; <a href="https://sportshealing.com" target="_blank" rel="noopener">sportshealing.com</a></p>
+    <p class="foot-version">Short Knee Score v2.0 &middot; page updated 31 October 2026</p>
+    <p class="foot-find">Technology by RiskMandate &middot; <a href="privacy.html">Privacy</a></p>
+  </div>
+</footer>
+
+<!-- Questionnaire screen -->
+<div class="quiz-app" id="quizApp" role="dialog" aria-modal="true" aria-label="Knee questionnaire" hidden>
+  <div class="quiz-topbar">
+    <div class="wrap quiz-topbar-inner">
+      <button type="button" class="quiz-exit" id="quizExit" aria-label="Close the questionnaire">Exit</button>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <p class="progress-meta" id="progressMeta" aria-live="polite">Question 1 of 10</p>
+    </div>
+  </div>
+
+  <div class="q-stage">
+    <div class="wrap">
+      <form class="quiz-form" id="kneeForm">
+
+        <div class="q-slide" data-cat="Comfort">
+          <h2 class="q-title" tabindex="-1">How comfortable is your knee during usual activities?</h2>
+          <div class="q-card">
+            <p class="q-topic">Comfort</p>
+            <div class="opts">
+              <input type="radio" name="q1" id="q1a" value="10"><label for="q1a">Completely comfortable</label>
+              <input type="radio" name="q1" id="q1b" value="7.5"><label for="q1b">Mostly comfortable</label>
+              <input type="radio" name="q1" id="q1c" value="5"><label for="q1c">Moderately comfortable</label>
+              <input type="radio" name="q1" id="q1d" value="2.5"><label for="q1d">Uncomfortable most of the time</label>
+              <input type="radio" name="q1" id="q1e" value="0"><label for="q1e">Very uncomfortable</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-slide" data-cat="Stiffness">
+          <h2 class="q-title" tabindex="-1">How free is your knee from stiffness when you first move after rest?</h2>
+          <div class="q-card">
+            <p class="q-topic">Stiffness</p>
+            <div class="opts">
+              <input type="radio" name="q2" id="q2a" value="10"><label for="q2a">No stiffness</label>
+              <input type="radio" name="q2" id="q2b" value="7.5"><label for="q2b">Slight stiffness</label>
+              <input type="radio" name="q2" id="q2c" value="5"><label for="q2c">Moderate stiffness</label>
+              <input type="radio" name="q2" id="q2d" value="2.5"><label for="q2d">Marked stiffness</label>
+              <input type="radio" name="q2" id="q2e" value="0"><label for="q2e">Severe stiffness</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-slide" data-cat="Swelling">
+          <h2 class="q-title" tabindex="-1">How little swelling do you have after activity?</h2>
+          <div class="q-card">
+            <p class="q-topic">Swelling</p>
+            <div class="opts">
+              <input type="radio" name="q3" id="q3a" value="10"><label for="q3a">No swelling</label>
+              <input type="radio" name="q3" id="q3b" value="7.5"><label for="q3b">Slight swelling</label>
+              <input type="radio" name="q3" id="q3c" value="5"><label for="q3c">Moderate swelling</label>
+              <input type="radio" name="q3" id="q3d" value="2.5"><label for="q3d">Marked swelling</label>
+              <input type="radio" name="q3" id="q3e" value="0"><label for="q3e">Severe swelling</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-slide" data-cat="Stability">
+          <h2 class="q-title" tabindex="-1">How stable does your knee feel, with no giving way?</h2>
+          <div class="q-card">
+            <p class="q-topic">Stability</p>
+            <div class="opts">
+              <input type="radio" name="q4" id="q4a" value="10"><label for="q4a">Never gives way</label>
+              <input type="radio" name="q4" id="q4b" value="7.5"><label for="q4b">Rarely gives way</label>
+              <input type="radio" name="q4" id="q4c" value="5"><label for="q4c">Sometimes gives way</label>
+              <input type="radio" name="q4" id="q4d" value="2.5"><label for="q4d">Often gives way</label>
+              <input type="radio" name="q4" id="q4e" value="0"><label for="q4e">Gives way most days</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-slide" data-cat="Walking">
+          <h2 class="q-title" tabindex="-1">How well can you walk long distances on level ground?</h2>
+          <div class="q-card">
+            <p class="q-topic">Walking</p>
+            <div class="opts">
+              <input type="radio" name="q5" id="q5a" value="10"><label for="q5a">No limit</label>
+              <input type="radio" name="q5" id="q5b" value="7.5"><label for="q5b">More than 30 minutes</label>
+              <input type="radio" name="q5" id="q5c" value="5"><label for="q5c">15 to 30 minutes</label>
+              <input type="radio" name="q5" id="q5d" value="2.5"><label for="q5d">5 to 15 minutes</label>
+              <input type="radio" name="q5" id="q5e" value="0"><label for="q5e">Less than 5 minutes</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-slide" data-cat="Stairs">
+          <h2 class="q-title" tabindex="-1">How easily can you manage one flight of stairs?</h2>
+          <div class="q-card">
+            <p class="q-topic">Stairs</p>
+            <div class="opts">
+              <input type="radio" name="q6" id="q6a" value="10"><label for="q6a">No difficulty</label>
+              <input type="radio" name="q6" id="q6b" value="7.5"><label for="q6b">Slight difficulty</label>
+              <input type="radio" name="q6" id="q6c" value="5"><label for="q6c">Moderate difficulty</label>
+              <input type="radio" name="q6" id="q6d" value="2.5"><label for="q6d">Severe difficulty</label>
+              <input type="radio" name="q6" id="q6e" value="0"><label for="q6e">Cannot do it</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-slide" data-cat="Kneeling">
+          <h2 class="q-title" tabindex="-1">How easily can you kneel or squat?</h2>
+          <div class="q-card">
+            <p class="q-topic">Kneeling</p>
+            <div class="opts">
+              <input type="radio" name="q7" id="q7a" value="10"><label for="q7a">No difficulty</label>
+              <input type="radio" name="q7" id="q7b" value="7.5"><label for="q7b">Slight difficulty</label>
+              <input type="radio" name="q7" id="q7c" value="5"><label for="q7c">Moderate difficulty</label>
+              <input type="radio" name="q7" id="q7d" value="2.5"><label for="q7d">Severe difficulty</label>
+              <input type="radio" name="q7" id="q7e" value="0"><label for="q7e">Cannot do it</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-slide" data-cat="Mechanical symptoms">
+          <h2 class="q-title" tabindex="-1">How free is your knee from sharp catching pain, locking or freezing up?</h2>
+          <div class="q-card">
+            <p class="q-topic">Mechanical symptoms</p>
+            <div class="opts">
+              <input type="radio" name="q8" id="q8a" value="10"><label for="q8a">Never</label>
+              <input type="radio" name="q8" id="q8b" value="7.5"><label for="q8b">Rarely</label>
+              <input type="radio" name="q8" id="q8c" value="5"><label for="q8c">Sometimes</label>
+              <input type="radio" name="q8" id="q8d" value="2.5"><label for="q8d">Often</label>
+              <input type="radio" name="q8" id="q8e" value="0"><label for="q8e">Most days</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-slide" data-cat="Activity level">
+          <h2 class="q-title" tabindex="-1">What is your current activity level?</h2>
+          <div class="q-card">
+            <p class="q-topic">Activity level</p>
+            <div class="opts">
+              <input type="radio" name="q9" id="q9a" value="10"><label for="q9a">I can play sport with no difficulty</label>
+              <input type="radio" name="q9" id="q9b" value="7.5"><label for="q9b">I can play sport with difficulty</label>
+              <input type="radio" name="q9" id="q9c" value="5"><label for="q9c">I can run and jump</label>
+              <input type="radio" name="q9" id="q9d" value="2.5"><label for="q9d">I can run</label>
+              <input type="radio" name="q9" id="q9e" value="0"><label for="q9e">I can walk but not run</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-slide" data-cat="Overall function">
+          <h2 class="q-title" tabindex="-1">Overall, how good does your knee function feel today?</h2>
+          <div class="q-card">
+            <p class="q-topic">Overall function</p>
+            <div class="opts">
+              <input type="radio" name="q10" id="q10a" value="10"><label for="q10a">Excellent</label>
+              <input type="radio" name="q10" id="q10b" value="7.5"><label for="q10b">Good</label>
+              <input type="radio" name="q10" id="q10c" value="5"><label for="q10c">Fair</label>
+              <input type="radio" name="q10" id="q10d" value="2.5"><label for="q10d">Poor</label>
+              <input type="radio" name="q10" id="q10e" value="0"><label for="q10e">Very poor</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- About you: not scored, so it is not a q-slide. Shown after question 10. -->
+        <div class="q-about" id="qAbout">
+          <h2 class="q-title" tabindex="-1">A little about you</h2>
+          <div class="q-card">
+            <p class="q-topic">About you &middot; not scored</p>
+            <label class="about-label" for="aboutAge">What is your age?</label>
+            <input class="about-age" type="number" id="aboutAge" name="age" min="1" max="120" inputmode="numeric" autocomplete="off">
+            <p class="about-hint">Optional. Leave blank if you prefer not to say.</p>
+            <p class="about-label" id="aboutSexLabel">Are you male or female?</p>
+            <div class="opts" role="radiogroup" aria-labelledby="aboutSexLabel">
+              <input type="radio" name="sex" id="sexM" value="Male"><label for="sexM">Male</label>
+              <input type="radio" name="sex" id="sexF" value="Female"><label for="sexF">Female</label>
+              <input type="radio" name="sex" id="sexN" value="Prefer not to say"><label for="sexN">Prefer not to say</label>
+            </div>
+            <p class="about-hint">Optional. You can skip this question.</p>
+          </div>
+        </div>
+
+      </form>
+
+      <div class="q-nav" id="quizNav">
+        <button type="button" class="btn btn-ghost-green" id="backBtn">Back</button>
+        <button type="button" class="btn btn-green" id="nextBtn">Next</button>
+      </div>
+
+      <div class="result" id="result" aria-live="polite">
+        <h3 tabindex="-1">Your knee score</h3>
+        <div class="dial" id="resultDial" style="--value: 0;">
+          <svg class="dial-arc" viewBox="0 0 200 110" aria-hidden="true"><path class="dial-track" d="M 16 100 A 84 84 0 0 1 184 100" pathLength="100"/><path class="dial-fill" d="M 16 100 A 84 84 0 0 1 184 100" pathLength="100"/></svg>
+          <div class="dial-num"><span id="scoreNum">0</span><small>out of 100</small></div>
+        </div>
+        <p class="result-band" id="bandName"></p>
+        <p class="result-advice" id="bandAdvice"></p>
+        <p class="scan-note" id="scanNote" hidden>Consider a clinical review that may result in a knee scan. <a href="https://mykneescan.com/?utm_source=mykneescore&amp;utm_medium=referral&amp;utm_campaign=result" target="_blank" rel="noopener">mykneescan.com</a></p>
+
+        <div class="breakdown">
+          <p class="breakdown-title">How your score breaks down</p>
+          <div class="breakdown-list" id="breakdownList"></div>
+        </div>
+
+        <p class="small">Note today's date and score, then retest in two to four weeks. This tool does not replace a medical assessment.</p>
+
+        <div class="pdf-box">
+          <p class="keep-title">Keep your results</p>
+          <div class="drive-keep" id="driveBox" hidden>
+            <p class="pdf-note">Save this result to your own Google Drive, and see your earlier saved scores. It goes to a spreadsheet in your Drive, never to us. <a href="privacy.html">Privacy</a></p>
+            <button type="button" class="btn btn-gold" id="driveSave">Continue with Google and save</button>
+            <p class="pdf-note" id="driveMsg" role="status" aria-live="polite"></p>
+            <ol class="pdf-note" id="driveHistory" hidden></ol>
+          </div>
+          <label for="pdfName">Your name <span class="pdf-opt">(optional, shown on the PDF)</span></label>
+          <input type="text" id="pdfName" autocomplete="off" spellcheck="false" maxlength="60">
+          <p class="pdf-note" id="pdfHistory" hidden></p>
+          <button type="button" class="btn btn-gold" id="pdfBtn">Download PDF</button>
+          <label for="mailTo" class="keep-mail">Or email them to yourself</label>
+          <div class="keep-row">
+            <input type="email" id="mailTo" autocomplete="off" inputmode="email" spellcheck="false" maxlength="120" placeholder="you@example.com">
+            <button type="button" class="btn btn-ghost" id="mailBtn">Send</button>
+          </div>
+          <p class="pdf-note mail-msg" id="mailMsg" role="status" aria-live="polite"></p>
+          <p class="pdf-note">Nothing you type is saved or sent to us. PDF: choose "Save as PDF" (iPhone: Share, then Save to Files). Email: your own email app opens with your results and personal link, ready to send.</p>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="btn btn-gold" id="retakeBtn">Retake the test</button>
+          <button type="button" class="btn btn-ghost" id="doneBtn">Return to the site</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var app       = document.getElementById("quizApp");
+    var form      = document.getElementById("kneeForm");
+    var slides    = [].slice.call(form.querySelectorAll(".q-slide"));
+    var totalQ    = slides.length;
+    var about     = document.getElementById("qAbout");
+    var steps     = slides.concat([about]); /* About you is the last step, never scored */
+    var navWrap   = document.getElementById("quizNav");
+    var backBtn   = document.getElementById("backBtn");
+    var nextBtn   = document.getElementById("nextBtn");
+    var fill      = document.getElementById("progressFill");
+    var meta      = document.getElementById("progressMeta");
+    var resultEl  = document.getElementById("result");
+    var exitBtn   = document.getElementById("quizExit");
+    var retakeBtn = document.getElementById("retakeBtn");
+    var doneBtn   = document.getElementById("doneBtn");
+    var scoreNum  = document.getElementById("scoreNum");
+    var dial      = document.getElementById("resultDial");
+    var bandName  = document.getElementById("bandName");
+    var bandAdvice= document.getElementById("bandAdvice");
+    var scanNote  = document.getElementById("scanNote");
+    var listEl    = document.getElementById("breakdownList");
+    var pdfName   = document.getElementById("pdfName");
+    var pdfBtn    = document.getElementById("pdfBtn");
+    var mailTo    = document.getElementById("mailTo");
+    var mailBtn   = document.getElementById("mailBtn");
+    var mailMsg   = document.getElementById("mailMsg");
+    var last      = null; /* the latest result, for the PDF report */
+    var current   = 0;
+    var reduce    = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* Short Knee Score. Each question is answered 0 to 10, where 10 is best.
+       The weights below are the proprietary weightings, held as whole numbers
+       (x100) so they sum to exactly 100 and the maths cannot drift. */
+    var weights = {
+      q1: 15,
+      q2: 7,
+      q3: 7,
+      q4: 10,
+      q5: 10,
+      q6: 8,
+      q7: 8,
+      q8: 10,
+      q9: 12,
+      q10: 13
+    };
+
+    var topicOf = {
+      q1: "Comfort",
+      q2: "Stiffness",
+      q3: "Swelling",
+      q4: "Stability",
+      q5: "Walking",
+      q6: "Stairs",
+      q7: "Kneeling",
+      q8: "Mechanical symptoms",
+      q9: "Activity level",
+      q10: "Overall function"
+    };
+    var bands = [
+      { min: 85, name: "Optimal (85\u2013100)", advice: "Your knee is working well. Keep active, keep your legs strong, and retest if anything changes." },
+      { min: 70, name: "Good (70\u201384)", advice: "Your knee works well most of the time. Start a structured strengthening programme for six weeks, then retest." },
+      { min: 60, name: "Fair (60\u201369)", advice: "Your knee is limiting you. Book a review with a physiotherapist or GP to discuss supervised rehabilitation and, if appropriate, an injection." },
+      { min: 0,  name: "Pay attention (0\u201359)", advice: "This is affecting your daily life quite significantly. You may require a specialist review and possibly some imaging such as an MRI scan." }
+    ];
+
+    function groupName(i) { return slides[i].querySelector("input").name; }
+    function answered(i)  { return !!form.querySelector('input[name="' + groupName(i) + '"]:checked'); }
+
+    var embed = document.documentElement.classList.contains("embed");
+
+    // The address bar shows #quiz while the test is open, so the link can be
+    // copied and shared. Any history (h=...) in the address is kept.
+    function setQuizHash(on) {
+      var parts = window.location.hash.replace(/^#/, "").split("&").filter(function (p) { return p && p !== "quiz"; });
+      if (on) { parts.unshift("quiz"); }
+      var next = parts.length ? "#" + parts.join("&") : "";
+      if (next !== window.location.hash && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search + next);
+      }
+    }
+    function open() {
+      app.hidden = false;
+      app.classList.add("open");
+      document.body.style.overflow = "hidden";
+      setQuizHash(true);
+      reset();
+    }
+    function close() {
+      if (embed) { return; }
+      app.classList.remove("open");
+      app.hidden = true;
+      document.body.style.overflow = "";
+      setQuizHash(false);
+    }
+    function reset() {
+      form.reset();
+      pdfName.value = "";
+      mailTo.value = "";
+      mailMsg.textContent = "";
+      last = null;
+      resultEl.classList.remove("show");
+      navWrap.style.display = "";
+      current = 0;
+      show(0);
+    }
+
+    /* About you: both questions are optional, so this step is always complete */
+    function aboutDone() { return true; }
+    function aboutText() {
+      var age = document.getElementById("aboutAge").value.trim();
+      var sex = form.querySelector('input[name="sex"]:checked');
+      return { age: /^\d{1,3}$/.test(age) && +age >= 1 && +age <= 120 ? age : "Not given", sex: sex ? sex.value : "Not given" };
+    }
+
+    function show(i) {
+      current = i;
+      steps.forEach(function (s, idx) { s.classList.toggle("active", idx === i); });
+      var pct = ((i + 1) / steps.length) * 100;
+      fill.style.width = pct + "%";
+      meta.textContent = i < totalQ ? "Question " + (i + 1) + " of " + totalQ : "About you";
+      backBtn.disabled = (i === 0);
+      nextBtn.textContent = (i === steps.length - 1) ? "See my results" : "Next";
+      nextBtn.disabled = i < totalQ ? !answered(i) : !aboutDone();
+      var h = steps[i].querySelector(".q-title");
+      if (h) { h.focus(); }
+    }
+
+    form.addEventListener("change", function (e) {
+      if (!e.target.name) { return; }
+      if (current >= totalQ) { nextBtn.disabled = !aboutDone(); return; }
+      if (e.target.name !== groupName(current)) { nextBtn.disabled = !answered(current); return; }
+      nextBtn.disabled = false;
+      window.setTimeout(function () { show(current + 1); }, reduce ? 0 : 300);
+    });
+    /* Enter in the age box goes on, as the Next button would */
+    form.addEventListener("submit", function (e) { e.preventDefault(); nextBtn.click(); });
+
+    nextBtn.addEventListener("click", function () {
+      if (current < totalQ ? !answered(current) : !aboutDone()) { return; }
+      if (current < steps.length - 1) { show(current + 1); } else { finish(); }
+    });
+    backBtn.addEventListener("click", function () { if (current > 0) { show(current - 1); } });
+    exitBtn.addEventListener("click", close);
+    doneBtn.addEventListener("click", close);
+    retakeBtn.addEventListener("click", reset);
+
+    function firstUnanswered() {
+      for (var i = 0; i < totalQ; i++) { if (!answered(i)) { return i; } }
+      return -1;
+    }
+
+    function finish() {
+      var u = firstUnanswered();
+      if (u > -1) { show(u); return; }
+      if (!aboutDone()) { show(totalQ); return; }
+
+      /* Answers are held as halves (0 to 20) and weights as hundredths, so the
+         weighted total is a whole number. Dividing by 20 gives the score out of
+         100, rounded half up, exactly as the scoring sheet does it. */
+      var totalWeighted = 0;
+      var perQ = [];
+      for (var i = 0; i < totalQ; i++) {
+        var name = groupName(i);
+        var val = parseFloat(form.querySelector('input[name="' + name + '"]:checked').value);
+        totalWeighted += Math.round(val * 2) * weights[name];
+        perQ.push({ topic: topicOf[name], pct: Math.round(val * 10) });
+      }
+
+      var score = Math.floor(totalWeighted / 20) + ((totalWeighted % 20) >= 10 ? 1 : 0);
+      var band = bands.find(function (b) { return score >= b.min; });
+
+      last = { score: score, band: band, perQ: perQ, when: new Date(), about: aboutText() };
+
+      scoreNum.textContent = score;
+      dial.style.setProperty("--value", score);
+      bandName.textContent = band.name;
+      bandAdvice.textContent = band.advice;
+      scanNote.hidden = score >= 60;
+
+      listEl.innerHTML = "";
+      perQ.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "cat";
+        row.innerHTML =
+          '<span class="cat-name">' + r.topic + '</span>' +
+          '<div class="cat-track"><div class="cat-fill" style="width:' + r.pct + '%"></div></div>' +
+          '<span class="cat-val">' + r.pct + '</span>';
+        listEl.appendChild(row);
+      });
+
+      navWrap.style.display = "none";
+      steps.forEach(function (s) { s.classList.remove("active"); });
+      fill.style.width = "100%";
+      meta.textContent = "Complete";
+      resultEl.classList.add("show");
+      resultEl.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      var rh = resultEl.querySelector("h3");
+      if (rh) { rh.focus(); }
+    }
+
+    /* PDF report. Built on the page and saved with the browser's own
+       "Save as PDF". The name box is read once, at save time. Nothing is
+       stored or sent anywhere. */
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    /* Earlier results carried in the PDF link, e.g. #h=2026-10-08.48,2026-10-22.55
+       The part after # is never sent to the server, and nothing is stored on the
+       device. Each new PDF link carries the earlier scores plus the new one. */
+    function readHistory() {
+      var m = /(?:^#|[&;])h=([^&;]*)/.exec(window.location.hash);
+      if (!m) { return []; }
+      return m[1].split(",").filter(function (e) { return /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\.\d{1,3}$/.test(e); })
+        .slice(-12).map(function (e) { var p = e.split("."); return { date: p[0], score: Number(p[1]) }; });
+    }
+    var pastScores = readHistory();
+    function isoDate(d) {
+      return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    }
+    function ukDate(iso) { var p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+    /* The link to the next test. "?report=" counts the reports so the link never
+       matches the page it came from; browsers drop such links from PDFs. */
+    function retakeLink(score, when, hashPrefix) {
+      var base = window.location.href.split("#")[0].split("?")[0];
+      return base + "?report=" + (pastScores.length + 1) + "#" + hashPrefix + historyTag(score, when);
+    }
+    function historyTag(score, when) {
+      return "h=" + pastScores.concat([{ date: isoDate(when), score: score }]).slice(-12)
+        .map(function (e) { return e.date + "." + e.score; }).join(",");
+    }
+    function trackRows(score, when) {
+      var rows = pastScores.map(function (e) {
+        return '<tr><td>' + esc(ukDate(e.date)) + '</td><td>' + e.score + '</td><td>Earlier report</td></tr>';
+      });
+      var note = "This report";
+      if (pastScores.length) {
+        var diff = score - pastScores[pastScores.length - 1].score;
+        note += diff > 0 ? " (up " + diff + " since last report)" : diff < 0 ? " (down " + (-diff) + " since last report)" : " (same as last report)";
+      }
+      rows.push('<tr><td>' + esc(when.toLocaleDateString("en-GB")) + '</td><td>' + score + '</td><td>' + note + '</td></tr>');
+      for (var i = Math.max(1, 4 - rows.length); i > 0; i--) { rows.push('<tr><td></td><td></td><td></td></tr>'); }
+      return rows.join("");
+    }
+    function levelOf(score) { return score >= 70 ? "good" : score >= 60 ? "fair" : "poor"; }
+    function longDate(d) {
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) +
+        " at " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function reportHtml(r, name) {
+      var lv = levelOf(r.score);
+      var c = 2 * Math.PI * 52;
+      var on = r.score / 100 * c;
+      var answers = slides.map(function (s) {
+        var input = s.querySelector("input:checked");
+        var label = input ? form.querySelector('label[for="' + input.id + '"]') : null;
+        return [s.querySelector(".q-title").textContent, label ? label.textContent : "Not answered"];
+      });
+      var url = location.href.split("#")[0].split("?")[0];
+      return '<div class="rp-head"><span class="rp-mark">My<b>Knee</b>Score</span><span class="rp-kind">Knee score report</span></div>' +
+        '<h1 class="rp-title">Short Knee Score</h1>' +
+        '<div class="rp-meta">' +
+        '<div><span class="rp-k">Name</span><span class="rp-v">' + (name ? esc(name) : "Not given") + '</span></div>' +
+        '<div><span class="rp-k">Completed</span><span class="rp-v">' + esc(longDate(r.when)) + '</span></div>' +
+        '<div><span class="rp-k">Questions answered</span><span class="rp-v">' + totalQ + ' of ' + totalQ + '</span></div>' +
+        '<div><span class="rp-k">Age</span><span class="rp-v">' + esc(r.about.age) + '</span></div>' +
+        '<div><span class="rp-k">Sex</span><span class="rp-v">' + esc(r.about.sex) + '</span></div></div>' +
+        '<div class="rp-score"><svg class="rp-ring" viewBox="0 0 120 120" aria-hidden="true">' +
+        '<circle class="rp-ring-track" cx="60" cy="60" r="52"></circle>' +
+        '<circle class="rp-ring-fill rp-' + lv + '" cx="60" cy="60" r="52" stroke-dasharray="' + on.toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 60 60)"></circle></svg>' +
+        '<div><p class="rp-big">' + r.score + '<small> out of 100</small></p>' +
+        '<p class="rp-chip rp-bg-' + lv + '">' + esc(r.band.name) + '</p>' +
+        '<p class="rp-dir">Higher score = better knee function</p></div>' +
+        '<div class="rp-key"><p class="rp-k">Colour key</p>' +
+        '<p><span class="rp-dot rp-bg-good"></span>Optimal 85 to 100, Good 70 to 84</p>' +
+        '<p><span class="rp-dot rp-bg-fair"></span>Fair: 60 to 69</p>' +
+        '<p><span class="rp-dot rp-bg-poor"></span>Pay attention: 0 to 59</p></div></div>' +
+        '<div class="rp-sec"><h2>What your score means</h2><p>' + esc(r.band.advice) + '</p></div>' +
+        (r.score < 60 ? '<p class="rp-scan">Consider a clinical review that may result in a knee scan. <a href="https://mykneescan.com/?utm_source=mykneescore&utm_medium=referral&utm_campaign=result">mykneescan.com</a></p>' : '') +
+        '<div class="rp-sec"><h2>How your score breaks down (out of 100)</h2>' +
+        r.perQ.map(function (q) {
+          var ql = q.pct >= 70 ? "good" : q.pct >= 40 ? "fair" : "poor";
+          return '<div class="rp-bar"><span class="rp-bar-name">' + esc(q.topic) + '</span>' +
+            '<span class="rp-bar-track"><span class="rp-bar-fill rp-' + ql + '" style="width:' + q.pct + '%"></span></span>' +
+            '<span class="rp-bar-val">' + q.pct + '</span></div>';
+        }).join("") + '</div>' +
+        '<div class="rp-sec"><h2>Your answers</h2><table class="rp-table"><thead><tr><th>#</th><th>Question</th><th>Your answer</th></tr></thead><tbody>' +
+        answers.map(function (a, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(a[0]) + '</td><td>' + esc(a[1]) + '</td></tr>'; }).join("") +
+        '</tbody></table></div>' +
+        '<div class="rp-sec rp-track"><h2>Track your progress</h2><p>Use the link below to take the test again in two to four weeks. Your next report will list these scores too.</p>' +
+        '<table class="rp-table"><thead><tr><th>Date</th><th>Score</th><th>Notes</th></tr></thead><tbody>' +
+        trackRows(r.score, r.when) + '</tbody></table></div>' +
+        '<p class="rp-foot">Retake the test at <a ' + 'href="' + esc(retakeLink(r.score, r.when, "quiz&")) + '">' + esc(url.replace(/^https?:\/\//, "")) + '</a>. ' +
+        'The link carries your dates and scores, so your next report lists them too. ' +
+        'This report was made on your device. Nothing you entered was saved or sent to us. ' +
+        'A score is not a diagnosis and does not replace advice from a doctor or physiotherapist.</p>';
+    }
+
+    if (pastScores.length) {
+      var ph = document.getElementById("pdfHistory");
+      ph.textContent = pastScores.length + " earlier score" + (pastScores.length === 1 ? "" : "s") + " from your PDF link will be added to this report.";
+      ph.hidden = false;
+    }
+
+    /* Email a copy: opens the patient's own email app with the results and their
+       personal link. Nothing passes through this site and the address is not kept. */
+    function mailText(r, name) {
+      var lines = ["My Knee Score results", "", "Short Knee Score"];
+      if (name) { lines.push("Name: " + name); }
+      lines.push("Completed: " + longDate(r.when));
+      lines.push("Age: " + r.about.age, "Sex: " + r.about.sex);
+      lines.push("Score: " + r.score + " out of 100 (" + r.band.name + ")");
+      lines.push("", "How your score breaks down (out of 100):");
+      r.perQ.forEach(function (q) { lines.push("- " + q.topic + ": " + q.pct); });
+      lines.push("", "Your scores so far:");
+      pastScores.forEach(function (e) { lines.push("- " + ukDate(e.date) + ": " + e.score); });
+      lines.push("- " + r.when.toLocaleDateString("en-GB") + ": " + r.score + " (this test)");
+      lines.push("", "Your personal link for your next test. It keeps your scores so far, so use this link each time:",
+        retakeLink(r.score, r.when, "quiz&"),
+        "", "For a full copy with every answer, attach the PDF report you saved.",
+        "A score is not a diagnosis and does not replace advice from a doctor or physiotherapist.",
+        "", "mykneescore.com");
+      return lines.join("\n");
+    }
+
+    mailBtn.addEventListener("click", function () {
+      if (!last) { return; }
+      var to = mailTo.value.trim();
+      if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(to)) {
+        mailMsg.textContent = "Please enter a valid email address.";
+        mailTo.focus();
+        return;
+      }
+      var subject = "My Knee Score results - " + last.when.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(mailText(last, pdfName.value.trim()));
+      /* One-off: the address is cleared straight away */
+      mailTo.value = "";
+      mailMsg.textContent = "Your email app should open now. Press Send to get your copy.";
+    });
+
+    pdfBtn.addEventListener("click", function () {
+      if (!last) { return; }
+      var el = document.getElementById("pdfReport");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "pdfReport";
+        el.className = "pdf-report";
+        el.setAttribute("aria-hidden", "true");
+        document.body.appendChild(el);
+      }
+      el.innerHTML = reportHtml(last, pdfName.value.trim());
+      var oldTitle = document.title;
+      /* The browser uses the title as the PDF file name */
+      document.title = "My Knee Score report - " + last.when.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      document.body.classList.add("print-report");
+      function done() {
+        document.body.classList.remove("print-report");
+        document.title = oldTitle;
+        el.innerHTML = "";
+        window.removeEventListener("afterprint", done);
+      }
+      window.addEventListener("afterprint", done);
+      window.print();
+    });
+
+    [].forEach.call(document.querySelectorAll("[data-open-quiz]"), function (el) {
+      el.addEventListener("click", function (e) { e.preventDefault(); open(); });
+    });
+
+    if (embed || /^#quiz(&|$)/.test(window.location.hash)) { open(); }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && app.classList.contains("open")) { close(); }
+    });
+  })();
+</script>
+
+<script type="module" src="js/mks-drive.mjs"></script>
 </body>
 </html>
