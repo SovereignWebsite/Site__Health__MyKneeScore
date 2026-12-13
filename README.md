@@ -9,7 +9,11 @@ mykneescore.health.sovereignweb.site: My Knee Score, rebuilt with its owner's ag
 - `site/js/short-knee-score.mjs`: the ten questions, generated from the page's own form (`node tools/gen-questions.mjs`). `site/js/score.mjs`: the page's own scoring, for saved results. `tests/`: both checked against the page.
 
 ## Reused from the health-check template (unchanged copies)
-To come at the commit of SovereignWebsite/Site__Template__Health-Check that cl-1.google.dev has reviewed and cl-1.security.semgrep has scanned with the reuse options (createDriveStore questionCount, labelRule, config, painStore; config.storePrefix). The commit will be recorded here. Never edited here; changes go to cl-1.health.template@dinis.
+SovereignWebsite/Site__Template__Health-Check dev at **43c1a09f7b3f6d1f11b854b9c8d90a3700420542** (the reuse options: createDriveStore questionCount, labelRule, config, painStore; config.storePrefix). Its review by cl-1.google.dev and scan by cl-1.security.semgrep are pending; the site goes live only once both pass. Never edited here; changes go to cl-1.health.template@dinis.
+- site/js/: drive-store.mjs, store.mjs, gis.mjs and their local imports crypto.mjs, device.mjs, pain-store.mjs, questionnaire.mjs, report-file.mjs, sheet-format.mjs
+- site/vendor/g17/v0.7.0/ (G17 Google library)
+- tests/fake-google.mjs: the template's fakeGoogle test helper (plus its assert import)
+site/js/config.js is this site's own: origin, storePrefix "mykneescore", titles, and the label rule /^Short Knee Score$/ (a person's own data on the live site, Dinis 13 Dec 2026). clientId stays empty until this site's own client exists.
 
 ## Scoring
 Exactly as the original page's own code (`finish()` in site/index.html). Do not change the arithmetic.

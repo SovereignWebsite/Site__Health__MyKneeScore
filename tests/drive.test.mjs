@@ -1,0 +1,42 @@
+// The Short Knee Score saved through the template's drive-store.mjs (unchanged copy) with this site's config:
+// fictional answers only, against an in-memory Google (tests/fake-google.mjs).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fakeGoogle } from './fake-google.mjs';
+import { createDriveStore } from '../site/js/drive-store.mjs';
+import { config } from '../site/js/config.js';
+import { questions } from '../site/js/short-knee-score.mjs';
+import { scoreOf } from '../site/js/score.mjs';
+
+const painStore = { savePains: async () => ({ created: 0 }), listPains: async () => ({}) };
+const open = (env) => createDriveStore({ clientId: '374618197906-fictionaltestclient.apps.googleusercontent.com', questions, env,
+  questionCount: questions.length, labelRule: config.responseLabel, config, painStore });
+const fictional = (id, v) => ({ id, savedAt: '2026-12-13T19:00:00.000Z', label: 'Short Knee Score',
+  answers: Object.fromEntries(questions.map((q) => [q.id, v])) });
+
+test('a result is saved to the person\'s own Drive under this site\'s names, encrypted, and read back', async () => {
+  const fake = fakeGoogle();
+  const store = open(fake.env);
+  await store.signIn();
+  assert.equal((await store.grantDrive()).exists, false);
+  await store.save(fictional('fictional0001', 7.5));
+  const back = await store.history();
+  assert.equal(back.length, 1);
+  assert.equal(scoreOf(back[0].answers), 75);
+  const names = [...fake.files.values()].map((f) => f.name).sort();
+  assert.deepEqual(names, ['mykneescore-config.json', 'mykneescore-data-key.json']);
+  assert.deepEqual([...fake.titles.values()], ['My Knee Score results']);
+  // Every answer cell in the sheet is encrypted; no answer value is stored in clear.
+  const [header, row] = [...fake.sheets.values()][0];
+  for (const q of questions) assert.match(String(row[header.indexOf(q.id)]), /^enc2:/, q.id);
+  assert.equal(row[header.indexOf('label')], 'Short Knee Score');
+});
+
+test('a label other than the site\'s, or an incomplete result, is refused', async () => {
+  const fake = fakeGoogle();
+  const store = open(fake.env);
+  await store.signIn(); await store.grantDrive();
+  await assert.rejects(store.save({ ...fictional('fictional0002', 5), label: 'Something else' }), (e) => e.code === 'invalid_response');
+  const partial = fictional('fictional0003', 5); delete partial.answers.q10;
+  await assert.rejects(store.save(partial), (e) => e.code === 'invalid_response');
+});
