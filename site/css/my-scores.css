@@ -148,13 +148,13 @@
 .ms-trend-one { margin: 0; padding: 0.7rem 0.9rem; border: 1px dashed rgba(250, 247, 239, 0.35); border-radius: 10px; color: #f3efe3; }
 .ms-tr { display: block; width: 100%; height: auto; }
 .ms-tr-band0 { fill: rgba(250, 247, 239, 0.07); } .ms-tr-band1 { fill: rgba(250, 247, 239, 0.13); }
-.ms-tr-bandname { fill: rgba(250, 247, 239, 0.75); font-size: 8.5px; font-family: 'Hanken Grotesk', sans-serif; }
+.ms-tr-bandname { fill: rgba(250, 247, 239, 0.8); font-size: 12px; font-family: 'Hanken Grotesk', sans-serif; }
 .ms-tr-next { fill: rgba(212, 176, 106, 0.14); stroke: #d4b06a; stroke-dasharray: 3 3; stroke-width: 0.8; }
-.ms-tr-nextname { fill: #d4b06a; font-size: 8.5px; font-family: 'Hanken Grotesk', sans-serif; }
-.ms-tr-axis { fill: rgba(250, 247, 239, 0.8); font-size: 9px; font-family: 'Hanken Grotesk', sans-serif; }
+.ms-tr-nextname { fill: #d4b06a; font-size: 12px; font-family: 'Hanken Grotesk', sans-serif; }
+.ms-tr-axis { fill: rgba(250, 247, 239, 0.85); font-size: 12px; font-family: 'Hanken Grotesk', sans-serif; }
 .ms-tr-line { fill: none; stroke: #d4b06a; stroke-width: 2; stroke-linejoin: round; }
 .ms-tr-dot { fill: #d4b06a; stroke: #16382d; stroke-width: 1.5; }
-.ms-tr-val { fill: #faf7ef; font-size: 10px; font-weight: 700; font-family: 'Hanken Grotesk', sans-serif; }
+.ms-tr-val { fill: #faf7ef; font-size: 13px; font-weight: 700; font-family: 'Hanken Grotesk', sans-serif; }
 .ms-h { margin: 0 0 0.8rem; }
 .ms-list { list-style: none; margin: 0; padding: 0; border: 1px solid #ddd8c8; border-radius: 14px; background: #fff; overflow: hidden; }
 .ms-list li + li { border-top: 1px solid #ddd8c8; }
@@ -185,3 +185,5 @@
 #msRawWrap[hidden] { display: none; }
 .ms-row-go { align-self: center; line-height: 1; }
 #msNext[hidden] { display: none; }
+.ms-wrap { margin-left: auto; margin-right: auto; }
+.ms-big, .ms-row-score, .ms-tr-val, .ms-pair-nums { font-variant-numeric: lining-nums tabular-nums; }

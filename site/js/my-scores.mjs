@@ -154,7 +154,10 @@ function trend(rows) {
     return;
   }
   const series = rows.slice(0, 12).reverse();
-  const W = 320, H = 156, L = 30, R = 8, T = 12, B = 22;
+  // Drawn at the width it is shown, so its text stays 12 px on a phone (cl-1.design's review of deea224); a phone
+  // drops the 0 and 100 labels.
+  const W = Math.max(260, Math.round(box.clientWidth || 320)), narrow = W < 420;
+  const H = narrow ? 170 : 200, L = narrow ? 6 : 34, R = 8, T = 18, B = 26;
   const t0 = new Date(series[0].r.savedAt).getTime(), tLast = new Date(series[series.length - 1].r.savedAt).getTime();
   const t1 = tLast + 28 * 86400000;
   const x = (t) => L + (t - t0) / (t1 - t0) * (W - L - R);
@@ -169,7 +172,7 @@ function trend(rows) {
   });
   svg.append(svgEl('rect', { x: x(tLast + 14 * 86400000), y: T, width: x(t1) - x(tLast + 14 * 86400000), height: H - T - B, class: 'ms-tr-next' }));
   svg.append(svgEl('text', { x: x(tLast + 21 * 86400000), y: H - B - 4, class: 'ms-tr-nextname', 'text-anchor': 'middle' }, 'next'));
-  for (const v of [0, 100]) svg.append(svgEl('text', { x: L - 4, y: y(v) + 3, class: 'ms-tr-axis', 'text-anchor': 'end' }, String(v)));
+  if (!narrow) for (const v of [0, 100]) svg.append(svgEl('text', { x: L - 4, y: y(v) + 3, class: 'ms-tr-axis', 'text-anchor': 'end' }, String(v)));
   svg.append(svgEl('polyline', { points: series.map((p) => `${x(new Date(p.r.savedAt).getTime())},${y(p.score)}`).join(' '), class: 'ms-tr-line' }));
   for (const p of series) {
     const px = x(new Date(p.r.savedAt).getTime()), py = y(p.score);
@@ -181,6 +184,12 @@ function trend(rows) {
   svg.append(svgEl('text', { x: x(tLast), y: H - 6, class: 'ms-tr-axis', 'text-anchor': 'middle' }, short(tLast)));
   box.replaceChildren(svg);
 }
+// Redrawn when the width changes (a phone turned, a window resized).
+let trendWidth = 0;
+window.addEventListener('resize', () => {
+  const w = Math.round($('msTrend').clientWidth);
+  if (rowsNow.length > 1 && w && Math.abs(w - trendWidth) > 24) { trendWidth = w; trend(rowsNow); }
+});
 
 // Your results: one list, newest first; a row opens the report (Edit is in the report).
 function list(rows) {
