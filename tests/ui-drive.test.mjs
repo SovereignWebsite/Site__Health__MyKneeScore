@@ -255,7 +255,7 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.equal(saved.length, 2, 'the changed result replaced the old one');
       assert.equal(saved.some((x) => x.id === 'fictional0002'), false);
       const edited = saved.find((x) => x.id !== 'fictional0001');
-      assert.equal(edited.savedAt, '2026-11-18T12:00:00.000Z');
+      assert.equal(edited.savedAt, await pg.evaluate(() => new Date(2026, 10, 18, 12).toISOString()), 'local noon in the browser (MKS-5, MKS-6)');
       assert.equal(edited.answers.q1, 10); assert.equal(edited.answers.q2, 7.5); assert.equal(edited.label, 'Short Knee Score');
       assert.equal(await pg.textContent('#msScore'), '79');
       // Add a past score: every question and a date before today.
@@ -453,7 +453,7 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await answerAll(pg);
       await pg.waitForFunction(() => window.__drive.saved.length === 3);
       const item = (await pg.evaluate(() => window.__drive.saved))[2];
-      assert.equal(item.savedAt, '2026-11-10T12:00:00.000Z');
+      assert.equal(item.savedAt, await pg.evaluate(() => new Date(2026, 10, 10, 12).toISOString()), 'local noon in the browser (MKS-6)');
       await pg.waitForFunction(() => /dated 10 Nov 2026/.test(document.getElementById('driveMsg').textContent));
     });
     await t.test('a past test date from New Zealand stays that day (local noon, review MKS-5); the summary line says it', async () => {
