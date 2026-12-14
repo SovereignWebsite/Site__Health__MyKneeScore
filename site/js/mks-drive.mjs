@@ -2,11 +2,11 @@
 // with Google (one consent: who they are, the site's hidden app data folder and only the files this site makes; Dinis,
 // 13 Dec 2026), or to go on without saving, as on the original site. Once signed in, the card says so and lists their
 // last saved scores; each result is then saved at the end to a spreadsheet in their own Google Drive through the
-// template's drive-store.mjs (unchanged copy). Nothing goes to this site. Not signed in, the result screen still offers
+// template API (site/api/v0/v0.1). Nothing goes to this site. Not signed in, the result screen still offers
 // "Continue with Google and save". Hidden unless config.clientId is set and the page is served from config.origin.
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
-import { LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut } from './mks-store.mjs';
+import { LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const box = $('driveBox'), form = $('kneeForm'), result = $('result'), app = $('quizApp'), gate = $('driveGate');
@@ -24,7 +24,8 @@ async function start() {
   const store = await openStore();
   if (!store) return; // Google sign-in did not load: the page stays as the original, with PDF and email.
   box.hidden = false;
-  const out = $('driveSignOut');
+  const out = $('driveSignOut'), account = $('account'), mine = $('heroMine');
+  showAccount(null);
 
   function answers() {
     const a = {};
@@ -40,8 +41,21 @@ async function start() {
     ol.replaceChildren(...newestFirst(items).slice(0, max).map((r) => { const li = document.createElement('li'); li.textContent = line(r); return li; }));
   }
   function show(items) { fill(list, items, 5); list.hidden = items.length === 0; all.hidden = items.length === 0; }
+  // The hero line for a signed-in person: their last saved score, with links to My area and its report.
+  async function heroLine() {
+    try {
+      const items = newestFirst(await store.history());
+      if (!items.length || !user) { mine.hidden = true; return; }
+      const s = scoreOf(items[0].answers);
+      mine.replaceChildren(document.createTextNode(`Your last saved score: ${s} out of 100, ${bandOf(s).name}, on ${new Date(items[0].savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. `),
+        Object.assign(document.createElement('a'), { href: 'my-scores.html', textContent: 'Open My area and your report' }));
+      mine.hidden = false;
+    } catch { mine.hidden = true; }
+  }
   function signedIn(me) {
     user = me;
+    showAccount(me);
+    heroLine();
     const who = me.name ? ` as ${me.name}` : '';
     intro.textContent = `Signed in with Google${who}. Your results are saved to a spreadsheet in your own Google Drive, never to us.`;
     btn.hidden = true;
@@ -50,6 +64,7 @@ async function start() {
   }
   function signedOut() {
     user = null;
+    showAccount(null); mine.hidden = true;
     intro.textContent = intro.dataset.text;
     btn.hidden = false; btn.disabled = false; btn.textContent = label;
     out.hidden = true; list.hidden = true; all.hidden = true; say('Signed out. Nothing more is saved.');
@@ -58,6 +73,13 @@ async function start() {
   out.addEventListener('click', () => { signOut(store).then(signedOut); });
   // Signed in earlier in this tab: take it back with no pop-up.
   resume(store).then((me) => { if (me && !user) signedIn(me); });
+  // The account control at the top right: signed out, it signs in here (from the tap, for Safari); signed in, it opens
+  // My area.
+  account.addEventListener('click', (e) => {
+    if (user) return;
+    e.preventDefault();
+    connect(store).then((me) => signedIn(me)).catch((err) => { say(errorText(err)); });
+  });
 
   async function save() {
     const a = answers();

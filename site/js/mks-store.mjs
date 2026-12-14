@@ -58,3 +58,21 @@ export async function resume(store) {
 export async function signOut(store) {
   try { await store.signOut(); } catch { /* nothing kept is left either way */ }
 }
+
+// The account control at the top right: the person's initial and first name once signed in, "Sign in" when not.
+export function showAccount(me) {
+  const a = document.getElementById('account');
+  if (!a) return;
+  const text = document.getElementById('accountText'), initial = document.getElementById('accountInitial'), icon = a.querySelector('.account-icon');
+  if (me) {
+    const first = String(me.given_name || me.name || '').trim().split(/\s+/)[0] || 'My area';
+    text.textContent = first;
+    initial.textContent = first.charAt(0).toUpperCase();
+    initial.hidden = false; if (icon) icon.setAttribute('hidden', ''); // an SVG element has no hidden property
+    a.setAttribute('aria-label', `My area, signed in as ${me.name || first}`);
+  } else {
+    text.textContent = 'Sign in';
+    initial.hidden = true; if (icon) icon.removeAttribute('hidden');
+    a.setAttribute('aria-label', 'Sign in with Google and open My area');
+  }
+}

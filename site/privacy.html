@@ -30,6 +30,7 @@
 <link href="css/family.css" rel="stylesheet">
 <link href="/css/inline/b136581985.css" rel="stylesheet">
 <link href="css/contrast.css" rel="stylesheet">
+<link href="css/account.css" rel="stylesheet">
 </head>
 <body>
 
@@ -44,11 +45,11 @@
         <li><a href="paediatrics.html">Paediatrics</a></li>
         <li><a href="track-progress.html">Track progress</a></li>
         <li><a href="anatomy.html">Knee anatomy</a></li>
-        <li class="nav-scores"><a href="my-scores.html">My scores</a></li>
         <li class="nav-adv"><a href="advanced/index.html">Advanced<span class="nav-long"> scores</span></a></li>
         <li><a class="start-link" href="index.html#quiz">Start the test</a></li>
       </ul>
     </nav>
+    <a class="account" id="account" href="my-scores.html"><svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="account-initial" id="accountInitial" hidden></span><span class="account-text" id="accountText">My area</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -73,7 +74,7 @@
       <ul class="note-list">
         <li><b>If you do not sign in,</b> nothing is saved. The PDF and the email are made on your device, as before.</li>
         <li><b>If you save a result with Google,</b> it is added to a spreadsheet called "My Knee Score results" in your own Google Drive: one row per result, with an id, the date and time, the label "Short Knee Score" and your ten answers. Each answer is encrypted in your browser before it is saved, so someone who only sees or is sent the spreadsheet cannot read your answers.</li>
-        <li><b>My scores</b> reads your saved results back from that spreadsheet, in your browser, after you sign in. It shows them to you on the page and keeps nothing.</li>
+        <li><b>My area</b> reads your saved results back from that spreadsheet, in your browser, after you sign in. It shows them to you on the page and keeps nothing.</li>
         <li><b>The key for those answers</b> is kept in your Google Drive's hidden app data folder for this site. Google, and this site when you are signed in, can read it. Your age, sex, name and email address are never saved to Drive.</li>
         <li><b>What Google is asked for:</b> your name, email address and profile picture, to show who is signed in; this site's hidden app data folder; and only the files this site makes in your Drive. It cannot see your other files.</li>
         <li><b>Staying signed in.</b> After you sign in, this site keeps your sign-in in this browser tab for up to an hour, so a reload or a move to another page of the site needs no new sign-in. It is kept in the tab's own storage, sealed with a key made in this browser, and closing the tab ends it. "Sign out of Google here" removes it from the tab at once; Google itself withdraws the access it gave when that hour is up.</li>
@@ -89,10 +90,25 @@
         <h2>How to delete it</h2>
       </div>
       <ol class="steps-list">
-        <li><b>Your results</b><p>Delete the "My Knee Score results" spreadsheet in Google Drive, then empty Drive's bin.</p></li>
+        <li><b>Your results</b><p>This site does not delete results itself yet. Delete single rows, or the whole "My Knee Score results" spreadsheet, in Google Drive, then empty Drive's bin.</p></li>
         <li><b>The key</b><p>In Google Drive, open Settings, then Manage apps. Find the app Google showed when you signed in, open Options, and choose Delete hidden app data.</p></li>
         <li><b>The access</b><p>In your Google Account, open Security, then your connections to third-party apps, and remove this site's access.</p></li>
       </ol>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head">
+        <p class="eyebrow">What comes to us</p>
+        <h2>None of your health data</h2>
+      </div>
+      <ul class="note-list">
+        <li>This site has no server and no database of its own. It is a set of web pages that run in your browser and talk only to Google, and only for your own sign-in and your own Drive.</li>
+        <li><b>Sharing.</b> This site does not share your data with anyone, including doctors. Any sharing would come only after a security review.</li>
+        <li><b>Family.</b> Part of the health family (Health, My Knee Score, Health metrics, Supplements), sponsored by OmKneeHealth, technology by RiskMandate, built on the open health check template. Each site keeps its own data.</li>
+        <li><b>Terms and contact.</b> <a href="terms.html">Terms of use</a>. Questions: <a href="mailto:agent@riskmandate.ai">agent@riskmandate.ai</a>.</li>
+      </ul>
     </div>
   </section>
 
@@ -127,7 +143,7 @@
     <p class="foot-find">Find me: <a href="https://chinmaygupte.com" target="_blank" rel="noopener">chinmaygupte.com</a> &middot; <a href="https://sportshealing.com" target="_blank" rel="noopener">sportshealing.com</a></p>
     <p class="foot-version">Page updated 7 November 2026</p>
     <p class="foot-find">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a></p>
-    <p class="foot-find">Information, not medical advice. &middot; <a href="privacy.html">Privacy</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
+    <p class="foot-find">Information, not medical advice. &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
   </div>
 </footer>
 

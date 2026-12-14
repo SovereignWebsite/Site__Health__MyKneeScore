@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.googleapis.com https://sheets.googleapis.com https://openidconnect.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>My scores | My Knee Score</title>
-<meta name="description" content="Your saved Short Knee Scores from your own Google Drive: the trend, every result and the latest breakdown.">
+<title>My area | My Knee Score</title>
+<meta name="description" content="Your area on My Knee Score: your saved scores from your own Google Drive, the trend, every result, the breakdown, the raw data and a report.">
 <link rel="canonical" href="https://mykneescore.health.sovereignweb.site/my-scores.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -14,15 +14,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="My Knee Score">
 <meta property="og:locale" content="en_GB">
-<meta property="og:title" content="My scores | My Knee Score">
-<meta property="og:description" content="Your saved Short Knee Scores from your own Google Drive: the trend, every result and the latest breakdown.">
+<meta property="og:title" content="My area | My Knee Score">
+<meta property="og:description" content="Your area on My Knee Score: your saved scores from your own Google Drive, the trend, every result, the breakdown, the raw data and a report.">
 <meta property="og:url" content="https://mykneescore.health.sovereignweb.site/my-scores.html">
 <meta property="og:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="My Knee Score. Put a number on your knee.">
-<meta name="twitter:title" content="My scores | My Knee Score">
-<meta name="twitter:description" content="Your saved Short Knee Scores from your own Google Drive: the trend, every result and the latest breakdown.">
+<meta name="twitter:title" content="My area | My Knee Score">
+<meta name="twitter:description" content="Your area on My Knee Score: your saved scores from your own Google Drive, the trend, every result, the breakdown, the raw data and a report.">
 <meta name="twitter:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
 <meta name="twitter:image:alt" content="My Knee Score. Put a number on your knee.">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,6 +31,7 @@
 <link href="/css/inline/b136581985.css" rel="stylesheet">
 <link href="css/contrast.css" rel="stylesheet">
 <link href="css/my-scores.css" rel="stylesheet">
+<link href="css/account.css" rel="stylesheet">
 </head>
 <body>
 
@@ -45,11 +46,11 @@
         <li><a href="paediatrics.html">Paediatrics</a></li>
         <li><a href="track-progress.html">Track progress</a></li>
         <li><a href="anatomy.html">Knee anatomy</a></li>
-        <li class="nav-scores"><a href="my-scores.html" aria-current="page">My scores</a></li>
         <li class="nav-adv"><a href="advanced/index.html">Advanced<span class="nav-long"> scores</span></a></li>
         <li><a class="start-link" href="index.html#quiz">Start the test</a></li>
       </ul>
     </nav>
+    <a class="account" id="account" href="my-scores.html" aria-current="page"><svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="account-initial" id="accountInitial" hidden></span><span class="account-text" id="accountText">My area</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -59,42 +60,74 @@
 
   <section class="a-hero">
     <div class="wrap">
-      <p class="eyebrow">My scores</p>
+      <p class="eyebrow">My area</p>
       <h1>Your knee, over time.</h1>
-      <p class="lede">Every Short Knee Score you saved, read from the spreadsheet in your own Google Drive. Nothing is sent to us.</p>
+      <p class="lede">Every Short Knee Score you saved, read from the spreadsheet in your own Google Drive, in your browser. Nothing is sent to us.</p>
     </div>
   </section>
 
   <section class="block">
     <div class="wrap">
       <div class="ms-panel" id="msSignin">
-        <p>Sign in with the Google account you saved your results with.</p>
+        <p>Sign in with the Google account you save your results with.</p>
         <button type="button" class="btn btn-gold" id="msGo">Continue with Google</button>
         <p class="ms-msg" id="msMsg" role="status" aria-live="polite"></p>
       </div>
-      <p class="ms-off" id="msOff">Saved scores are available on mykneescore.health.sovereignweb.site once Google sign-in has loaded. <a href="index.html#quiz">Take the test</a></p>
+      <p class="ms-off" id="msOff" hidden>Your area is available on mykneescore.health.sovereignweb.site once Google sign-in has loaded. <a href="index.html#quiz">Take the test</a></p>
 
       <div id="msView" hidden>
-        <p class="ms-who"><span id="msWho"></span> <button type="button" class="ms-out" id="msOut">Sign out of Google here</button></p>
+        <div class="ms-now">
+          <h2 class="ms-h ms-h-first">What is going on</h2>
+          <ul class="ms-facts" id="msFacts"></ul>
+          <div class="ms-actions">
+            <a class="btn btn-gold" href="index.html#quiz">Take the test</a>
+            <button type="button" class="btn btn-ghost-green" id="msPrint">Print or save the report</button>
+            <button type="button" class="btn btn-ghost-green" id="msOut">Sign out of Google here</button>
+          </div>
+        </div>
+
         <div id="msEmpty" hidden>
           <p>No saved scores yet. Take the test, sign in at the start, and your result is saved here.</p>
-          <a class="btn btn-gold" href="index.html#quiz">Take the test</a>
         </div>
+
         <div id="msHave" hidden>
-          <div class="ms-latest">
-            <p class="ms-k">Latest score</p>
-            <p class="ms-big"><span id="msScore"></span><small> out of 100</small></p>
-            <p class="ms-band" id="msBand"></p>
-            <p class="ms-change" id="msChange"></p>
+          <div class="ms-tabs" role="tablist" aria-label="Views of your scores">
+            <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true">Overview</button>
+            <button type="button" role="tab" id="tab-results" aria-controls="view-results" aria-selected="false" tabindex="-1">Every result</button>
+            <button type="button" role="tab" id="tab-breakdown" aria-controls="view-breakdown" aria-selected="false" tabindex="-1">Breakdown</button>
+            <button type="button" role="tab" id="tab-raw" aria-controls="view-raw" aria-selected="false" tabindex="-1">Raw data</button>
           </div>
-          <h2 class="ms-h">The trend</h2>
-          <div class="ms-chart" id="msChart" role="img"></div>
-          <h2 class="ms-h">Every result</h2>
-          <table class="ms-table"><thead><tr><th scope="col">Date</th><th scope="col">Score</th><th scope="col">Band</th><th scope="col">Change</th></tr></thead><tbody id="msRows"></tbody></table>
-          <h2 class="ms-h">Latest breakdown</h2>
-          <div class="ms-bars" id="msBars"></div>
+
+          <div class="ms-view" role="tabpanel" id="view-overview" aria-labelledby="tab-overview">
+            <div class="ms-latest">
+              <p class="ms-k">Latest score</p>
+              <p class="ms-big"><span id="msScore"></span><small> out of 100</small></p>
+              <p class="ms-band" id="msBand"></p>
+              <p class="ms-change" id="msChange"></p>
+            </div>
+            <h2 class="ms-h">The trend</h2>
+            <div class="ms-chart" id="msChart" role="img"></div>
+          </div>
+
+          <div class="ms-view" role="tabpanel" id="view-results" aria-labelledby="tab-results" hidden>
+            <h2 class="ms-h">Every result</h2>
+            <table class="ms-table"><thead><tr><th scope="col">Date</th><th scope="col">Score</th><th scope="col">Band</th><th scope="col">Change</th></tr></thead><tbody id="msRows"></tbody></table>
+          </div>
+
+          <div class="ms-view" role="tabpanel" id="view-breakdown" aria-labelledby="tab-breakdown" hidden>
+            <h2 class="ms-h">Latest breakdown</h2>
+            <p class="ms-sub" id="msBreakdownWhen"></p>
+            <div class="ms-bars" id="msBars"></div>
+          </div>
+
+          <div class="ms-view" role="tabpanel" id="view-raw" aria-labelledby="tab-raw" hidden>
+            <h2 class="ms-h">Raw data</h2>
+            <p class="ms-sub">Each row as it is saved in the "My Knee Score results" spreadsheet in your Google Drive, with your answer to each question. In the spreadsheet itself the answers are encrypted.</p>
+            <div class="ms-scroll"><table class="ms-table ms-raw" id="msRaw"></table></div>
+            <p><button type="button" class="btn btn-ghost-green" id="msCsv">Download as a CSV file</button></p>
+          </div>
+
           <p class="ms-note">Higher is healthier. Retest in two to four weeks to see the trend. A score is not a diagnosis and does not replace advice from a doctor or physiotherapist.</p>
-          <a class="btn btn-gold" href="index.html#quiz">Take the test again</a>
         </div>
       </div>
     </div>
@@ -116,7 +149,7 @@
     <p class="foot-find">Find me: <a href="https://chinmaygupte.com" target="_blank" rel="noopener">chinmaygupte.com</a> &middot; <a href="https://sportshealing.com" target="_blank" rel="noopener">sportshealing.com</a></p>
     <p class="foot-version">Page updated 7 November 2026</p>
     <p class="foot-find">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a></p>
-    <p class="foot-find">Information, not medical advice. &middot; <a href="privacy.html">Privacy</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
+    <p class="foot-find">Information, not medical advice. &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
   </div>
 </footer>
 
