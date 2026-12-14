@@ -245,7 +245,8 @@ function savedAtFor(dateValue) {
 async function saveEdit(e) {
   e.preventDefault();
   const msg = $('msEditMsg'), date = $('msEditDate').value, a = editAnswers();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > isoDay(new Date()) || date < '1990-01-01') { msg.textContent = 'Choose the date of the test: today or a day before.'; $('msEditDate').focus(); return; }
+  const real = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(`${date}T12:00:00.000Z`)) && new Date(`${date}T12:00:00.000Z`).toISOString().slice(0, 10) === date;
+  if (!real || date > isoDay(new Date()) || date < '1990-01-01') { msg.textContent = 'Choose the date of the test: today or a day before.'; $('msEditDate').focus(); return; }
   if (!a) { msg.textContent = 'Answer every question.'; return; }
   const savedAt = savedAtFor(date);
   if (editing && savedAt === editing.savedAt && questions.every((q) => Number(editing.answers[q.id]) === a[q.id])) { $('msEdit').close(); return; }
@@ -256,12 +257,15 @@ async function saveEdit(e) {
   if (editing) {
     try { await storeNow.removeChecks([editing.id]); }
     catch (err) {
+      // From here the dialog edits the new row, so another Save cannot write a third copy (review ES-1).
+      editing = item; $('msEditDelete').hidden = true;
       msg.textContent = `The changed result is saved, but the old one could not be removed (${errorText(err)}). Delete it from Every result.`;
       try { render(meNow, await storeNow.history()); } catch { /* the view stays as it was */ }
       $('msEditSave').disabled = false; return;
     }
   }
-  render(meNow, await storeNow.history());
+  try { render(meNow, await storeNow.history()); } // review ES-2: a failed read must not leave the dialog stuck
+  catch (err) { msg.textContent = `Saved to your Google Drive, but your scores could not be read back (${errorText(err)}). Reload the page.`; $('msEditSave').disabled = false; return; }
   $('msEdit').close();
   $('msMsg').textContent = '';
 }

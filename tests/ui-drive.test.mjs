@@ -283,6 +283,8 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.click('#msEditSave');
       await pg.waitForFunction(() => /could not be removed/.test(document.getElementById('msEditMsg').textContent));
       assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 3);
+      await pg.click('#msEditSave');
+      assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 3, 'a second Save writes no third copy (ES-1)');
     });
   } finally { await browser.close(); }
 });
