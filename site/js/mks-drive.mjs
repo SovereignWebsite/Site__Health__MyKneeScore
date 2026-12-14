@@ -76,6 +76,9 @@ async function start() {
   // says so and waits; signed in, it closes by itself (Dinis, 14 Dec 2026: from My area, Take the test asked him to
   // sign in again because the card opened before the check had finished).
   let resuming = true;
+  // A check that never ends (a stalled Google call) must not lock the card: after 8 s it offers sign-in and skip; a late
+  // sign-in still closes it (review MKS-1, cl-1.google.dev gen 6).
+  setTimeout(() => { if (resuming) { resuming = false; if (!gate.hidden) readyGate(); } }, 8000);
   resume(store).then((me) => {
     resuming = false;
     if (me && !user) signedIn(me);

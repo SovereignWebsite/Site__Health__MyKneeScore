@@ -295,6 +295,14 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.equal((await pg.textContent('#accountText')).trim(), 'Fictional');
       assert.equal(await pg.isVisible('.q-slide.active'), true, 'straight to question 1');
     });
+    await t.test('a check that never ends unlocks the card after 8 s (MKS-1)', async () => {
+      const pg = await page(browser, { resumed: true, resumeDelay: 10500, seed: SEED }, '/index.html#quiz');
+      await pg.waitForSelector('#driveGate:not([hidden])');
+      assert.equal(await pg.isDisabled('#driveGateSkip'), true);
+      await pg.waitForFunction(() => !document.getElementById('driveGateSkip').disabled, null, { timeout: 9500 });
+      assert.equal(await pg.isDisabled('#driveGateGo'), false);
+      await pg.waitForSelector('#driveGate', { state: 'hidden', timeout: 5000 }); // the late sign-in still closes it
+    });
     await t.test('not signed in: after the check the card offers sign-in as before', async () => {
       const pg = await page(browser, { resumeDelay: 600 }, '/index.html#quiz');
       await pg.waitForSelector('#driveGate:not([hidden])');
