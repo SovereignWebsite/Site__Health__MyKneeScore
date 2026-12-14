@@ -26,3 +26,5 @@
 .ms-bar .t { grid-column: 1 / -1; height: 0.45rem; border-radius: 99px; background: #e6e1d3; overflow: hidden; }
 .ms-bar .t i { display: block; height: 100%; background: #2f6b4f; }
 .ms-note { color: #45564c; margin: 1.6rem 0 1.2rem; }
+.ms-out { margin-left: 0.4rem; padding: 0.2rem 0.7rem; border: 1px solid #ddd8c8; border-radius: 99px; background: #fff; color: #16382d; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.ms-out:hover { border-color: #846833; }

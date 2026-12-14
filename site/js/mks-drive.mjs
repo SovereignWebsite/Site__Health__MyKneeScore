@@ -6,7 +6,7 @@
 // "Continue with Google and save". Hidden unless config.clientId is set and the page is served from config.origin.
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
-import { LABEL, errorText, enabled, openStore, connect, newestFirst } from './mks-store.mjs';
+import { LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const box = $('driveBox'), form = $('kneeForm'), result = $('result'), app = $('quizApp'), gate = $('driveGate');
@@ -24,6 +24,7 @@ async function start() {
   const store = await openStore();
   if (!store) return; // Google sign-in did not load: the page stays as the original, with PDF and email.
   box.hidden = false;
+  const out = $('driveSignOut');
 
   function answers() {
     const a = {};
@@ -45,7 +46,18 @@ async function start() {
     intro.textContent = `Signed in with Google${who}. Your results are saved to a spreadsheet in your own Google Drive, never to us.`;
     btn.hidden = true;
     gateWho.textContent = `You are signed in with Google${who}. When you finish the questions, your result is saved to the "My Knee Score results" spreadsheet in your own Google Drive.`;
+    out.hidden = false;
   }
+  function signedOut() {
+    user = null;
+    intro.textContent = intro.dataset.text;
+    btn.hidden = false; btn.disabled = false; btn.textContent = label;
+    out.hidden = true; list.hidden = true; all.hidden = true; say('Signed out. Nothing more is saved.');
+  }
+  intro.dataset.text = intro.textContent;
+  out.addEventListener('click', () => { signOut(store).then(signedOut); });
+  // Signed in earlier in this tab: take it back with no pop-up.
+  resume(store).then((me) => { if (me && !user) signedIn(me); });
 
   async function save() {
     const a = answers();
