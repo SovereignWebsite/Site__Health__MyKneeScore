@@ -4,14 +4,14 @@
 // report. Heights and widths are set through element.style, which the page's CSP allows (no style attributes).
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
-import { openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';
+import { PROFILE_LABEL, openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';
 import { LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const addDays = (iso, n) => new Date(new Date(iso).getTime() + n * 86400000).toISOString();
-let rowsNow = [], storeNow = null, meNow = null, profileSheet = null, profileNow = null;
+let rowsNow = [], storeNow = null, meNow = null, profileSheet = null, profileNow = null, profileFor = null;
 
 if (enabled()) start();
 else { $('msSignin').hidden = true; $('msOff').hidden = false; }
@@ -39,7 +39,7 @@ async function start() {
   $('account').addEventListener('click', (e) => { if (accountTap(e) || !$('msView').hidden) return; e.preventDefault(); signIn(); });
   $('accountOut').addEventListener('click', () => {
     signOut(store).then(() => {
-      meNow = null; rowsNow = []; profileSheet = null; profileNow = null;
+      meNow = null; rowsNow = []; profileSheet = null; profileNow = null; profileFor = null;
       for (const d of [$('msReport'), $('msEdit'), $('msProfile')]) if (d.open) d.close();
       showAccount(null);
       $('msView').hidden = true; $('msSignin').hidden = false; go.disabled = false; go.textContent = label;
@@ -80,7 +80,7 @@ function tabs() {
 function render(me, items) {
   if (me !== meNow) { profileSheet = null; profileNow = null; }
   meNow = me;
-  if (!profileSheet) loadProfile();
+  if (profileFor !== me) { profileFor = me; loadProfile(me); } // once per person (review MKS-2)
   $('msSignin').hidden = true; $('msView').hidden = false;
   const rows = newestFirst(items).map((r) => ({ r, score: scoreOf(r.answers) }));
   rowsNow = rows;
@@ -284,11 +284,14 @@ async function deleteEdit() {
   catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); }
 }
 // The profile (js/profile.mjs): read once per sign-in; the facts list shows it.
-async function loadProfile() {
-  try {
-    if (!profileSheet) profileSheet = openProfile(storeNow);
-    profileNow = await readProfile(profileSheet);
-  } catch { profileNow = null; }
+// A read that ends after the person changed (sign-out, another account) is dropped (review MKS-3). Only a row with the
+// profile's own label counts (the label rule is shared with the results sheet; review MKS-3 info).
+async function loadProfile(me) {
+  let sheet = null, p = null;
+  try { sheet = openProfile(storeNow); p = await readProfile(sheet); } catch { p = null; }
+  if (meNow !== me) return;
+  if (sheet) profileSheet = sheet;
+  profileNow = p && p.label === PROFILE_LABEL ? p : null;
   facts(meNow, rowsNow);
 }
 function openProfileDialog() {
@@ -316,7 +319,7 @@ async function saveProfile(e) {
   } catch (err) { msg.textContent = errorText(err); $('msProfileSave').disabled = false; $('msProfileClear').disabled = false; }
 }
 async function removeProfile() {
-  if (!window.confirm('Remove your profile from your Google Drive? Your results stay.')) return;
+  if (!window.confirm('Remove your profile from your Google Drive? Your results stay. The empty "My Knee Score profile" spreadsheet stays in your Drive; delete it there if you like.')) return;
   const msg = $('msProfileMsg');
   $('msProfileSave').disabled = true; $('msProfileClear').disabled = true; msg.textContent = 'Removing from your Google Drive...';
   try { await clearProfile(profileSheet || (profileSheet = openProfile(storeNow))); profileNow = null; facts(meNow, rowsNow); $('msProfile').close(); }

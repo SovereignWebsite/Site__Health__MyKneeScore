@@ -29,6 +29,8 @@ export function createDriveStore() {
     save: (item) => { calls.save++; if (calls.save <= (fail.save || 0)) return Promise.reject(err('request')); saved.push(item); return Promise.resolve({ created: true }); },
     history: () => Promise.resolve(saved.slice()),
     sheet: (name) => {
+      calls.sheet = (calls.sheet || 0) + 1;
+      if (fail.sheetThrows) throw err('configuration');
       window.__drive.sheets = window.__drive.sheets || {}; const rows = window.__drive.sheets[name] = window.__drive.sheets[name] || [];
       return {
         list: () => Promise.resolve(rows.slice()),
@@ -356,6 +358,18 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.equal((await pg.evaluate(() => window.__drive.sheets.profile)).length, 0);
       assert.match(await pg.textContent('#msFacts'), /Your profile: not filled in/);
       assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 2, 'results untouched');
+    });
+    await t.test('a profile sheet that cannot open: tried once per person, the page carries on (MKS-2)', async () => {
+      const pg = await page(browser, { seed: SEED, sheetThrows: true }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      await pg.waitForFunction(() => /Your profile: not filled in/.test(document.getElementById('msFacts').textContent));
+      await pg.click('#msAdd');
+      await pg.fill('#msEditDate', '2026-06-01');
+      for (let i = 1; i <= 10; i++) await pg.check(`input[name="e-q${i}"][value="5"]`);
+      await pg.click('#msEditSave');
+      await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
+      assert.equal(await pg.evaluate(() => window.__drive.calls.sheet), 1);
     });
   } finally { await browser.close(); }
 });
