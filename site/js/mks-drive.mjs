@@ -6,6 +6,7 @@
 // "Continue with Google and save". Hidden unless config.clientId is set and the page is served from config.origin.
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
+import { testOptions } from './test-options.mjs';
 import { signedHint, resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -30,6 +31,7 @@ async function start() {
   box.hidden = false;
   const out = $('driveSignOut'), account = $('account'), mine = $('heroMine');
   if (!hinted) showAccount(null);
+  const opts = testOptions({ form, questions, scoreOf });
 
   function answers() {
     const a = {};
@@ -49,6 +51,7 @@ async function start() {
   async function heroLine() {
     try {
       const items = newestFirst(await store.history());
+      if (user) opts.setItems(items);
       if (!items.length || !user) { mine.hidden = true; return; }
       const s = scoreOf(items[0].answers);
       mine.replaceChildren(document.createTextNode(`Your last saved score: ${s} out of 100, ${bandOf(s).name}, on ${new Date(items[0].savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. `),
@@ -73,7 +76,7 @@ async function start() {
   }
   function signedOut() {
     user = null;
-    showAccount(null); mine.hidden = true;
+    showAccount(null); mine.hidden = true; opts.signedOut();
     intro.textContent = intro.dataset.text;
     btn.hidden = false; btn.disabled = false; btn.textContent = label;
     out.hidden = true; list.hidden = true; all.hidden = true; say('Signed out. Nothing more is saved.');
@@ -111,14 +114,19 @@ async function start() {
   async function save() {
     const a = answers();
     if (!a || savedFor) return;
-    const item = { id: crypto.randomUUID().replace(/-/g, ''), savedAt: new Date().toISOString(), label: LABEL, answers: a };
+    // The date from the test's Options (today unless the person chose a day before).
+    const savedAt = opts.savedAt();
+    if (!savedAt) { say('Choose the date of this test in Options (today or a day before), then save.'); btn.hidden = false; btn.disabled = false; return; }
+    const item = { id: crypto.randomUUID().replace(/-/g, ''), savedAt, label: LABEL, answers: a };
     savedFor = item.id;
     say('Saving to your Google Drive...');
     try {
       await store.save(item);
-      say('Saved to your Google Drive.');
+      const dated = opts.dateLabel();
+      say(dated ? `Saved to your Google Drive, dated ${dated}.` : 'Saved to your Google Drive.');
       if (user) btn.hidden = true;
-      show(await store.history());
+      const items = await store.history();
+      show(items); opts.refresh(newestFirst(items));
     } catch (err) {
       savedFor = null;
       btn.hidden = false; btn.disabled = false; btn.textContent = label;

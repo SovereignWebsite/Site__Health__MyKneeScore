@@ -217,6 +217,19 @@
       <button type="button" class="quiz-exit" id="quizExit" aria-label="Close the questionnaire">Exit</button>
       <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
       <p class="progress-meta" id="progressMeta" aria-live="polite">Question 1 of 10</p>
+      <div class="quiz-opts" id="quizOptsWrap" hidden>
+        <button type="button" class="quiz-opts-btn" id="quizOptsBtn" aria-expanded="false" aria-controls="quizOpts">Options</button>
+        <div class="quiz-opts-panel" id="quizOpts" hidden>
+          <p class="quiz-opts-field"><label for="quizDate">Date of this test</label> <input type="date" id="quizDate"></p>
+          <fieldset class="quiz-opts-show"><legend>Show my answers from</legend>
+            <label><input type="radio" name="quizShow" value="none" checked> No other test</label>
+            <label><input type="radio" name="quizShow" value="before"> My last test before this date</label>
+            <label><input type="radio" name="quizShow" value="after"> My next test after this date</label>
+          </fieldset>
+          <p class="quiz-opts-note" id="quizOptsNote" role="status" aria-live="polite"></p>
+          <button type="button" class="quiz-opts-done" id="quizOptsDone">Done</button>
+        </div>
+      </div>
     </div>
   </div>
 

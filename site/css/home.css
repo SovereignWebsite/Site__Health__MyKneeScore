@@ -607,3 +607,19 @@
   .drive-keep .drive-out { margin-top: 0.8rem; color: var(--gold-pale); border-color: rgba(232, 217, 176, 0.45); }
   .hero-mine { margin-top: 0.8rem; color: var(--ivory); font-size: 0.98rem; }
   .hero-mine a { color: var(--gold-pale); }
+
+  /* Options at the top right of the test (js/test-options.mjs): the test's date and earlier answers. */
+  .quiz-opts { position: relative; flex: none; }
+  .quiz-opts[hidden], .quiz-opts-panel[hidden] { display: none; }
+  .quiz-opts-btn { background: transparent; color: var(--ivory); border: 1px solid rgba(var(--ivory-rgb), 0.45); border-radius: 999px; padding: 0.4rem 1rem; font-family: var(--body); font-size: 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .quiz-opts-btn:hover, .quiz-opts-btn:focus-visible { border-color: var(--gold); }
+  .quiz-opts-panel { position: absolute; right: 0; top: calc(100% + 0.6rem); z-index: 6; width: min(22rem, calc(100vw - 2rem)); padding: 1rem 1.1rem; border-radius: 14px; background: var(--ivory); color: var(--text); box-shadow: 0 10px 30px rgba(14, 43, 34, 0.35); }
+  .quiz-opts-field label, .quiz-opts-show legend { font-weight: 600; color: var(--green-ink); }
+  .quiz-opts-field { margin: 0 0 0.8rem; }
+  .quiz-opts-field input { font: inherit; padding: 0.3rem 0.5rem; border: 1px solid #7c8a80; border-radius: 8px; background: #fff; color: var(--text); }
+  .quiz-opts-show { border: 0; margin: 0; padding: 0; }
+  .quiz-opts-show label { display: block; padding: 0.2rem 0; cursor: pointer; }
+  .quiz-opts-note { margin: 0.6rem 0 0; color: var(--text-muted); min-height: 1.2em; }
+  .quiz-opts-done { margin-top: 0.6rem; background: var(--green-ink); color: var(--ivory); border: 0; border-radius: 999px; padding: 0.4rem 1.1rem; font: inherit; font-weight: 600; cursor: pointer; }
+  .q-was { margin: 0.8rem 0 0; font-size: 0.92rem; color: #846833; }
+  .quiz-form label.q-was-opt { outline: 2px dashed #b58f47; outline-offset: 2px; }

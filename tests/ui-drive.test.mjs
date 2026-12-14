@@ -425,5 +425,38 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.waitForSelector('#msSignin:not([hidden])');
       assert.equal(await pg.evaluate(() => localStorage.getItem('mykneescore.signed-in-until')), null);
     });
+    await t.test('test Options: a date in the past, answers from the last test before it or the next after, saved under that date', async () => {
+      const pg = await page(browser, { resumed: true, seed: SEED });
+      await pg.waitForFunction(() => document.getElementById('account').dataset.signedIn === '1');
+      await pg.click('[data-open-quiz]');
+      await pg.waitForSelector('#quizOptsWrap:not([hidden])');
+      await pg.click('#quizOptsBtn');
+      assert.equal(await pg.getAttribute('#quizOptsBtn', 'aria-expanded'), 'true');
+      await pg.fill('#quizDate', '2026-11-10');
+      await pg.check('input[name="quizShow"][value="before"]');
+      assert.match(await pg.textContent('#quizOptsNote'), /answers from 1 Nov 2026 \(score 50\)/);
+      assert.equal(await pg.$$eval('.q-was', (x) => x.length), 10);
+      assert.match(await pg.textContent('.q-slide.active .q-was'), /Your test of 1 Nov 2026: Moderately comfortable/);
+      assert.equal(await pg.getAttribute('label[for="q1c"]', 'class'), 'q-was-opt');
+      await pg.check('input[name="quizShow"][value="after"]');
+      assert.match(await pg.textContent('#quizOptsNote'), /answers from 20 Nov 2026 \(score 75\)/);
+      assert.equal(await pg.getAttribute('label[for="q1b"]', 'class'), 'q-was-opt');
+      await pg.fill('#quizDate', '2026-12-01');
+      assert.match(await pg.textContent('#quizOptsNote'), /no saved test after 1 Dec 2026/);
+      await pg.fill('#quizDate', '2026-11-10');
+      await pg.click('#quizOptsDone');
+      assert.match(await pg.textContent('#quizOptsBtn'), /Options · 10 Nov 2026/);
+      await answerAll(pg);
+      await pg.waitForFunction(() => window.__drive.saved.length === 3);
+      const item = (await pg.evaluate(() => window.__drive.saved))[2];
+      assert.equal(item.savedAt, '2026-11-10T12:00:00.000Z');
+      await pg.waitForFunction(() => /dated 10 Nov 2026/.test(document.getElementById('driveMsg').textContent));
+    });
+    await t.test('test Options are hidden when not signed in', async () => {
+      const pg = await page(browser, {});
+      await pg.click('[data-open-quiz]');
+      await pg.click('#driveGateSkip');
+      assert.equal(await pg.isVisible('#quizOptsBtn'), false);
+    });
   } finally { await browser.close(); }
 });
