@@ -71,3 +71,31 @@ test('an edit saves the changed result as a new row, then deletes the old one (M
   assert.deepEqual((await store.history()).map((r) => r.id), ['fictional0006']);
   await assert.rejects(store.removeChecks(['fictional0005']), (e) => e.code === 'unknown_check');
 });
+
+test('the profile: a second encrypted spreadsheet, "My Knee Score profile", one row kept (Dinis approved 14 Dec 2026)', async () => {
+  const { openProfile, readProfile, writeProfile, clearProfile, profileText } = await import('../site/js/profile.mjs');
+  const fake = fakeGoogle();
+  const store = open(fake.env);
+  await store.signIn(); await store.grantDrive();
+  await store.save(fictional('fictional0007', 7.5)); // the data key exists once a result is saved
+  const sheet = openProfile(store);
+  assert.equal(await readProfile(sheet), null);
+  await writeProfile(sheet, { knee: 'right', born: 1975, sex: null });
+  await writeProfile(sheet, { knee: 'left', born: 1975, sex: 'female' });
+  const rows = await sheet.list();
+  assert.equal(rows.length, 1, 'one row kept');
+  const p = await readProfile(sheet);
+  assert.deepEqual(p.answers, { knee: 'left', born: 1975, sex: 'female' });
+  assert.equal(profileText(p), 'Left knee · born 1975 · Female');
+  assert.ok([...fake.titles.values()].includes('My Knee Score profile'));
+  assert.ok([...fake.files.values()].some((f) => f.name === 'mykneescore.sheet.profile.json'), [...fake.files.values()].map((f) => f.name).join());
+  // Every profile cell is encrypted (enc3); no value in clear.
+  const sid = [...fake.titles.entries()].find(([, t]) => t === 'My Knee Score profile')[0];
+  const [header, row] = fake.sheets.get(sid).filter((r) => r.length);
+  for (const id of ['knee', 'born', 'sex']) assert.match(String(row[header.indexOf(id)]), /^enc3:/, id);
+  await assert.rejects(writeProfile(sheet, { knee: 'middle' }), (e) => e.code === 'invalid_response');
+  await clearProfile(sheet);
+  assert.equal(await readProfile(sheet), null);
+  // The results are untouched.
+  assert.deepEqual((await store.history()).map((r) => r.id), ['fictional0007']);
+});

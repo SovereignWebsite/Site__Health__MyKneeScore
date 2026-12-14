@@ -28,6 +28,14 @@ export function createDriveStore() {
     grantDrive: () => { calls.grant++; return calls.grant <= (fail.grant || 0) ? Promise.reject(err('drive_declined')) : Promise.resolve({ exists: false }); },
     save: (item) => { calls.save++; if (calls.save <= (fail.save || 0)) return Promise.reject(err('request')); saved.push(item); return Promise.resolve({ created: true }); },
     history: () => Promise.resolve(saved.slice()),
+    sheet: (name) => {
+      window.__drive.sheets = window.__drive.sheets || {}; const rows = window.__drive.sheets[name] = window.__drive.sheets[name] || [];
+      return {
+        list: () => Promise.resolve(rows.slice()),
+        save: (item) => { rows.push(item); return Promise.resolve({ created: true }); },
+        remove: (ids) => { for (const id of ids) rows.splice(rows.findIndex((x) => x.id === id), 1); return Promise.resolve({ removed: ids.length, rows: rows.slice() }); },
+      };
+    },
     removeChecks: (ids) => {
       if (fail.remove) return Promise.reject(err('delete_stopped'));
       for (const id of ids) { const i = saved.findIndex((x) => x.id === id); if (i < 0) return Promise.reject(err('unknown_check')); saved.splice(i, 1); }
@@ -309,6 +317,45 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.waitForFunction(() => !document.getElementById('driveGateGo').disabled);
       assert.equal(await pg.textContent('#driveGateMsg'), '');
       assert.equal(await pg.isDisabled('#driveGateSkip'), false);
+    });
+    await t.test('My area: the profile (which knee, year of birth, sex), shown in the facts and the report, removable', async () => {
+      const pg = await page(browser, { seed: SEED }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      await pg.waitForFunction(() => /Your profile: not filled in/.test(document.getElementById('msFacts').textContent));
+      await pg.click('#msProfileOpen');
+      await pg.waitForSelector('#msProfile[open]');
+      assert.equal(await pg.isVisible('#msProfileClear'), false);
+      await pg.click('#msProfileSave');
+      assert.match(await pg.textContent('#msProfileMsg'), /at least one/);
+      await pg.fill('#msProfileBorn', '1850');
+      await pg.click('#msProfileSave');
+      assert.match(await pg.textContent('#msProfileMsg'), /year of birth from 1900/);
+      await pg.check('input[name="p-knee"][value="right"]');
+      await pg.fill('#msProfileBorn', '1975');
+      await pg.click('#msProfileSave');
+      await pg.waitForSelector('#msProfile:not([open])', { state: 'attached' });
+      assert.match(await pg.textContent('#msFacts'), /Your profile: Right knee · born 1975\./);
+      let rows = await pg.evaluate(() => window.__drive.sheets.profile);
+      assert.equal(rows.length, 1); assert.deepEqual(rows[0].answers, { knee: 'right', born: 1975, sex: null }); assert.equal(rows[0].label, 'My Knee Score profile');
+      // A change keeps one row.
+      await pg.click('#msProfileOpen');
+      assert.equal(await pg.inputValue('#msProfileBorn'), '1975');
+      await pg.check('input[name="p-sex"][value="female"]');
+      await pg.click('#msProfileSave');
+      await pg.waitForSelector('#msProfile:not([open])', { state: 'attached' });
+      rows = await pg.evaluate(() => window.__drive.sheets.profile);
+      assert.equal(rows.length, 1); assert.equal(rows[0].answers.sex, 'female');
+      await pg.click('#msLatestReport');
+      assert.equal(await pg.textContent('#msReportWho'), 'Right knee · born 1975 · Female');
+      await pg.click('#msReportClose');
+      pg.once('dialog', (d) => d.accept());
+      await pg.click('#msProfileOpen');
+      await pg.click('#msProfileClear');
+      await pg.waitForSelector('#msProfile:not([open])', { state: 'attached' });
+      assert.equal((await pg.evaluate(() => window.__drive.sheets.profile)).length, 0);
+      assert.match(await pg.textContent('#msFacts'), /Your profile: not filled in/);
+      assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 2, 'results untouched');
     });
   } finally { await browser.close(); }
 });

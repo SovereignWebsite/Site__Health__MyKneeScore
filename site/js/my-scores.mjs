@@ -4,13 +4,14 @@
 // report. Heights and widths are set through element.style, which the page's CSP allows (no style attributes).
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
+import { openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';
 import { LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const addDays = (iso, n) => new Date(new Date(iso).getTime() + n * 86400000).toISOString();
-let rowsNow = [], storeNow = null, meNow = null;
+let rowsNow = [], storeNow = null, meNow = null, profileSheet = null, profileNow = null;
 
 if (enabled()) start();
 else { $('msSignin').hidden = true; $('msOff').hidden = false; }
@@ -38,8 +39,8 @@ async function start() {
   $('account').addEventListener('click', (e) => { if (accountTap(e) || !$('msView').hidden) return; e.preventDefault(); signIn(); });
   $('accountOut').addEventListener('click', () => {
     signOut(store).then(() => {
-      meNow = null; rowsNow = [];
-      for (const d of [$('msReport'), $('msEdit')]) if (d.open) d.close();
+      meNow = null; rowsNow = []; profileSheet = null; profileNow = null;
+      for (const d of [$('msReport'), $('msEdit'), $('msProfile')]) if (d.open) d.close();
       showAccount(null);
       $('msView').hidden = true; $('msSignin').hidden = false; go.disabled = false; go.textContent = label;
       msg.textContent = 'Signed out. Your scores stay in your Google Drive.';
@@ -77,7 +78,9 @@ function tabs() {
 }
 
 function render(me, items) {
+  if (me !== meNow) { profileSheet = null; profileNow = null; }
   meNow = me;
+  if (!profileSheet) loadProfile();
   $('msSignin').hidden = true; $('msView').hidden = false;
   const rows = newestFirst(items).map((r) => ({ r, score: scoreOf(r.answers) }));
   rowsNow = rows;
@@ -134,6 +137,8 @@ function facts(me, rows) {
     const from = addDays(last, 14), to = addDays(last, 28), now = new Date().toISOString();
     f.push(li('Next test:', now > to ? `due: your last result was ${day(last)}, and the site suggests retesting every two to four weeks.` : `between ${day(from)} and ${day(to)}, two to four weeks after your last result.`));
   } else f.push(li('Saved results:', 'none yet.'));
+  const pt = profileText(profileNow);
+  f.push(li('Your profile:', pt ? `${pt}.` : 'not filled in (optional).'));
   $('msFacts').replaceChildren(...f);
 }
 
@@ -176,6 +181,8 @@ function openReport(r) {
   const score = scoreOf(r.answers), band = bandOf(score);
   $('msReportWhen').textContent = `Taken on ${new Date(r.savedAt).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
   $('msReportScore').textContent = score;
+  const who = profileText(profileNow);
+  $('msReportWho').textContent = who; $('msReportWho').hidden = !who;
   $('msDialFill').style.strokeDasharray = `${score} 200`;
   $('msDialFill').style.strokeOpacity = score > 0 ? '1' : '0';
   $('msReportBand').textContent = band.name;
@@ -276,7 +283,51 @@ async function deleteEdit() {
   try { const out = await storeNow.removeChecks([editing.id]); render(meNow, out.rows); $('msEdit').close(); }
   catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); }
 }
+// The profile (js/profile.mjs): read once per sign-in; the facts list shows it.
+async function loadProfile() {
+  try {
+    if (!profileSheet) profileSheet = openProfile(storeNow);
+    profileNow = await readProfile(profileSheet);
+  } catch { profileNow = null; }
+  facts(meNow, rowsNow);
+}
+function openProfileDialog() {
+  const a = profileNow?.answers || {}, form = $('msProfileForm');
+  for (const x of form.querySelectorAll('input[type="radio"]')) x.checked = (x.name === 'p-knee' && x.value === a.knee) || (x.name === 'p-sex' && x.value === a.sex);
+  const born = $('msProfileBorn'); born.max = String(new Date().getFullYear()); born.value = a.born ?? '';
+  $('msProfileMsg').textContent = ''; $('msProfileSave').disabled = false; $('msProfileClear').disabled = false;
+  $('msProfileClear').hidden = !profileNow;
+  $('msProfile').showModal(); $('msProfileTitle').focus();
+}
+async function saveProfile(e) {
+  e.preventDefault();
+  const form = $('msProfileForm'), msg = $('msProfileMsg'), bornText = $('msProfileBorn').value.trim();
+  const pick = (n) => form.querySelector(`input[name="${n}"]:checked`)?.value ?? null;
+  const born = bornText === '' ? null : Number(bornText);
+  if (born !== null && (!Number.isInteger(born) || born < 1900 || born > new Date().getFullYear())) { msg.textContent = `Enter a year of birth from 1900 to ${new Date().getFullYear()}, or leave it empty.`; $('msProfileBorn').focus(); return; }
+  const answers = { knee: pick('p-knee'), born, sex: pick('p-sex') };
+  if (!answers.knee && answers.born === null && !answers.sex) { msg.textContent = 'Fill in at least one field, or choose Cancel.'; return; }
+  $('msProfileSave').disabled = true; $('msProfileClear').disabled = true; msg.textContent = 'Saving to your Google Drive...';
+  try {
+    if (!profileSheet) profileSheet = openProfile(storeNow);
+    profileNow = await writeProfile(profileSheet, answers);
+    facts(meNow, rowsNow);
+    $('msProfile').close();
+  } catch (err) { msg.textContent = errorText(err); $('msProfileSave').disabled = false; $('msProfileClear').disabled = false; }
+}
+async function removeProfile() {
+  if (!window.confirm('Remove your profile from your Google Drive? Your results stay.')) return;
+  const msg = $('msProfileMsg');
+  $('msProfileSave').disabled = true; $('msProfileClear').disabled = true; msg.textContent = 'Removing from your Google Drive...';
+  try { await clearProfile(profileSheet || (profileSheet = openProfile(storeNow))); profileNow = null; facts(meNow, rowsNow); $('msProfile').close(); }
+  catch (err) { msg.textContent = errorText(err); $('msProfileSave').disabled = false; $('msProfileClear').disabled = false; }
+}
+
 function dialogs() {
+  $('msProfileOpen').addEventListener('click', openProfileDialog);
+  $('msProfileForm').addEventListener('submit', saveProfile);
+  $('msProfileClear').addEventListener('click', removeProfile);
+  $('msProfileCancel').addEventListener('click', () => $('msProfile').close());
   $('msAdd').addEventListener('click', () => openEdit(null));
   $('msLatestReport').addEventListener('click', () => { if (rowsNow[0]) openReport(rowsNow[0].r); });
   $('msReportClose').addEventListener('click', () => $('msReport').close());

@@ -10,7 +10,7 @@ export const config = Object.freeze({
   storePrefix: 'mykneescore',
   spreadsheetTitle: 'My Knee Score results',
   painTitle: 'My Knee Score (not used)',
-  responseLabel: /^Short Knee Score$/,
+  responseLabel: /^(Short Knee Score|My Knee Score profile)$/,
   productName: 'My Knee Score',
   // Phase one: no sharing with a doctor or anyone else (Dinis, 13 Dec 2026, cl-1.health.conductor's decisions.md 3dc1c55).
   sharing: false,
