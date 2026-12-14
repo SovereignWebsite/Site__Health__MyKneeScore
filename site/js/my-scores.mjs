@@ -1,5 +1,5 @@
 // My area: the person's saved Short Knee Scores, read from the "My Knee Score results" spreadsheet in their own Google
-// Drive through the template API (site/api/v0/v0.1). Nothing goes to this site. Views: overview (what is going on,
+// Drive through the template API (site/api/v0/v0.3). Nothing goes to this site. Views: overview (what is going on,
 // latest score, trend), every result, breakdown, raw data (with a CSV download made in the browser) and a printable
 // report. Heights and widths are set through element.style, which the page's CSP allows (no style attributes).
 import { questions } from './short-knee-score.mjs';
@@ -49,7 +49,7 @@ async function start() {
   $('msCsv').addEventListener('click', downloadCsv);
   tabs();
   dialogs();
-  // Signed in earlier in this tab (for example on the test page): show the scores with no pop-up.
+  // Signed in earlier in this browser (for example on the test page): show the scores with no pop-up.
   resume(store).then(async (me) => {
     if (!me) return;
     showAccount(me);
@@ -126,7 +126,7 @@ function render(me, items) {
 
 function facts(me, rows) {
   const li = (strong, text) => { const x = el('li'); x.append(el('b', '', strong + ' '), document.createTextNode(text)); return x; };
-  const f = [li('Signed in:', `with Google${me && me.name ? ` as ${me.name}` : ''}${me && me.email ? ` (${me.email})` : ''}, kept in this tab for up to an hour.`),
+  const f = [li('Signed in:', `with Google${me && me.name ? ` as ${me.name}` : ''}${me && me.email ? ` (${me.email})` : ''}, kept in this browser for up to an hour (sign out on a shared computer).`),
     li('Your data:', 'the "My Knee Score results" spreadsheet in your own Google Drive; each answer encrypted.')];
   if (rows.length) {
     const last = rows[0].r.savedAt, first = rows[rows.length - 1].r.savedAt;

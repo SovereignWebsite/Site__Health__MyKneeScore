@@ -51,6 +51,17 @@ export function fakeGoogle({ grant = (scope) => scope, account = () => 'syntheti
       titles.set(id, JSON.parse(init.body || '{}')?.properties?.title);
       return json({ spreadsheetId: id, spreadsheetUrl: `https://docs.google.com/spreadsheets/d/${id}` });
     }
+    // Added here (not in the template's helper): the sheet metadata and the row delete that removeChecks uses.
+    const meta = /^\/v4\/spreadsheets\/([^/:]+)$/.exec(path);
+    if (meta && method === 'GET' && sheets.has(meta[1])) return json({ sheets: [{ properties: { sheetId: 0, title: 'data' } }] });
+    const batch = /^\/v4\/spreadsheets\/([^/:]+):batchUpdate$/.exec(path);
+    if (batch && method === 'POST' && sheets.has(batch[1])) {
+      const rows = sheets.get(batch[1]);
+      for (const r of JSON.parse(init.body).requests) {
+        const d = r.deleteDimension.range; assert.equal(d.dimension, 'ROWS'); rows.splice(d.startIndex, d.endIndex - d.startIndex);
+      }
+      return json({ replies: [] });
+    }
     const m = /^\/v4\/spreadsheets\/([^/]+)\/values\/(.+)$/.exec(path);
     if (m) {
       const rows = sheets.get(m[1]);

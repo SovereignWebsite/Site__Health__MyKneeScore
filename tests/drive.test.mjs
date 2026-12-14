@@ -1,9 +1,9 @@
-// The Short Knee Score saved through the template API's drive-store.mjs (site/api/v0/v0.1, unchanged copy) with this site's config:
+// The Short Knee Score saved through the template API's drive-store.mjs (site/api/v0/v0.3, unchanged copy) with this site's config:
 // fictional answers only, against an in-memory Google (tests/fake-google.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeGoogle } from './fake-google.mjs';
-import { createDriveStore } from '../site/api/v0/v0.1/drive-store.mjs';
+import { createDriveStore } from '../site/api/v0/v0.3/drive-store.mjs';
 import { config } from '../site/js/config.js';
 import { questions } from '../site/js/short-knee-score.mjs';
 import { scoreOf } from '../site/js/score.mjs';
@@ -57,4 +57,17 @@ test('a blocked or closed Google window gives the codes mks-drive.mjs handles (G
   const closed = fakeGoogle();
   closed.env.gis.initTokenClient = (cfg) => ({ requestAccessToken: () => cfg.error_callback({ type: 'popup_closed' }) });
   await assert.rejects(open(closed.env).signIn(), (e) => ['cancelled', 'consent'].includes(e.code));
+});
+
+test('an edit saves the changed result as a new row, then deletes the old one (My area, removeChecks)', async () => {
+  const fake = fakeGoogle();
+  const store = open(fake.env);
+  await store.signIn(); await store.grantDrive();
+  await store.save(fictional('fictional0005', 7.5));
+  await store.save({ ...fictional('fictional0006', 5), savedAt: '2026-11-01T12:00:00.000Z' });
+  const { removed, rows } = await store.removeChecks(['fictional0005']);
+  assert.equal(removed, 1);
+  assert.deepEqual(rows.map((r) => r.id), ['fictional0006']);
+  assert.deepEqual((await store.history()).map((r) => r.id), ['fictional0006']);
+  await assert.rejects(store.removeChecks(['fictional0005']), (e) => e.code === 'unknown_check');
 });

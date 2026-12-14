@@ -1,7 +1,9 @@
 // One in-memory rehearsal per page. The shared store handles consent, encryption and recovery.
 // The injected services never fall through to network requests, even for unsupported operations.
-import { config } from './config.js';
-const PAIN_TITLE = config.painTitle || 'Health check pains'; // the pains spreadsheet's title, as store.mjs makes it
+import { getConfig } from './site-config.mjs';
+// The pains spreadsheet's title, as store.mjs makes it (config.painTitle), read when the rehearsal is made. A config
+// handed in (createRehearsal({ config }), the same one given to createDriveStore) wins over the global one.
+const painTitle = (config) => config?.painTitle || getConfig().painTitle || 'Health check pains';
 const driveClientId = '374618197906-rehearsal.apps.googleusercontent.com';
 const recipient = 'doctor@example.org';
 const identity = {
@@ -46,31 +48,43 @@ function uploadParts(headers, body) {
   return [JSON.parse(metadata), content];
 }
 
-export function createRehearsal() {
+export function createRehearsal({ config } = {}) {
   const reports = new Map(), rows = [];
   const sheet = 'rehearsalSheet', files = '/drive/v3/files';
   const painSheet = 'rehearsalPainSheet', sheets = new Map([[sheet, rows]]);
   const appData = new Map(); // One entry per named file, just like the check page.
+  const extraTitles = new Map(); // A further sheet's title -> its spreadsheet id.
+  const titles = new Map(); // Each spreadsheet's id -> its title.
+  const PAIN_TITLE = painTitle(config);
   let fileNumber = 0, appDataNumber = 0;
 
   function drive({ origin, pathname, searchParams }, method, headers, body, grants) {
     if (!grants.has(scope('drive.file')) || !grants.has(scope('drive.appdata'))) return denied();
     if (origin === 'https://sheets.googleapis.com') {
       const base = '/v4/spreadsheets';
-      // Two spreadsheets, as the visit makes: the answers, then (on a first entry for where it hurts) the pains.
+      // The spreadsheets the visit makes: the answers, then (on a first entry for where it hurts) the pains, and any
+      // further sheet a site opens (store.mjs openSheet(), B13), each once by its title, after the answers.
       if (method === 'POST' && pathname === base) {
         const title = JSON.parse(body)?.properties?.title;
-        if (!rows.length && title !== PAIN_TITLE) return Response.json({ spreadsheetId: sheet });
+        const made = id => { titles.set(id, title); return Response.json({ spreadsheetId: id }); };
+        if (!rows.length && title !== PAIN_TITLE) return made(sheet);
         if (title === PAIN_TITLE && !sheets.has(painSheet)) {
           sheets.set(painSheet, []);
-          return Response.json({ spreadsheetId: painSheet });
+          return made(painSheet);
+        }
+        if (rows.length && typeof title === 'string' && title !== PAIN_TITLE && !extraTitles.has(title)) {
+          const id = 'rehearsalExtraSheet' + (extraTitles.size + 1);
+          extraTitles.set(title, id);
+          sheets.set(id, []);
+          return made(id);
         }
         return denied();
       }
       // Remove older checks: the tab's id, then deleteDimension row requests applied in order.
       const [, sheetOnly, batch] = pathname.match(/^\/v4\/spreadsheets\/(\w+)(:batchUpdate)?$/) || [];
       if (sheetOnly && sheets.has(sheetOnly)) {
-        if (method === 'GET' && !batch) return Response.json({ sheets: [{ properties: { sheetId: 0, title: 'data' } }] });
+        // The spreadsheet's title (store.mjs checks a pointer's spreadsheet by it) and its one tab.
+        if (method === 'GET' && !batch) return Response.json({ properties: { title: titles.get(sheetOnly) }, sheets: [{ properties: { sheetId: 0, title: 'data' } }] });
         if (method === 'POST' && batch) {
           const table = sheets.get(sheetOnly);
           for (const { deleteDimension } of JSON.parse(body).requests || []) {
