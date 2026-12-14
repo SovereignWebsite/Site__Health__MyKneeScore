@@ -72,8 +72,15 @@ async function start() {
   intro.dataset.text = intro.textContent;
   out.addEventListener('click', () => { signOut(store).then(signedOut); });
   $('accountOut').addEventListener('click', () => { signOut(store).then(signedOut); });
-  // Signed in earlier in this browser: take it back with no pop-up.
-  resume(store).then((me) => { if (me && !user) signedIn(me); });
+  // Signed in earlier in this browser: take it back with no pop-up. Until that check ends, the card in front of question 1
+  // says so and waits; signed in, it closes by itself (Dinis, 14 Dec 2026: from My area, Take the test asked him to
+  // sign in again because the card opened before the check had finished).
+  let resuming = true;
+  resume(store).then((me) => {
+    resuming = false;
+    if (me && !user) signedIn(me);
+    if (user) closeGate(); else if (!gate.hidden) readyGate();
+  });
   // The account control at the top right: signed out, it signs in here (from the tap, for Safari); signed in, it opens
   // My area.
   account.addEventListener('click', (e) => {
@@ -101,11 +108,15 @@ async function start() {
   }
 
   // The sign-in card, in front of question 1, each time the test opens until the person signs in or skips.
+  function readyGate() {
+    gateMsg.textContent = '';
+    gateBtn.disabled = false; gateBtn.textContent = gateLabel; gateSkip.disabled = false;
+  }
   function openGate() {
     if (user || skipped || !gate.hidden) return;
-    gateMsg.textContent = '';
-    gateBtn.disabled = false; gateBtn.textContent = gateLabel;
     ask.hidden = false; done.hidden = true;
+    if (resuming) { gateBtn.disabled = true; gateSkip.disabled = true; gateMsg.textContent = 'Checking your Google sign-in...'; }
+    else readyGate();
     app.classList.add('gating');
     gate.hidden = false;
     gateTitle.focus();

@@ -22,7 +22,7 @@ const err = (code) => Object.assign(new Error(code), { code });
 export function createDriveStore() {
   return {
     signIn: () => { calls.signIn++; return Promise.resolve({ name: 'Fictional Tester', email: 'fictional@example.com' }); },
-    resume: () => Promise.resolve(fail.resumed ? { name: 'Fictional Tester', email: 'fictional@example.com' } : null),
+    resume: () => new Promise((ok) => setTimeout(() => ok(fail.resumed ? { name: 'Fictional Tester', email: 'fictional@example.com' } : null), fail.resumeDelay || 0)),
     get driveGranted() { return Boolean(fail.resumed); },
     signOut: () => { calls.signOut++; return Promise.resolve(); },
     grantDrive: () => { calls.grant++; return calls.grant <= (fail.grant || 0) ? Promise.reject(err('drive_declined')) : Promise.resolve({ exists: false }); },
@@ -285,6 +285,22 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 3);
       await pg.click('#msEditSave');
       assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 3, 'a second Save writes no third copy (ES-1)');
+    });
+    await t.test('Take the test from My area while signed in: the card waits for the kept sign-in, then closes by itself', async () => {
+      const pg = await page(browser, { resumed: true, resumeDelay: 1200, seed: SEED }, '/index.html#quiz');
+      await pg.waitForSelector('#driveGate:not([hidden])');
+      assert.match(await pg.textContent('#driveGateMsg'), /Checking your Google sign-in/);
+      assert.equal(await pg.isDisabled('#driveGateGo'), true);
+      await pg.waitForSelector('#driveGate', { state: 'hidden' });
+      assert.equal((await pg.textContent('#accountText')).trim(), 'Fictional');
+      assert.equal(await pg.isVisible('.q-slide.active'), true, 'straight to question 1');
+    });
+    await t.test('not signed in: after the check the card offers sign-in as before', async () => {
+      const pg = await page(browser, { resumeDelay: 600 }, '/index.html#quiz');
+      await pg.waitForSelector('#driveGate:not([hidden])');
+      await pg.waitForFunction(() => !document.getElementById('driveGateGo').disabled);
+      assert.equal(await pg.textContent('#driveGateMsg'), '');
+      assert.equal(await pg.isDisabled('#driveGateSkip'), false);
     });
   } finally { await browser.close(); }
 });
