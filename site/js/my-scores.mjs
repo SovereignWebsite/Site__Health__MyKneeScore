@@ -5,7 +5,7 @@
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
 import { PROFILE_LABEL, openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';
-import { resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
+import { signedHint, resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -13,25 +13,48 @@ const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric',
 const addDays = (iso, n) => new Date(new Date(iso).getTime() + n * 86400000).toISOString();
 let rowsNow = [], storeNow = null, meNow = null, profileSheet = null, profileNow = null, profileFor = null;
 
-if (enabled()) start();
-else { $('msSignin').hidden = true; $('msOff').hidden = false; }
+
+// The loading card (as the health check template's visit-loading card): every step listed from the start, each
+// marked done, now or next, with what is happening and why. While it shows, the sign-in button is hidden: nothing to
+// click that would not make sense (Dinis, 14 Dec 2026: "make sure that the UX is always up to date to what's going on").
+const RESUME_STEPS = [['Checking your Google sign-in', 'Taking back the sign-in kept in this browser. No pop-up.'],
+  ['Opening your Google Drive', 'Finding your "My Knee Score results" spreadsheet and its key.'],
+  ['Reading your saved scores', 'Decrypting your results here, in your browser.']];
+const SIGNIN_STEPS = [["Waiting for Google's window", "Choose your account and allow access in Google's window."], RESUME_STEPS[1], RESUME_STEPS[2]];
+function loading(steps, at) {
+  if (steps === null) { $('msLoading').hidden = true; return; }
+  $('msSignin').hidden = true; $('msLoading').hidden = false;
+  $('msLoadNow').textContent = `Step ${at + 1} of ${steps.length}: ${steps[at][0]}...`;
+  $('msLoadHint').textContent = steps[at][1];
+  $('msLoadBar').max = steps.length; $('msLoadBar').value = at;
+  $('msLoadSteps').replaceChildren(...steps.map(([name], i) => { const li = el('li', '', name); li.dataset.state = i < at ? 'done' : i === at ? 'now' : 'next'; return li; }));
+}
+function showSignin(text) {
+  loading(null);
+  $('msView').hidden = true; $('msSignin').hidden = false;
+  $('msGo').disabled = false; $('msMsg').textContent = text || '';
+}
 
 async function start() {
   const go = $('msGo'), msg = $('msMsg'), label = go.textContent;
+  // Signed in here earlier: the steps show at once, before Google's script has even loaded.
+  const hinted = signedHint.active();
+  if (hinted) { showAccount('pending'); loading(RESUME_STEPS, 0); }
   const store = await openStore();
-  if (!store) { $('msSignin').hidden = true; $('msOff').hidden = false; return; }
+  if (!store) { loading(null); $('msSignin').hidden = true; $('msOff').hidden = false; return; }
   storeNow = store;
-  showAccount(null);
+  if (!hinted) showAccount(null);
+  const read = async (me, steps) => {
+    loading(steps, 2);
+    showAccount(me);
+    try { render(me, await store.history()); loading(null); }
+    catch (err) { showSignin(`You are signed in, but your scores could not be read: ${errorText(err)} Continue with Google to try again.`); }
+  };
   const signIn = () => {
     go.disabled = true; msg.textContent = '';
-    connect(store).then(async (me) => {
-      showAccount(me);
-      msg.textContent = 'Reading your saved scores...';
-      render(me, await store.history());
-    }).catch((err) => {
-      go.disabled = false;
+    connect(store, (n) => loading(SIGNIN_STEPS, n)).then((me) => read(me, SIGNIN_STEPS)).catch((err) => {
       go.textContent = err && err.code === 'popup_blocked' ? 'Continue with Google' : label;
-      msg.textContent = errorText(err);
+      showSignin(errorText(err));
     });
   };
   go.addEventListener('click', signIn);
@@ -41,9 +64,8 @@ async function start() {
     signOut(store).then(() => {
       meNow = null; rowsNow = []; profileSheet = null; profileNow = null; profileFor = null;
       for (const d of [$('msReport'), $('msEdit'), $('msProfile')]) if (d.open) d.close();
-      showAccount(null);
-      $('msView').hidden = true; $('msSignin').hidden = false; go.disabled = false; go.textContent = label;
-      msg.textContent = 'Signed out. Your scores stay in your Google Drive.';
+      showAccount(null); go.textContent = label;
+      showSignin('Signed out. Your scores stay in your Google Drive.');
     });
   });
   $('msPrint').addEventListener('click', () => window.print());
@@ -51,15 +73,15 @@ async function start() {
   tabs();
   dialogs();
   // Signed in earlier in this browser (for example on the test page): show the scores with no pop-up.
-  resume(store).then(async (me) => {
+  // With no note, the check runs quietly behind the sign-in button and the card shows only once Drive is opening.
+  resume(store, (n) => { if (hinted || n > 0) loading(RESUME_STEPS, n); }).then(async (me) => {
     if (!me) {
-      if (resumeError) msg.textContent = `Your kept sign-in could not open your scores: ${errorText(resumeError)} Continue with Google to sign in again.`;
+      showAccount(null);
+      if (hinted || resumeError) showSignin(resumeError ? `Your kept sign-in could not open your scores: ${errorText(resumeError)} Continue with Google to sign in again.` : 'Your earlier sign-in has ended. Continue with Google to sign in again.');
       return;
     }
-    showAccount(me);
-    // A read that fails is said, never hidden: the button signs in again (it used to fail silently).
-    try { render(me, await store.history()); }
-    catch (err) { $('msMsg').textContent = `You are signed in, but your scores could not be read: ${errorText(err)} Continue with Google to try again.`; }
+    // A read that fails is said, never hidden: the button signs in again.
+    await read(me, RESUME_STEPS);
   });
 }
 
@@ -350,3 +372,7 @@ function dialogs() {
   $('msEditDelete').addEventListener('click', deleteEdit);
   $('msEditCancel').addEventListener('click', () => $('msEdit').close());
 }
+
+// Started last, so every constant above is set before start() runs.
+if (enabled()) start();
+else { $('msSignin').hidden = true; $('msOff').hidden = false; }

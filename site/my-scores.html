@@ -68,6 +68,13 @@
 
   <section class="block">
     <div class="wrap">
+      <div class="ms-loading" id="msLoading" hidden>
+        <p class="ms-load-eyebrow">Opening your scores</p>
+        <p class="ms-load-now" id="msLoadNow" role="status" aria-live="polite"></p>
+        <p class="ms-load-hint" id="msLoadHint"></p>
+        <progress class="ms-load-bar" id="msLoadBar" max="3" value="0"></progress>
+        <ol class="ms-load-steps" id="msLoadSteps" aria-hidden="true"></ol>
+      </div>
       <div class="ms-panel" id="msSignin">
         <p>Sign in with the Google account you save your results with.</p>
         <button type="button" class="btn btn-gold" id="msGo">Continue with Google</button>

@@ -57,6 +57,7 @@ async function page(browser, fail, path = '/') {
     return route.fulfill({ status: 200, contentType: TYPES[extname(f)] || 'application/octet-stream', body: readFileSync(f) });
   });
   const pg = await ctx.newPage();
+  if (fail.hint) await pg.addInitScript(() => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem('mykneescore.signed-in-until', String(Date.now() + 600000)); } });
   await pg.goto(ORIGIN + path);
   if (path === '/') await pg.waitForFunction(() => !document.getElementById('driveBox').hidden);
   return pg;
@@ -389,6 +390,40 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       const home = await page(browser, { resumed: true, seed: SEED, history: 1 });
       await home.waitForSelector('#heroMine:not([hidden])');
       assert.match(await home.textContent('#heroMine'), /could not be read: .*\(invalid_record\)/);
+    });
+    await t.test('signed in here earlier (the note): My area shows its loading steps at once, then the scores', async () => {
+      const pg = await page(browser, { resumed: true, resumeDelay: 900, hint: true, seed: SEED }, '/my-scores.html');
+      await pg.waitForSelector('#msLoading:not([hidden])');
+      assert.match(await pg.textContent('#msLoadNow'), /Step 1 of 3: Checking your Google sign-in/);
+      assert.equal(await pg.isVisible('#msGo'), false, 'no sign-in button while it checks');
+      assert.equal((await pg.textContent('#accountText')).trim(), 'Signing in...');
+      assert.equal(await pg.$$eval('#msLoadSteps li', (l) => l.map((x) => x.dataset.state).join()), 'now,next,next');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      assert.equal(await pg.isVisible('#msLoading'), false);
+    });
+    await t.test('the note, but the take-back fails: the note goes and sign-in is offered with why', async () => {
+      const pg = await page(browser, { hint: true, seed: SEED }, '/my-scores.html');
+      await pg.waitForFunction(() => /earlier sign-in has ended/.test(document.getElementById('msMsg').textContent));
+      assert.equal(await pg.isVisible('#msGo'), true);
+      assert.equal(await pg.evaluate(() => localStorage.getItem('mykneescore.signed-in-until')), null);
+    });
+    await t.test('the test with the note: no sign-in card while the kept sign-in is taken back', async () => {
+      const pg = await page(browser, { resumed: true, resumeDelay: 1500, hint: true, seed: SEED }, '/index.html#quiz');
+      await pg.waitForTimeout(400);
+      assert.equal(await pg.isVisible('#driveGate'), false);
+      assert.equal(await pg.isVisible('.q-slide.active'), true);
+      await pg.waitForFunction(() => document.getElementById('account').dataset.signedIn === '1');
+      assert.equal(await pg.isVisible('#driveGate'), false);
+    });
+    await t.test('Continue with Google leaves the note (a time only); sign out removes it; My area shows its steps', async () => {
+      const pg = await page(browser, { seed: SEED }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      const until = Number(await pg.evaluate(() => localStorage.getItem('mykneescore.signed-in-until')));
+      assert.ok(until > Date.now() + 50 * 60000 && until < Date.now() + 56 * 60000);
+      await pg.click('#account'); await pg.click('#accountOut');
+      await pg.waitForSelector('#msSignin:not([hidden])');
+      assert.equal(await pg.evaluate(() => localStorage.getItem('mykneescore.signed-in-until')), null);
     });
   } finally { await browser.close(); }
 });

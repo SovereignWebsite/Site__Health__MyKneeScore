@@ -24,3 +24,4 @@
 .account-menu[hidden] { display: none; }
 .account-menu a, .account-menu button { display: block; width: 100%; padding: 0.55rem 0.8rem; border: 0; border-radius: 8px; background: none; color: #16382d; font: inherit; font-size: 0.95rem; text-align: left; text-decoration: none; cursor: pointer; }
 .account-menu a:hover, .account-menu button:hover, .account-menu a:focus-visible, .account-menu button:focus-visible { background: #ece6d4; outline: 2px solid #846833; outline-offset: -2px; }
+.account[data-pending="1"] { opacity: 0.8; cursor: progress; }

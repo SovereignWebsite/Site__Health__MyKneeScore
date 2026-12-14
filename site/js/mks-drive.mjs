@@ -6,7 +6,7 @@
 // "Continue with Google and save". Hidden unless config.clientId is set and the page is served from config.origin.
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
-import { resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
+import { signedHint, resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const box = $('driveBox'), form = $('kneeForm'), result = $('result'), app = $('quizApp'), gate = $('driveGate');
@@ -21,11 +21,15 @@ async function start() {
   const label = btn.textContent, gateLabel = gateBtn.textContent;
   const say = (t) => { msg.textContent = t; };
   let user = null, skipped = false, savedFor = null;
+  // Signed in here earlier (the note in mks-store): the header says so at once, and the test asks nothing while the
+  // kept sign-in is taken back (Dinis, 14 Dec 2026: the test start asked to connect again).
+  const hinted = signedHint.active();
+  if (hinted) showAccount('pending');
   const store = await openStore();
-  if (!store) return; // Google sign-in did not load: the page stays as the original, with PDF and email.
+  if (!store) { if (hinted) showAccount(null); return; } // Google sign-in did not load: the page stays as the original.
   box.hidden = false;
   const out = $('driveSignOut'), account = $('account'), mine = $('heroMine');
-  showAccount(null);
+  if (!hinted) showAccount(null);
 
   function answers() {
     const a = {};
@@ -87,7 +91,10 @@ async function start() {
   resume(store).then((me) => {
     resuming = false;
     if (me && !user) signedIn(me);
+    if (!me && hinted) showAccount(null);
     if (user) closeGate(); else if (!gate.hidden) readyGate();
+    // The note said signed in, but the take-back failed: offer sign-in at the start of the test, never in its middle.
+    else if (hinted && app.classList.contains('open') && !app.hidden && !form.querySelector('input:checked')) openGate();
     if (!me && resumeError) {
       const t = `Your kept sign-in could not open your Drive: ${errorText(resumeError)} Continue with Google to sign in again.`;
       say(t); if (!gate.hidden) gateMsg.textContent = t;
@@ -125,7 +132,7 @@ async function start() {
     gateBtn.disabled = false; gateBtn.textContent = gateLabel; gateSkip.disabled = false;
   }
   function openGate() {
-    if (user || skipped || !gate.hidden) return;
+    if (user || skipped || signedHint.active() || !gate.hidden) return;
     ask.hidden = false; done.hidden = true;
     if (resuming) { gateBtn.disabled = true; gateSkip.disabled = true; gateMsg.textContent = 'Checking your Google sign-in...'; }
     else readyGate();
