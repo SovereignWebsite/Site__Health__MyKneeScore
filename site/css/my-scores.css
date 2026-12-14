@@ -28,3 +28,25 @@
 .ms-note { color: #45564c; margin: 1.6rem 0 1.2rem; }
 .ms-out { margin-left: 0.4rem; padding: 0.2rem 0.7rem; border: 1px solid #ddd8c8; border-radius: 99px; background: #fff; color: #16382d; font: inherit; font-size: 0.9rem; cursor: pointer; }
 .ms-out:hover { border-color: #846833; }
+.ms-h-first { margin-top: 0; }
+.ms-now { margin-bottom: 2rem; }
+.ms-facts { margin: 0 0 1.2rem; padding-left: 1.1rem; color: #45564c; line-height: 1.7; }
+.ms-facts b { color: #16382d; }
+.ms-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.ms-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; border-bottom: 1px solid #ddd8c8; margin: 0 0 1.2rem; }
+.ms-tabs [role="tab"] { padding: 0.6rem 1rem; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; color: #45564c; cursor: pointer; }
+.ms-tabs [role="tab"][aria-selected="true"] { color: #16382d; border-bottom-color: #846833; font-weight: 600; }
+.ms-tabs [role="tab"]:focus-visible { outline: 2px solid #846833; outline-offset: 2px; }
+.ms-sub { color: #45564c; margin: -0.3rem 0 1rem; }
+.ms-scroll { overflow-x: auto; margin-bottom: 1rem; }
+.ms-raw td { vertical-align: top; min-width: 7rem; }
+.ms-raw td b { display: block; }
+.ms-ans { display: block; font-size: 0.82rem; color: #45564c; }
+@media print {
+  .family-bar, header, footer, .sws-top, .ms-actions, .ms-tabs, .ms-panel, #view-raw, .a-hero .lede { display: none !important; }
+  .ms-view[hidden] { display: block !important; }
+  #view-raw[hidden] { display: none !important; }
+  .ms-latest { background: #fff !important; color: #16382d !important; border: 1px solid #16382d; }
+  .ms-k, .ms-change, .ms-big small { color: #45564c !important; }
+  body { background: #fff !important; }
+}

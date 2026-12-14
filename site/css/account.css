@@ -1,0 +1,19 @@
+/* The account control at the top right of every page (Dinis, 14 Dec 2026): "My area" by default; on the pages that load
+   Google sign-in it reads "Sign in" or the person's initial and first name (js/mks-drive.mjs, js/my-scores.mjs). */
+.account { display: inline-flex; align-items: center; gap: 0.45rem; margin-left: 0.9rem; padding: 0.3rem 0.85rem 0.3rem 0.4rem; border: 1px solid rgba(232, 217, 176, 0.45); border-radius: 999px; color: #f3efe3; text-decoration: none; font-size: 0.95rem; line-height: 1.4; white-space: nowrap; flex: none; }
+.account:hover, .account:focus-visible { border-color: #b89450; }
+.account[aria-current="page"] { border-color: #e8d9b0; }
+.account-icon { width: 1.5rem; height: 1.5rem; fill: none; stroke: #e8d9b0; stroke-width: 1.8; }
+.account-initial { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #e8d9b0; color: #0d2a21; font-weight: 700; font-size: 0.85rem; }
+.account-initial[hidden], .account-icon[hidden] { display: none; }
+.account-text { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 700px) { .account { margin-left: 0.5rem; padding-right: 0.4rem; } .account-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+/* The control takes room in the header: the original's least used menu items make way a little sooner (all stay in the
+   phone menu), and below 860px the control shows its icon only. */
+@media (max-width: 1260px) { .nav ul li:nth-child(4) { display: none; } }
+@media (max-width: 1000px) { .nav ul li:nth-child(5) { display: none; } }
+@media (max-width: 880px) { .nav ul li:nth-child(3) { display: none; } }
+@media (max-width: 860px) { .account { padding-right: 0.4rem; } .account-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 400px) { .account { margin-left: 0.25rem; padding: 0.15rem; border-color: transparent; } .account-icon { width: 1.35rem; height: 1.35rem; } .account-initial { width: 1.4rem; height: 1.4rem; } }
+@media (max-width: 360px) { .nav .start-link { padding: 0.35rem 0.55rem; font-size: 0.85rem; } }
+@media (max-width: 340px) { .wordmark { font-size: 1.02rem; } .account { margin-left: 0.1rem; } }

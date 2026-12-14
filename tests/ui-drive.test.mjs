@@ -32,7 +32,7 @@ export function createDriveStore() {
 }`;
 
 async function page(browser, fail, path = '/') {
-  const ctx = await browser.newContext();
+  const ctx = await browser.newContext({ acceptDownloads: true });
   await ctx.route(ORIGIN + '/**', (route) => {
     let p = new URL(route.request().url()).pathname; if (p.endsWith('/')) p += 'index.html';
     if (p === '/api/v0/v0.1/drive-store.mjs') return route.fulfill({ status: 200, contentType: 'text/javascript', body: fakeStore(fail) });
@@ -148,6 +148,40 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.equal(await ms.textContent('#msScore'), '75');
       await ms.click('#msOut');
       await ms.waitForSelector('#msSignin:not([hidden])');
+    });
+    await t.test('the account control: Sign in signs in from the header; then the initial, first name and the hero line', async () => {
+      const pg = await page(browser, { seed: SEED });
+      assert.equal((await pg.textContent('#accountText')).trim(), 'Sign in');
+      await pg.click('#account');
+      await pg.waitForFunction(() => document.getElementById('accountText').textContent === 'Fictional');
+      assert.equal(await pg.textContent('#accountInitial'), 'F');
+      assert.equal(await pg.$eval('.account-icon', (i) => getComputedStyle(i).display), 'none', 'the person icon gives way to the initial');
+      await pg.waitForSelector('#heroMine:not([hidden])');
+      assert.match(await pg.textContent('#heroMine'), /Your last saved score: 75 out of 100, Good/);
+      assert.equal(await pg.getAttribute('#heroMine a', 'href'), 'my-scores.html');
+      assert.equal(pg.url().endsWith('/'), true, 'stayed on the page');
+    });
+    await t.test('My area: what is going on, the four views, raw data and the CSV', async () => {
+      const pg = await page(browser, { seed: SEED }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      assert.equal((await pg.textContent('#accountText')).trim(), 'Fictional');
+      const facts = await pg.textContent('#msFacts');
+      assert.match(facts, /Saved results: 2, from 1 Nov 2026 to 20 Nov 2026/);
+      assert.match(facts, /Next test:/);
+      assert.equal(await pg.isVisible('#view-results'), false);
+      await pg.click('#tab-results');
+      assert.equal(await pg.isVisible('#view-results'), true);
+      assert.equal(await pg.isVisible('#view-overview'), false);
+      await pg.keyboard.press('ArrowRight');
+      assert.equal(await pg.getAttribute('#tab-breakdown', 'aria-selected'), 'true');
+      await pg.click('#tab-raw');
+      assert.equal(await pg.$$eval('#msRaw tbody tr', (r) => r.length), 2);
+      assert.match(await pg.textContent('#msRaw tbody tr:first-child'), /Mostly comfortable/);
+      const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#msCsv')]);
+      const csv = await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8');
+      assert.match(csv.split('\r\n')[0], /"response_id","saved_at","label","score","q1"/);
+      assert.equal(csv.trim().split('\r\n').length, 3);
     });
   } finally { await browser.close(); }
 });
