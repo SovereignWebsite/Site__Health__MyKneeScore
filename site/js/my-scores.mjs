@@ -3,7 +3,7 @@
 // widths are set through element.style, which the page's CSP allows (no style attributes).
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
-import { errorText, enabled, openStore, connect, newestFirst } from './mks-store.mjs';
+import { errorText, enabled, openStore, connect, newestFirst, resume, signOut } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -17,6 +17,17 @@ async function start() {
   const go = $('msGo'), msg = $('msMsg'), label = go.textContent;
   const store = await openStore();
   if (!store) { $('msSignin').hidden = true; $('msOff').hidden = false; return; }
+  $('msOut').addEventListener('click', () => {
+    signOut(store).then(() => {
+      $('msView').hidden = true; $('msSignin').hidden = false; go.disabled = false; go.textContent = label;
+      msg.textContent = 'Signed out. Your scores stay in your Google Drive.';
+    });
+  });
+  // Signed in earlier in this tab (for example on the test page): show the scores with no pop-up.
+  resume(store).then(async (me) => {
+    if (!me) return;
+    try { render(me, await store.history()); } catch { /* the button still works */ }
+  });
   go.addEventListener('click', () => {
     go.disabled = true; msg.textContent = '';
     connect(store).then(async (me) => {

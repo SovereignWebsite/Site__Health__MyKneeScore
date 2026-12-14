@@ -9,12 +9,19 @@ import { encryptField, decryptField, isEncrypted } from './crypto.mjs';
 export const PAIN_KINDS = Object.freeze(['pain', 'stiff', 'weak']);
 const FIELDS = ['area', 'level', 'kind'];
 const ID = /^[a-zA-Z0-9_-]{1,256}$/;
+// The seven old pair ids, from before each paired area became a left and a right one (B5, 14 Dec 2026). Entries saved
+// under them stay readable (body-map.json "aliases" reads them as both sides); new entries are written with side ids
+// only, since cleanPains is given the map's area ids. A test keeps this list equal to the map's aliases.
+export const PAIR_IDS = Object.freeze(['shoulders', 'arms', 'elbows', 'wrists_hands', 'hips', 'knees', 'ankles_feet']);
 
 // The entries a person can save: a known area, a whole level 0 to 10, a known kind; at most one per area and kind.
-export function cleanPains(pains, areaIds) {
+// kinds (optional, on save): { areaId: [kind, ...] } from body-map.json, so only the kinds that make sense for an area
+// are written (R8-08, R10-07; review nit on 3bb2bb7). Entries read back are not held to it: older ones stay readable.
+export function cleanPains(pains, areaIds, kinds = null) {
   const known = new Set(areaIds), out = [];
   for (const p of pains ?? []) {
-    if (!known.has(p?.area) || !Number.isInteger(p.level) || p.level < 0 || p.level > 10 || !PAIN_KINDS.includes(p.kind)) {
+    if (!known.has(p?.area) || !Number.isInteger(p.level) || p.level < 0 || p.level > 10 || !PAIN_KINDS.includes(p.kind) ||
+        (kinds && Array.isArray(kinds[p.area]) && !kinds[p.area].includes(p.kind))) {
       throw Object.assign(Error('An entry for where it hurts is not valid.'), { code: 'invalid_pain' });
     }
     if (!out.some(o => o.area === p.area && o.kind === p.kind)) out.push({ area: p.area, level: p.level, kind: p.kind });
@@ -35,9 +42,10 @@ export async function toPainRows(key, sheet, checkId, savedAt, pains) {
 
 // Rows back to { checkId: [{ area, level, kind }] }, in entry order. Any clear or unopenable cell fails the read.
 // Decrypted values are checked as cleanPains checks a new entry (a known area when areaIds is given, otherwise an
-// area id's shape; a whole level 0 to 10; a known kind), so an unexpected value fails closed (review N1).
+// area id's shape; a whole level 0 to 10; a known kind), so an unexpected value fails closed (review N1). An old pair
+// id (PAIR_IDS) is accepted on read alongside the given area ids, so a sheet holding older entries still opens.
 export async function fromPainRows(key, sheet, rows, areaIds) {
-  const out = {}, known = areaIds && new Set(areaIds);
+  const out = {}, known = areaIds && new Set([...areaIds, ...PAIR_IDS]);
   for (const r of rows) {
     const checkId = String(r.check_id ?? ''), entry = Number(r.entry);
     if (!ID.test(checkId) || !Number.isInteger(entry) || entry < 0) throw Object.assign(Error('pain row'), { code: 'invalid_record' });
@@ -60,8 +68,8 @@ const same = (a = [], b = []) => JSON.stringify(a) === JSON.stringify(b);
 
 // Write a saved check's entries once, then read them back and check they match. A check with the same entries
 // already saved writes nothing; one with different entries is a conflict, as for answers. No entries: nothing written.
-export async function savePains(store, { checkId, savedAt, pains, areaIds }) {
-  const clean = cleanPains(pains, areaIds);
+export async function savePains(store, { checkId, savedAt, pains, areaIds, kinds = null }) {
+  const clean = cleanPains(pains, areaIds, kinds);
   if (!store.key) throw Object.assign(Error('key'), { code: 'locked' });
   let sheet = await store.painSheetId(false);
   const before = sheet ? await fromPainRows(store.key, sheet, await store.readPainRows(sheet), areaIds) : {};

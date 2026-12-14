@@ -1,9 +1,9 @@
-// The Short Knee Score saved through the template's drive-store.mjs (unchanged copy) with this site's config:
+// The Short Knee Score saved through the template API's drive-store.mjs (site/api/v0/v0.1, unchanged copy) with this site's config:
 // fictional answers only, against an in-memory Google (tests/fake-google.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeGoogle } from './fake-google.mjs';
-import { createDriveStore } from '../site/js/drive-store.mjs';
+import { createDriveStore } from '../site/api/v0/v0.1/drive-store.mjs';
 import { config } from '../site/js/config.js';
 import { questions } from '../site/js/short-knee-score.mjs';
 import { scoreOf } from '../site/js/score.mjs';

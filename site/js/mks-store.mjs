@@ -1,8 +1,10 @@
-// What the home page's Drive panel and the My scores page share: whether Google mode runs here, opening the template's
-// drive-store.mjs (unchanged copy) with this site's settings, and this site's wording for its error codes.
+// What the home page's Drive panel and the My scores page share: whether Google mode runs here, opening the health check
+// template's API (site/api/v0/v0.1/, an unchanged byte-for-byte copy of the frozen release, checked against its
+// manifest by tests/api-pin.test.mjs) with this site's settings, and this site's wording for its error codes.
 import { config } from './config.js';
 import { questions } from './short-knee-score.mjs';
 
+export const API = '../api/v0/v0.1/';
 export const LABEL = 'Short Knee Score';
 // This site's wording for drive-store's error codes (its own messages name the health check).
 export const MESSAGES = {
@@ -21,11 +23,14 @@ export const enabled = () => Boolean(config.clientId) && location.origin === con
 // Loads Google sign-in and returns the store, or null when it cannot load (the page then works as the original).
 export async function openStore() {
   try {
-    const [{ createDriveStore }, { loadGis }] = await Promise.all([import('./drive-store.mjs'), import('./gis.mjs')]);
+    const [{ createDriveStore }, { loadGis }] = await Promise.all([import('../api/v0/v0.1/drive-store.mjs'), import('../api/v0/v0.1/gis.mjs')]);
     await loadGis();
     return createDriveStore({
       clientId: config.clientId, questions, questionCount: questions.length, labelRule: config.responseLabel, config,
       painStore: { savePains: async () => ({ created: 0 }), listPains: async () => ({}) },
+      // Keep the sign-in in this tab across a reload (Dinis, 14 Dec 2026: "yes, keep sign-in across reloads on all
+      // sites"); also needs config.staySignedIn. privacy.html says so.
+      staySignedIn: true,
     });
   } catch { return null; }
 }
@@ -39,3 +44,17 @@ export function connect(store) {
 
 // Newest first.
 export const newestFirst = (items) => items.slice().sort((x, y) => y.savedAt.localeCompare(x.savedAt));
+
+// After a reload or a move to another page in this tab: the sign-in this tab kept, taken back with no pop-up. Resolves
+// to the person only when Drive came with it (nothing to ask), else null and the page shows its sign-in button.
+export async function resume(store) {
+  try {
+    const me = await store.resume();
+    return me && store.driveGranted ? me : null;
+  } catch { return null; }
+}
+
+// End the session here: forget the token and the sign-in this tab kept.
+export async function signOut(store) {
+  try { await store.signOut(); } catch { /* nothing kept is left either way */ }
+}

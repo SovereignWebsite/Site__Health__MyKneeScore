@@ -16,12 +16,15 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 
 // fail: { grant: n, save: n } makes the first n calls of each fail.
 const fakeStore = (fail) => `
-const fail = ${JSON.stringify(fail)}; const calls = { signIn: 0, grant: 0, save: 0 }; const saved = ${JSON.stringify(fail.seed || [])};
+const fail = ${JSON.stringify(fail)}; const calls = { signIn: 0, grant: 0, save: 0, signOut: 0 }; const saved = ${JSON.stringify(fail.seed || [])};
 window.__drive = { calls, saved };
 const err = (code) => Object.assign(new Error(code), { code });
 export function createDriveStore() {
   return {
     signIn: () => { calls.signIn++; return Promise.resolve({ name: 'Fictional Tester', email: 'fictional@example.com' }); },
+    resume: () => Promise.resolve(fail.resumed ? { name: 'Fictional Tester', email: 'fictional@example.com' } : null),
+    get driveGranted() { return Boolean(fail.resumed); },
+    signOut: () => { calls.signOut++; return Promise.resolve(); },
     grantDrive: () => { calls.grant++; return calls.grant <= (fail.grant || 0) ? Promise.reject(err('drive_declined')) : Promise.resolve({ exists: false }); },
     save: (item) => { calls.save++; if (calls.save <= (fail.save || 0)) return Promise.reject(err('request')); saved.push(item); return Promise.resolve({ created: true }); },
     history: () => Promise.resolve(saved.slice()),
@@ -32,8 +35,8 @@ async function page(browser, fail, path = '/') {
   const ctx = await browser.newContext();
   await ctx.route(ORIGIN + '/**', (route) => {
     let p = new URL(route.request().url()).pathname; if (p.endsWith('/')) p += 'index.html';
-    if (p === '/js/drive-store.mjs') return route.fulfill({ status: 200, contentType: 'text/javascript', body: fakeStore(fail) });
-    if (p === '/js/gis.mjs') return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'export const loadGis = () => Promise.resolve();' });
+    if (p === '/api/v0/v0.1/drive-store.mjs') return route.fulfill({ status: 200, contentType: 'text/javascript', body: fakeStore(fail) });
+    if (p === '/api/v0/v0.1/gis.mjs') return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'export const loadGis = () => Promise.resolve();' });
     const f = join(ROOT, p);
     if (!existsSync(f)) return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ status: 200, contentType: TYPES[extname(f)] || 'application/octet-stream', body: readFileSync(f) });
@@ -128,6 +131,23 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       const pg = await page(browser, {}, '/my-scores.html');
       await pg.click('#msGo');
       await pg.waitForSelector('#msEmpty:not([hidden])');
+    });
+    await t.test('signed in earlier in this tab: no card at the start, My scores opens straight to the scores, sign out works', async () => {
+      const pg = await page(browser, { resumed: true, seed: SEED });
+      await pg.waitForFunction(() => !document.getElementById('driveSignOut').hidden);
+      await pg.click('[data-open-quiz]');
+      await pg.waitForTimeout(300);
+      assert.equal(await pg.isVisible('#driveGate'), false);
+      await answerAll(pg);
+      await pg.waitForFunction(() => window.__drive.saved.length === 3);
+      await pg.click('#driveSignOut');
+      await pg.waitForFunction(() => window.__drive.calls.signOut === 1);
+      assert.equal(await pg.isVisible('#driveSave'), true);
+      const ms = await page(browser, { resumed: true, seed: SEED }, '/my-scores.html');
+      await ms.waitForSelector('#msHave:not([hidden])');
+      assert.equal(await ms.textContent('#msScore'), '75');
+      await ms.click('#msOut');
+      await ms.waitForSelector('#msSignin:not([hidden])');
     });
   } finally { await browser.close(); }
 });
