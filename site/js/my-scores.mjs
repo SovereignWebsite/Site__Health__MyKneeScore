@@ -4,13 +4,13 @@
 // report. Heights and widths are set through element.style, which the page's CSP allows (no style attributes).
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
-import { errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount } from './mks-store.mjs';
+import { LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const addDays = (iso, n) => new Date(new Date(iso).getTime() + n * 86400000).toISOString();
-let rowsNow = [];
+let rowsNow = [], storeNow = null, meNow = null;
 
 if (enabled()) start();
 else { $('msSignin').hidden = true; $('msOff').hidden = false; }
@@ -19,6 +19,7 @@ async function start() {
   const go = $('msGo'), msg = $('msMsg'), label = go.textContent;
   const store = await openStore();
   if (!store) { $('msSignin').hidden = true; $('msOff').hidden = false; return; }
+  storeNow = store;
   showAccount(null);
   const signIn = () => {
     go.disabled = true; msg.textContent = '';
@@ -34,9 +35,11 @@ async function start() {
   };
   go.addEventListener('click', signIn);
   // The account control: signed out, it signs in here; signed in, it is this page.
-  $('account').addEventListener('click', (e) => { if (!$('msView').hidden) return; e.preventDefault(); signIn(); });
-  $('msOut').addEventListener('click', () => {
+  $('account').addEventListener('click', (e) => { if (accountTap(e) || !$('msView').hidden) return; e.preventDefault(); signIn(); });
+  $('accountOut').addEventListener('click', () => {
     signOut(store).then(() => {
+      meNow = null; rowsNow = [];
+      for (const d of [$('msReport'), $('msEdit')]) if (d.open) d.close();
       showAccount(null);
       $('msView').hidden = true; $('msSignin').hidden = false; go.disabled = false; go.textContent = label;
       msg.textContent = 'Signed out. Your scores stay in your Google Drive.';
@@ -45,6 +48,7 @@ async function start() {
   $('msPrint').addEventListener('click', () => window.print());
   $('msCsv').addEventListener('click', downloadCsv);
   tabs();
+  dialogs();
   // Signed in earlier in this tab (for example on the test page): show the scores with no pop-up.
   resume(store).then(async (me) => {
     if (!me) return;
@@ -73,6 +77,7 @@ function tabs() {
 }
 
 function render(me, items) {
+  meNow = me;
   $('msSignin').hidden = true; $('msView').hidden = false;
   const rows = newestFirst(items).map((r) => ({ r, score: scoreOf(r.answers) }));
   rowsNow = rows;
@@ -97,7 +102,13 @@ function render(me, items) {
 
   $('msRows').replaceChildren(...rows.map((x, i) => {
     const tr = el('tr'); const older = rows[i + 1];
-    tr.append(el('td', '', day(x.r.savedAt)), el('td', '', String(x.score)), el('td', '', bandOf(x.score).name), el('td', '', older ? changeText(x.score - older.score) : 'First'));
+    const acts = el('td', 'ms-row-acts');
+    const rep = el('button', 'ms-link', 'Report'); rep.type = 'button'; rep.setAttribute('aria-label', `Report of ${day(x.r.savedAt)}`);
+    rep.addEventListener('click', () => openReport(x.r));
+    const ed = el('button', 'ms-link', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit the result of ${day(x.r.savedAt)}`);
+    ed.addEventListener('click', () => openEdit(x.r));
+    acts.append(rep, ed);
+    tr.append(el('td', '', day(x.r.savedAt)), el('td', '', String(x.score)), el('td', '', bandOf(x.score).name), el('td', '', older ? changeText(x.score - older.score) : 'First'), acts);
     return tr;
   }));
 
@@ -157,3 +168,122 @@ function downloadCsv() {
 }
 
 function changeText(d) { return d > 0 ? `Up ${d}` : d < 0 ? `Down ${-d}` : 'No change'; }
+
+// The report of one saved result, as the test shows it at the end (dial, band, advice, breakdown), with the answers.
+let reportOf = null;
+function openReport(r) {
+  reportOf = r;
+  const score = scoreOf(r.answers), band = bandOf(score);
+  $('msReportWhen').textContent = `Taken on ${new Date(r.savedAt).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
+  $('msReportScore').textContent = score;
+  $('msDialFill').style.strokeDasharray = `${score} 200`;
+  $('msDialFill').style.strokeOpacity = score > 0 ? '1' : '0';
+  $('msReportBand').textContent = band.name;
+  $('msReportAdvice').textContent = band.advice;
+  $('msReportScan').hidden = score >= 60;
+  $('msReportCats').replaceChildren(...questions.map((q) => {
+    const pct = Math.round(Number(r.answers[q.id]) * 10);
+    const c = el('div', 'ms-cat'); const t = el('span', 't'); const f = el('i'); f.style.width = pct + '%'; t.append(f);
+    c.append(el('span', '', q.topic), el('b', '', String(pct)), t);
+    return c;
+  }));
+  $('msReportAnswers').replaceChildren(...questions.map((q) => {
+    const opt = q.options.find((o) => o.value === Number(r.answers[q.id]));
+    const tr = el('tr'); tr.append(el('td', '', q.text), el('td', '', opt ? opt.label : String(r.answers[q.id]))); return tr;
+  }));
+  $('msReport').showModal();
+  $('msReportTitle').focus();
+}
+
+// Edit a saved result (its answers and date), or add a past one. The template API keeps each saved check as it was
+// saved, so an edit saves the changed result as a new row first and then deletes the old row: if the delete fails,
+// nothing is lost and the person is told to delete the old one.
+let editing = null;
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function editAnswers() {
+  const a = {};
+  for (const q of questions) {
+    const x = $('msEditForm').querySelector(`input[name="e-${q.id}"]:checked`);
+    if (!x) return null;
+    a[q.id] = Number(x.value);
+  }
+  return a;
+}
+function editScoreLine() {
+  const a = editAnswers();
+  if (!a) { const left = questions.filter((q) => !$('msEditForm').querySelector(`input[name="e-${q.id}"]:checked`)).length; $('msEditScore').textContent = `Answer ${left} more question${left > 1 ? 's' : ''} to see the score.`; return; }
+  const s = scoreOf(a); $('msEditScore').textContent = `Score: ${s} out of 100, ${bandOf(s).name}.`;
+}
+function openEdit(r) {
+  editing = r || null;
+  const today = isoDay(new Date());
+  $('msEditTitle').textContent = r ? 'Edit this result' : 'Add a past score';
+  $('msEditSave').textContent = 'Save to my Google Drive'; $('msEditSave').disabled = false;
+  $('msEditDelete').hidden = !r; $('msEditDelete').disabled = false;
+  $('msEditMsg').textContent = '';
+  const date = $('msEditDate'); date.max = today; date.min = '1990-01-01';
+  date.value = r ? isoDay(new Date(r.savedAt)) : '';
+  $('msEditQs').replaceChildren(...questions.map((q, i) => {
+    const fs = el('fieldset', 'ms-q'); fs.append(el('legend', '', `${i + 1}. ${q.text}`));
+    for (const o of q.options) {
+      const lab = el('label'); const inp = el('input'); inp.type = 'radio'; inp.name = `e-${q.id}`; inp.value = String(o.value);
+      inp.checked = Boolean(r) && Number(r.answers[q.id]) === o.value;
+      lab.append(inp, document.createTextNode(' ' + o.label)); fs.append(lab);
+    }
+    return fs;
+  }));
+  editScoreLine();
+  if ($('msReport').open) $('msReport').close();
+  $('msEdit').showModal();
+  $('msEditTitle').focus();
+}
+function savedAtFor(dateValue) {
+  // The same day as before keeps the original time; another day is saved at midday UTC on that day.
+  if (editing && isoDay(new Date(editing.savedAt)) === dateValue) return editing.savedAt;
+  return new Date(`${dateValue}T12:00:00.000Z`).toISOString();
+}
+async function saveEdit(e) {
+  e.preventDefault();
+  const msg = $('msEditMsg'), date = $('msEditDate').value, a = editAnswers();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > isoDay(new Date()) || date < '1990-01-01') { msg.textContent = 'Choose the date of the test: today or a day before.'; $('msEditDate').focus(); return; }
+  if (!a) { msg.textContent = 'Answer every question.'; return; }
+  const savedAt = savedAtFor(date);
+  if (editing && savedAt === editing.savedAt && questions.every((q) => Number(editing.answers[q.id]) === a[q.id])) { $('msEdit').close(); return; }
+  const item = { id: crypto.randomUUID().replace(/-/g, ''), savedAt, label: LABEL, answers: a };
+  $('msEditSave').disabled = true; $('msEditDelete').disabled = true; msg.textContent = 'Saving to your Google Drive...';
+  try { await storeNow.save(item); }
+  catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); return; }
+  if (editing) {
+    try { await storeNow.removeChecks([editing.id]); }
+    catch (err) {
+      msg.textContent = `The changed result is saved, but the old one could not be removed (${errorText(err)}). Delete it from Every result.`;
+      try { render(meNow, await storeNow.history()); } catch { /* the view stays as it was */ }
+      $('msEditSave').disabled = false; return;
+    }
+  }
+  render(meNow, await storeNow.history());
+  $('msEdit').close();
+  $('msMsg').textContent = '';
+}
+async function deleteEdit() {
+  if (!editing || !window.confirm(`Delete your result of ${day(editing.savedAt)} from your Google Drive? This cannot be undone.`)) return;
+  const msg = $('msEditMsg');
+  $('msEditSave').disabled = true; $('msEditDelete').disabled = true; msg.textContent = 'Deleting from your Google Drive...';
+  try { const out = await storeNow.removeChecks([editing.id]); render(meNow, out.rows); $('msEdit').close(); }
+  catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); }
+}
+function dialogs() {
+  $('msAdd').addEventListener('click', () => openEdit(null));
+  $('msLatestReport').addEventListener('click', () => { if (rowsNow[0]) openReport(rowsNow[0].r); });
+  $('msReportClose').addEventListener('click', () => $('msReport').close());
+  $('msReportEdit').addEventListener('click', () => { if (reportOf) openEdit(reportOf); });
+  $('msReportPrint').addEventListener('click', () => {
+    document.body.classList.add('ms-print-report');
+    window.print();
+  });
+  window.addEventListener('afterprint', () => document.body.classList.remove('ms-print-report'));
+  $('msEditForm').addEventListener('change', editScoreLine);
+  $('msEditForm').addEventListener('submit', saveEdit);
+  $('msEditDelete').addEventListener('click', deleteEdit);
+  $('msEditCancel').addEventListener('click', () => $('msEdit').close());
+}

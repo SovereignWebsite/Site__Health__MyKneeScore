@@ -64,15 +64,40 @@ export function showAccount(me) {
   const a = document.getElementById('account');
   if (!a) return;
   const text = document.getElementById('accountText'), initial = document.getElementById('accountInitial'), icon = a.querySelector('.account-icon');
+  const menu = document.getElementById('accountMenu');
+  if (menu) menu.hidden = true;
+  if (me) a.setAttribute('aria-expanded', 'false'); else a.removeAttribute('aria-expanded');
+  a.dataset.signedIn = me ? '1' : '';
   if (me) {
     const first = String(me.given_name || me.name || '').trim().split(/\s+/)[0] || 'My area';
     text.textContent = first;
     initial.textContent = first.charAt(0).toUpperCase();
     initial.hidden = false; if (icon) icon.setAttribute('hidden', ''); // an SVG element has no hidden property
-    a.setAttribute('aria-label', `My area, signed in as ${me.name || first}`);
+    a.setAttribute('aria-label', `Account menu, signed in as ${me.name || first}`);
   } else {
     text.textContent = 'Sign in';
     initial.hidden = true; if (icon) icon.removeAttribute('hidden');
     a.setAttribute('aria-label', 'Sign in with Google and open My area');
   }
+}
+
+// Signed in, a tap on the account control opens its menu (My scores, Sign out) instead of following the link; Escape or
+// a tap elsewhere closes it. Signed out, the page's own handler signs in. Returns true when it handled the tap.
+export function accountTap(e) {
+  const a = document.getElementById('account'), menu = document.getElementById('accountMenu');
+  if (!menu || !a.dataset.signedIn) return false;
+  e.preventDefault();
+  const open = menu.hidden;
+  menu.hidden = !open; a.setAttribute('aria-expanded', String(open));
+  if (open) menu.querySelector('a, button').focus();
+  return true;
+}
+export function accountMenuClose() {
+  const a = document.getElementById('account'), menu = document.getElementById('accountMenu');
+  if (!menu || menu.hidden) return;
+  menu.hidden = true; a.setAttribute('aria-expanded', 'false');
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('accountMenu')?.hidden) { accountMenuClose(); document.getElementById('account').focus(); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest?.('.account-wrap')) accountMenuClose(); });
 }

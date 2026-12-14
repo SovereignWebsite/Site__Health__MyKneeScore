@@ -10,9 +10,9 @@ export function scoreOf(answers) {
 
 // The page's own bands (home-quiz.js), for saved results. tests/questions.test.mjs checks them against the page.
 export const BANDS = Object.freeze([
-  { min: 85, name: 'Optimal (85–100)', level: 'good' },
-  { min: 70, name: 'Good (70–84)', level: 'good' },
-  { min: 60, name: 'Fair (60–69)', level: 'fair' },
-  { min: 0, name: 'Pay attention (0–59)', level: 'poor' },
+  { min: 85, name: 'Optimal (85–100)', level: 'good', advice: 'Your knee is working well. Keep active, keep your legs strong, and retest if anything changes.' },
+  { min: 70, name: 'Good (70–84)', level: 'good', advice: 'Your knee works well most of the time. Start a structured strengthening programme for six weeks, then retest.' },
+  { min: 60, name: 'Fair (60–69)', level: 'fair', advice: 'Your knee is limiting you. Book a review with a physiotherapist or GP to discuss supervised rehabilitation and, if appropriate, an injection.' },
+  { min: 0, name: 'Pay attention (0–59)', level: 'poor', advice: 'This is affecting your daily life quite significantly. You may require a specialist review and possibly some imaging such as an MRI scan.' },
 ]);
 export const bandOf = (score) => BANDS.find((b) => score >= b.min);

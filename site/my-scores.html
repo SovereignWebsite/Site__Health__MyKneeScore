@@ -50,7 +50,7 @@
         <li><a class="start-link" href="index.html#quiz">Start the test</a></li>
       </ul>
     </nav>
-    <a class="account" id="account" href="my-scores.html" aria-current="page"><svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="account-initial" id="accountInitial" hidden></span><span class="account-text" id="accountText">My area</span></a>
+    <div class="account-wrap"><a class="account" id="account" href="my-scores.html" aria-current="page"><svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="account-initial" id="accountInitial" hidden></span><span class="account-text" id="accountText">My area</span></a><div class="account-menu" id="accountMenu" hidden><a href="my-scores.html">My scores</a><button type="button" id="accountOut">Sign out</button></div></div>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -82,12 +82,12 @@
           <div class="ms-actions">
             <a class="btn btn-gold" href="index.html#quiz">Take the test</a>
             <button type="button" class="btn btn-ghost-green" id="msPrint">Print or save the report</button>
-            <button type="button" class="btn btn-ghost-green" id="msOut">Sign out of Google here</button>
+            <button type="button" class="btn btn-ghost-green" id="msAdd">Add a past score</button>
           </div>
         </div>
 
         <div id="msEmpty" hidden>
-          <p>No saved scores yet. Take the test, sign in at the start, and your result is saved here.</p>
+          <p>No saved scores yet. Take the test, sign in at the start, and your result is saved here. Or add a score you had before with Add a past score.</p>
         </div>
 
         <div id="msHave" hidden>
@@ -104,6 +104,7 @@
               <p class="ms-big"><span id="msScore"></span><small> out of 100</small></p>
               <p class="ms-band" id="msBand"></p>
               <p class="ms-change" id="msChange"></p>
+              <p class="ms-latest-go"><button type="button" class="ms-link" id="msLatestReport">See the full report</button></p>
             </div>
             <h2 class="ms-h">The trend</h2>
             <div class="ms-chart" id="msChart" role="img"></div>
@@ -111,7 +112,8 @@
 
           <div class="ms-view" role="tabpanel" id="view-results" aria-labelledby="tab-results" hidden>
             <h2 class="ms-h">Every result</h2>
-            <table class="ms-table"><thead><tr><th scope="col">Date</th><th scope="col">Score</th><th scope="col">Band</th><th scope="col">Change</th></tr></thead><tbody id="msRows"></tbody></table>
+            <p class="ms-sub">Open the full report of any result, or edit its answers and date. To add a score from before, use Add a past score.</p>
+            <div class="ms-scroll"><table class="ms-table"><thead><tr><th scope="col">Date</th><th scope="col">Score</th><th scope="col">Band</th><th scope="col">Change</th><th scope="col"><span class="ms-vh">Actions</span></th></tr></thead><tbody id="msRows"></tbody></table></div>
           </div>
 
           <div class="ms-view" role="tabpanel" id="view-breakdown" aria-labelledby="tab-breakdown" hidden>
@@ -152,6 +154,43 @@
     <p class="foot-find">Information, not medical advice. &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
   </div>
 </footer>
+
+<dialog class="ms-dialog ms-report" id="msReport" aria-labelledby="msReportTitle">
+  <div class="ms-report-card">
+    <h2 id="msReportTitle" tabindex="-1">Your knee score</h2>
+    <p class="ms-report-when" id="msReportWhen"></p>
+    <div class="ms-dial"><svg viewBox="0 0 200 110" aria-hidden="true"><path class="ms-dial-track" d="M 16 100 A 84 84 0 0 1 184 100" pathLength="100"/><path class="ms-dial-fill" id="msDialFill" d="M 16 100 A 84 84 0 0 1 184 100" pathLength="100"/></svg><p class="ms-dial-num"><span id="msReportScore"></span><small>out of 100</small></p></div>
+    <p class="ms-report-band" id="msReportBand"></p>
+    <p class="ms-report-advice" id="msReportAdvice"></p>
+    <p class="ms-report-scan" id="msReportScan" hidden>Consider a clinical review that may result in a knee scan.</p>
+    <p class="ms-report-k">How your score breaks down</p>
+    <div class="ms-report-cats" id="msReportCats"></div>
+  </div>
+  <h3 class="ms-report-h">Your answers</h3>
+  <table class="ms-table ms-report-answers"><thead><tr><th scope="col">Question</th><th scope="col">Your answer</th></tr></thead><tbody id="msReportAnswers"></tbody></table>
+  <p class="ms-note">A score is not a diagnosis and does not replace advice from a doctor or physiotherapist.</p>
+  <div class="ms-actions ms-dialog-actions">
+    <button type="button" class="btn btn-gold" id="msReportPrint">Print or save as PDF</button>
+    <button type="button" class="btn btn-ghost-green" id="msReportEdit">Edit this result</button>
+    <button type="button" class="btn btn-ghost-green" id="msReportClose">Close</button>
+  </div>
+</dialog>
+
+<dialog class="ms-dialog" id="msEdit" aria-labelledby="msEditTitle">
+  <form id="msEditForm" novalidate>
+    <h2 id="msEditTitle" tabindex="-1">Edit this result</h2>
+    <p class="ms-sub">Your score comes from your answers: change an answer and the score follows. The date is the day you took the test.</p>
+    <p class="ms-field"><label for="msEditDate">Date of the test</label> <input type="date" id="msEditDate" required></p>
+    <div id="msEditQs"></div>
+    <p class="ms-edit-score" id="msEditScore" aria-live="polite"></p>
+    <p class="ms-msg" id="msEditMsg" role="status" aria-live="polite"></p>
+    <div class="ms-actions ms-dialog-actions">
+      <button type="submit" class="btn btn-gold" id="msEditSave">Save to my Google Drive</button>
+      <button type="button" class="btn btn-ghost-green" id="msEditDelete">Delete this result</button>
+      <button type="button" class="btn btn-ghost-green" id="msEditCancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
 
 <script type="module" src="js/my-scores.mjs"></script>
 </body>

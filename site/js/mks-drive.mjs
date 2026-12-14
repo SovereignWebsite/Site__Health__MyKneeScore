@@ -6,7 +6,7 @@
 // "Continue with Google and save". Hidden unless config.clientId is set and the page is served from config.origin.
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
-import { LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount } from './mks-store.mjs';
+import { LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const box = $('driveBox'), form = $('kneeForm'), result = $('result'), app = $('quizApp'), gate = $('driveGate');
@@ -71,12 +71,13 @@ async function start() {
   }
   intro.dataset.text = intro.textContent;
   out.addEventListener('click', () => { signOut(store).then(signedOut); });
+  $('accountOut').addEventListener('click', () => { signOut(store).then(signedOut); });
   // Signed in earlier in this tab: take it back with no pop-up.
   resume(store).then((me) => { if (me && !user) signedIn(me); });
   // The account control at the top right: signed out, it signs in here (from the tap, for Safari); signed in, it opens
   // My area.
   account.addEventListener('click', (e) => {
-    if (user) return;
+    if (accountTap(e) || user) return;
     e.preventDefault();
     connect(store).then((me) => signedIn(me)).catch((err) => { say(errorText(err)); });
   });
