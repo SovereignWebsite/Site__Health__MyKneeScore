@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.googleapis.com https://sheets.googleapis.com https://openidconnect.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>My scores | My Knee Score</title>
+<meta name="description" content="Your saved Short Knee Scores from your own Google Drive: the trend, every result and the latest breakdown.">
+<link rel="canonical" href="https://mykneescore.health.sovereignweb.site/my-scores.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Knee Score">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="My scores | My Knee Score">
+<meta property="og:description" content="Your saved Short Knee Scores from your own Google Drive: the trend, every result and the latest breakdown.">
+<meta property="og:url" content="https://mykneescore.health.sovereignweb.site/my-scores.html">
+<meta property="og:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Knee Score. Put a number on your knee.">
+<meta name="twitter:title" content="My scores | My Knee Score">
+<meta name="twitter:description" content="Your saved Short Knee Scores from your own Google Drive: the trend, every result and the latest breakdown.">
+<meta name="twitter:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta name="twitter:image:alt" content="My Knee Score. Put a number on your knee.">
+<meta name="twitter:card" content="summary_large_image">
+<link href="fonts/fonts.css" rel="stylesheet">
+<link href="css/family.css" rel="stylesheet">
+<link href="/css/inline/b136581985.css" rel="stylesheet">
+<link href="css/contrast.css" rel="stylesheet">
+<link href="css/my-scores.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+<nav class="family-bar" aria-label="Health family"><a href="https://health.sovereignweb.site/">Health</a><a href="https://mykneescore.health.sovereignweb.site/" aria-current="page">My Knee Score</a><a href="https://metrics.health.sovereignweb.site/">Health metrics</a><a href="https://supplements.health.sovereignweb.site/">Supplements</a></nav>
+  <div class="wrap nav">
+    <a class="wordmark" href="index.html">My<span>Knee</span>Score</a>
+    <nav aria-label="Main">
+      <ul id="mainMenu">
+        <li><a href="index.html#how">How it works</a></li>
+        <li><a href="female-knee-score.html">Female Knee Score</a></li>
+        <li><a href="paediatrics.html">Paediatrics</a></li>
+        <li><a href="track-progress.html">Track progress</a></li>
+        <li><a href="anatomy.html">Knee anatomy</a></li>
+        <li class="nav-scores"><a href="my-scores.html" aria-current="page">My scores</a></li>
+        <li class="nav-adv"><a href="advanced/index.html">Advanced<span class="nav-long"> scores</span></a></li>
+        <li><a class="start-link" href="index.html#quiz">Start the test</a></li>
+      </ul>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<script src="/js/inline/35e501d271.js"></script>
+
+<main id="top">
+
+  <section class="a-hero">
+    <div class="wrap">
+      <p class="eyebrow">My scores</p>
+      <h1>Your knee, over time.</h1>
+      <p class="lede">Every Short Knee Score you saved, read from the spreadsheet in your own Google Drive. Nothing is sent to us.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="ms-panel" id="msSignin">
+        <p>Sign in with the Google account you saved your results with.</p>
+        <button type="button" class="btn btn-gold" id="msGo">Continue with Google</button>
+        <p class="ms-msg" id="msMsg" role="status" aria-live="polite"></p>
+      </div>
+      <p class="ms-off" id="msOff">Saved scores are available on mykneescore.health.sovereignweb.site once Google sign-in has loaded. <a href="index.html#quiz">Take the test</a></p>
+
+      <div id="msView" hidden>
+        <p class="ms-who" id="msWho"></p>
+        <div id="msEmpty" hidden>
+          <p>No saved scores yet. Take the test, sign in at the start, and your result is saved here.</p>
+          <a class="btn btn-gold" href="index.html#quiz">Take the test</a>
+        </div>
+        <div id="msHave" hidden>
+          <div class="ms-latest">
+            <p class="ms-k">Latest score</p>
+            <p class="ms-big"><span id="msScore"></span><small> out of 100</small></p>
+            <p class="ms-band" id="msBand"></p>
+            <p class="ms-change" id="msChange"></p>
+          </div>
+          <h2 class="ms-h">The trend</h2>
+          <div class="ms-chart" id="msChart" role="img"></div>
+          <h2 class="ms-h">Every result</h2>
+          <table class="ms-table"><thead><tr><th scope="col">Date</th><th scope="col">Score</th><th scope="col">Band</th><th scope="col">Change</th></tr></thead><tbody id="msRows"></tbody></table>
+          <h2 class="ms-h">Latest breakdown</h2>
+          <div class="ms-bars" id="msBars"></div>
+          <p class="ms-note">Higher is healthier. Retest in two to four weeks to see the trend. A score is not a diagnosis and does not replace advice from a doctor or physiotherapist.</p>
+          <a class="btn btn-gold" href="index.html#quiz">Take the test again</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    <div class="wrap">
+      <strong>Important.</strong> These scores are for education and self-tracking. A score is not a diagnosis and does not replace advice from a doctor or physiotherapist.
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>&copy; 2026 mykneescore.com</p>
+    <p><a href="index.html#quiz">Take the test</a> &middot; <a href="track-progress.html#meaning">Score guide</a> &middot; <a href="advanced/index.html">Advanced scores</a> &middot; <a href="#top">Back to top</a></p>
+    <p class="foot-find">Our sites: <a href="https://mykneescan.com/?utm_source=mykneescore&amp;utm_medium=referral&amp;utm_campaign=footer" target="_blank" rel="noopener">mykneescan.com</a> &middot; <a href="https://kneelens.com/?utm_source=mykneescore&amp;utm_medium=referral&amp;utm_campaign=footer" target="_blank" rel="noopener">kneelens.com</a></p>
+    <p class="foot-find">Find me: <a href="https://chinmaygupte.com" target="_blank" rel="noopener">chinmaygupte.com</a> &middot; <a href="https://sportshealing.com" target="_blank" rel="noopener">sportshealing.com</a></p>
+    <p class="foot-version">Page updated 7 November 2026</p>
+    <p class="foot-find">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a></p>
+    <p class="foot-find">Information, not medical advice. &middot; <a href="privacy.html">Privacy</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
+  </div>
+</footer>
+
+<script type="module" src="js/my-scores.mjs"></script>
+</body>
+</html>

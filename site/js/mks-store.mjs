@@ -1,0 +1,41 @@
+// What the home page's Drive panel and the My scores page share: whether Google mode runs here, opening the template's
+// drive-store.mjs (unchanged copy) with this site's settings, and this site's wording for its error codes.
+import { config } from './config.js';
+import { questions } from './short-knee-score.mjs';
+
+export const LABEL = 'Short Knee Score';
+// This site's wording for drive-store's error codes (its own messages name the health check).
+export const MESSAGES = {
+  popup_blocked: "Google's window was blocked. Tap Continue with Google to open it.",
+  cancelled: 'Sign-in was cancelled. Nothing was saved.',
+  consent: 'Google access was cancelled or not fully granted. Nothing was saved.',
+  drive_declined: 'Google signed you in without Drive access, which is needed to save. Try again and allow Drive.',
+  expired: 'Google access expired. Tap the button to sign in again.',
+  account_changed: 'The Google account changed. Tap the button to sign in again.',
+  busy: 'Still working on the last request. Wait a moment.',
+  unavailable: 'Google sign-in did not load. Check your connection, then reload the page.',
+};
+export const errorText = (err) => MESSAGES[err && err.code] || 'Google could not complete this. Check your connection and try again.';
+export const enabled = () => Boolean(config.clientId) && location.origin === config.origin;
+
+// Loads Google sign-in and returns the store, or null when it cannot load (the page then works as the original).
+export async function openStore() {
+  try {
+    const [{ createDriveStore }, { loadGis }] = await Promise.all([import('./drive-store.mjs'), import('./gis.mjs')]);
+    await loadGis();
+    return createDriveStore({
+      clientId: config.clientId, questions, questionCount: questions.length, labelRule: config.responseLabel, config,
+      painStore: { savePains: async () => ({ created: 0 }), listPains: async () => ({}) },
+    });
+  } catch { return null; }
+}
+
+// Sign in, then set up Drive. signIn() asks Google before its first await, so call this from the tap itself (Safari).
+// Resolves to the person ({ name, email, ... }) only once Drive is set up too.
+export function connect(store) {
+  let me = null;
+  return store.signIn().then((m) => { me = m; return store.grantDrive(); }).then(() => me || {});
+}
+
+// Newest first.
+export const newestFirst = (items) => items.slice().sort((x, y) => y.savedAt.localeCompare(x.savedAt));

@@ -602,3 +602,5 @@
   .drive-gate-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
   .drive-gate-msg { margin-top: 1rem; color: var(--text-muted); min-height: 1.4em; }
   .drive-keep [hidden] { display: none; }
+  .drive-gate-sub { margin: 0 0 0.4rem; font-weight: 600; color: var(--green-ink); }
+  .drive-recent { margin: 0 0 1.4rem; padding-left: 1.2rem; color: var(--text-muted); line-height: 1.7; }

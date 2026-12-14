@@ -16,7 +16,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 
 // fail: { grant: n, save: n } makes the first n calls of each fail.
 const fakeStore = (fail) => `
-const fail = ${JSON.stringify(fail)}; const calls = { signIn: 0, grant: 0, save: 0 }; const saved = [];
+const fail = ${JSON.stringify(fail)}; const calls = { signIn: 0, grant: 0, save: 0 }; const saved = ${JSON.stringify(fail.seed || [])};
 window.__drive = { calls, saved };
 const err = (code) => Object.assign(new Error(code), { code });
 export function createDriveStore() {
@@ -28,7 +28,7 @@ export function createDriveStore() {
   };
 }`;
 
-async function page(browser, fail) {
+async function page(browser, fail, path = '/') {
   const ctx = await browser.newContext();
   await ctx.route(ORIGIN + '/**', (route) => {
     let p = new URL(route.request().url()).pathname; if (p.endsWith('/')) p += 'index.html';
@@ -39,10 +39,15 @@ async function page(browser, fail) {
     return route.fulfill({ status: 200, contentType: TYPES[extname(f)] || 'application/octet-stream', body: readFileSync(f) });
   });
   const pg = await ctx.newPage();
-  await pg.goto(ORIGIN + '/');
-  await pg.waitForFunction(() => !document.getElementById('driveBox').hidden);
+  await pg.goto(ORIGIN + path);
+  if (path === '/') await pg.waitForFunction(() => !document.getElementById('driveBox').hidden);
   return pg;
 }
+const answersOf = (v) => Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['q' + (i + 1), v]));
+const SEED = [
+  { id: 'fictional0001', savedAt: '2026-11-01T10:00:00.000Z', label: 'Short Knee Score', answers: answersOf(5) },
+  { id: 'fictional0002', savedAt: '2026-11-20T10:00:00.000Z', label: 'Short Knee Score', answers: answersOf(7.5) },
+];
 async function answerAll(pg) {
   for (let i = 1; i <= 10; i++) { await pg.click(`label[for="q${i}b"]`); await pg.waitForTimeout(350); }
   await pg.click('#nextBtn');
@@ -57,6 +62,9 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.click('[data-open-quiz]');
       await pg.waitForSelector('#driveGate:not([hidden])');
       await pg.click('#driveGateGo');
+      await pg.waitForSelector('#driveGateDone:not([hidden])');
+      assert.match(await pg.textContent('#driveGateWho'), /signed in with Google as Fictional Tester/);
+      await pg.click('#driveGateStart');
       await pg.waitForSelector('#driveGate', { state: 'hidden' });
       await answerAll(pg);
       await pg.waitForFunction(() => window.__drive.calls.save === 1 && !document.getElementById('driveSave').hidden);
@@ -76,6 +84,8 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.waitForFunction(() => /Drive access/.test(document.getElementById('driveGateMsg').textContent));
       assert.equal(await pg.isVisible('#driveGate'), true);
       await pg.click('#driveGateGo');
+      await pg.waitForSelector('#driveGateDone:not([hidden])');
+      await pg.click('#driveGateStart');
       await pg.waitForSelector('#driveGate', { state: 'hidden' });
       await answerAll(pg);
       await pg.waitForFunction(() => window.__drive.saved.length === 1);
@@ -90,6 +100,34 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.click('#driveSave');
       await pg.waitForFunction(() => window.__drive.saved.length === 1);
       assert.equal(await pg.textContent('#driveMsg'), 'Saved to your Google Drive.');
+    });
+    await t.test('signed in at the start with earlier scores: the card lists them before question 1', async () => {
+      const pg = await page(browser, { seed: SEED });
+      await pg.click('[data-open-quiz]');
+      await pg.click('#driveGateGo');
+      await pg.waitForSelector('#driveGateRecent:not([hidden])');
+      const items = await pg.$$eval('#driveGateList li', (l) => l.map((x) => x.textContent));
+      assert.equal(items.length, 2);
+      assert.match(items[0], /75 out of 100, Good/);
+      assert.match(items[1], /50 out of 100, Pay attention/);
+    });
+    await t.test('My scores: latest, change, trend, table and breakdown from Drive', async () => {
+      const pg = await page(browser, { seed: SEED }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      assert.equal(await pg.textContent('#msScore'), '75');
+      assert.match(await pg.textContent('#msBand'), /Good/);
+      assert.match(await pg.textContent('#msChange'), /Up 25 since/);
+      assert.equal(await pg.$$eval('#msChart .ms-col', (c) => c.length), 2);
+      assert.equal(await pg.$eval('#msChart .ms-col:last-child i', (i) => i.style.height), '75%');
+      assert.equal(await pg.$$eval('#msRows tr', (r) => r.length), 2);
+      assert.equal(await pg.$$eval('#msBars .ms-bar', (b) => b.length), 10);
+      assert.match(await pg.textContent('#msBars'), /Comfort/);
+    });
+    await t.test('My scores with nothing saved yet points to the test', async () => {
+      const pg = await page(browser, {}, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msEmpty:not([hidden])');
     });
   } finally { await browser.close(); }
 });

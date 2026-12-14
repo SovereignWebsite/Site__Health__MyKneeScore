@@ -7,3 +7,12 @@ export function scoreOf(answers) {
   for (const [q, w] of Object.entries(WEIGHTS)) total += Math.round(Number(answers[q]) * 2) * w;
   return Math.floor(total / 20) + (total % 20 >= 10 ? 1 : 0);
 }
+
+// The page's own bands (home-quiz.js), for saved results. tests/questions.test.mjs checks them against the page.
+export const BANDS = Object.freeze([
+  { min: 85, name: 'Optimal (85–100)', level: 'good' },
+  { min: 70, name: 'Good (70–84)', level: 'good' },
+  { min: 60, name: 'Fair (60–69)', level: 'fair' },
+  { min: 0, name: 'Pay attention (0–59)', level: 'poor' },
+]);
+export const bandOf = (score) => BANDS.find((b) => score >= b.min);

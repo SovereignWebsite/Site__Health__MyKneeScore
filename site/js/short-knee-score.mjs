@@ -4,6 +4,7 @@ export const questions = Object.freeze([
  {
   "id": "q1",
   "text": "How comfortable is your knee during usual activities?",
+  "topic": "Comfort",
   "type": "choice",
   "options": [
    {
@@ -31,6 +32,7 @@ export const questions = Object.freeze([
  {
   "id": "q2",
   "text": "How free is your knee from stiffness when you first move after rest?",
+  "topic": "Stiffness",
   "type": "choice",
   "options": [
    {
@@ -58,6 +60,7 @@ export const questions = Object.freeze([
  {
   "id": "q3",
   "text": "How little swelling do you have after activity?",
+  "topic": "Swelling",
   "type": "choice",
   "options": [
    {
@@ -85,6 +88,7 @@ export const questions = Object.freeze([
  {
   "id": "q4",
   "text": "How stable does your knee feel, with no giving way?",
+  "topic": "Stability",
   "type": "choice",
   "options": [
    {
@@ -112,6 +116,7 @@ export const questions = Object.freeze([
  {
   "id": "q5",
   "text": "How well can you walk long distances on level ground?",
+  "topic": "Walking",
   "type": "choice",
   "options": [
    {
@@ -139,6 +144,7 @@ export const questions = Object.freeze([
  {
   "id": "q6",
   "text": "How easily can you manage one flight of stairs?",
+  "topic": "Stairs",
   "type": "choice",
   "options": [
    {
@@ -166,6 +172,7 @@ export const questions = Object.freeze([
  {
   "id": "q7",
   "text": "How easily can you kneel or squat?",
+  "topic": "Kneeling",
   "type": "choice",
   "options": [
    {
@@ -193,6 +200,7 @@ export const questions = Object.freeze([
  {
   "id": "q8",
   "text": "How free is your knee from sharp catching pain, locking or freezing up?",
+  "topic": "Mechanical symptoms",
   "type": "choice",
   "options": [
    {
@@ -220,6 +228,7 @@ export const questions = Object.freeze([
  {
   "id": "q9",
   "text": "What is your current activity level?",
+  "topic": "Activity level",
   "type": "choice",
   "options": [
    {
@@ -247,6 +256,7 @@ export const questions = Object.freeze([
  {
   "id": "q10",
   "text": "Overall, how good does your knee function feel today?",
+  "topic": "Overall function",
   "type": "choice",
   "options": [
    {

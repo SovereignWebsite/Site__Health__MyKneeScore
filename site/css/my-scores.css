@@ -1,0 +1,28 @@
+/* My scores (js/my-scores.mjs): the person's saved Short Knee Scores from their own Google Drive. */
+.ms-panel { padding: 1.4rem; border: 1px solid #ddd8c8; border-radius: 16px; background: #fff; max-width: 40rem; }
+.ms-panel p { margin: 0 0 1rem; }
+.ms-msg { color: #45564c; min-height: 1.4em; margin-top: 1rem !important; }
+.ms-off { color: #45564c; }
+.ms-off a, .ms-who a { color: #16382d; }
+.ms-who { color: #45564c; margin-bottom: 1.6rem; }
+.ms-latest { padding: 1.4rem; border-radius: 16px; background: #16382d; color: #f3efe3; max-width: 26rem; margin-bottom: 2rem; }
+.ms-k { margin: 0; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: #e8d9b0; }
+.ms-big { margin: 0.2rem 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3.4rem; line-height: 1; }
+.ms-big small { font-size: 1rem; font-family: 'Hanken Grotesk', sans-serif; color: #e8d9b0; }
+.ms-band { margin: 0.3rem 0 0; font-weight: 600; }
+.ms-change { margin: 0.3rem 0 0; color: #e8d9b0; }
+.ms-h { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.7rem; color: #16382d; margin: 2rem 0 0.8rem; }
+.ms-chart { display: flex; align-items: flex-end; gap: 0.5rem; height: 12rem; padding: 0.8rem; border: 1px solid #ddd8c8; border-radius: 12px; background: #fff; overflow-x: auto; }
+.ms-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 2.6rem; }
+.ms-col b { font-size: 0.85rem; color: #16382d; }
+.ms-col i { display: block; width: 1.6rem; border-radius: 6px 6px 0 0; margin: 0.2rem 0; }
+.ms-col span { font-size: 0.72rem; color: #45564c; white-space: nowrap; }
+.ms-good { background: #2f6b4f; } .ms-fair { background: #846833; } .ms-poor { background: #9b3d2e; }
+.ms-table { width: 100%; border-collapse: collapse; background: #fff; }
+.ms-table th, .ms-table td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid #ddd8c8; }
+.ms-table th { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: #45564c; }
+.ms-bars { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.6rem 1.6rem; }
+.ms-bar { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.6rem; }
+.ms-bar .t { grid-column: 1 / -1; height: 0.45rem; border-radius: 99px; background: #e6e1d3; overflow: hidden; }
+.ms-bar .t i { display: block; height: 100%; background: #2f6b4f; }
+.ms-note { color: #45564c; margin: 1.6rem 0 1.2rem; }

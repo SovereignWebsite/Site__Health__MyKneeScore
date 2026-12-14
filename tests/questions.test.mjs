@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { questionsFromPage } from '../tools/questions-from-page.mjs';
 import { questions } from '../site/js/short-knee-score.mjs';
-import { scoreOf } from '../site/js/score.mjs';
+import { scoreOf, BANDS, bandOf } from '../site/js/score.mjs';
 
 test('the questions saved to Drive are the questions on the page', () => {
   const page = questionsFromPage();
@@ -30,4 +30,13 @@ test('the score kept with each Drive entry uses the page\'s own weights (js/home
     const t = Object.entries(a).reduce((s, [q, x]) => s + Math.round(x * 2) * pageWeights[q], 0);
     assert.equal(scoreOf(a), Math.floor(t / 20) + (t % 20 >= 10 ? 1 : 0));
   }
+});
+
+test('the bands kept with saved scores are the page\'s own (js/home-quiz.js)', () => {
+  const quiz = readFileSync(new URL('../site/js/home-quiz.js', import.meta.url), 'utf8');
+  const page = [...quiz.matchAll(/\{ min: (\d+),\s+name: "([^"]+)"/g)].map((m) => ({ min: Number(m[1]), name: JSON.parse('"' + m[2] + '"') }));
+  assert.equal(page.length, 4);
+  assert.deepEqual(BANDS.map((b) => ({ min: b.min, name: b.name })), page);
+  assert.equal(bandOf(85).name, page[0].name); assert.equal(bandOf(84).name, page[1].name);
+  assert.equal(bandOf(60).name, page[2].name); assert.equal(bandOf(59).name, page[3].name); assert.equal(bandOf(0).name, page[3].name);
 });
