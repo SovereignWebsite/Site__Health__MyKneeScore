@@ -183,5 +183,16 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.match(csv.split('\r\n')[0], /"response_id","saved_at","label","score","q1"/);
       assert.equal(csv.trim().split('\r\n').length, 3);
     });
+    await t.test('the CSV defuses a label or id that a spreadsheet would read as a formula (MK-2)', async () => {
+      const evil = [{ ...SEED[0], id: '=HYPERLINK("x")', label: '+cmd' }];
+      const pg = await page(browser, { seed: evil }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      await pg.click('#tab-raw');
+      const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#msCsv')]);
+      const row = (await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8')).split('\r\n')[1];
+      assert.match(row, /^"'=HYPERLINK\(""x""\)",/);
+      assert.match(row, /,"'\+cmd",/);
+    });
   } finally { await browser.close(); }
 });

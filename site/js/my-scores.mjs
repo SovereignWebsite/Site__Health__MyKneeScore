@@ -146,7 +146,9 @@ function raw(rows) {
 }
 
 function downloadCsv() {
-  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  // Quoted, and a value that a spreadsheet would read as a formula (=, +, -, @, tab, CR) gets a leading ' (OWASP CSV
+  // injection); the label and id come from the person's spreadsheet, which anyone it is shared with could edit.
+  const q = (v) => { let t = String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
   const lines = [['response_id', 'saved_at', 'label', 'score', ...questions.map((x) => x.id)].map(q).join(',')];
   for (const x of rowsNow.slice().reverse()) lines.push([x.r.id, x.r.savedAt, x.r.label, x.score, ...questions.map((k) => x.r.answers[k.id])].map(q).join(','));
   const url = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv' }));
