@@ -17,3 +17,10 @@
 @media (max-width: 400px) { .account { margin-left: 0.25rem; padding: 0.15rem; border-color: transparent; } .account-icon { width: 1.35rem; height: 1.35rem; } .account-initial { width: 1.4rem; height: 1.4rem; } }
 @media (max-width: 360px) { .nav .start-link { padding: 0.35rem 0.55rem; font-size: 0.85rem; } }
 @media (max-width: 340px) { .wordmark { font-size: 1.02rem; } .account { margin-left: 0.1rem; } }
+/* Signed in, the account control opens a small menu: My scores and Sign out (Dinis, 14 Dec 2026: sign out belongs at
+   the top right). It takes no room in the header row. */
+.account-wrap { position: relative; display: inline-flex; flex: none; }
+.account-menu { position: absolute; top: calc(100% + 0.4rem); right: 0; z-index: 60; min-width: 11rem; padding: 0.4rem; border: 1px solid #ddd8c8; border-radius: 12px; background: #faf7ef; box-shadow: 0 8px 24px rgba(14, 43, 34, 0.25); }
+.account-menu[hidden] { display: none; }
+.account-menu a, .account-menu button { display: block; width: 100%; padding: 0.55rem 0.8rem; border: 0; border-radius: 8px; background: none; color: #16382d; font: inherit; font-size: 0.95rem; text-align: left; text-decoration: none; cursor: pointer; }
+.account-menu a:hover, .account-menu button:hover, .account-menu a:focus-visible, .account-menu button:focus-visible { background: #ece6d4; outline: 2px solid #846833; outline-offset: -2px; }

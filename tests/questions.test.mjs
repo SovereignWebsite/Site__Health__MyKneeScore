@@ -34,9 +34,9 @@ test('the score kept with each Drive entry uses the page\'s own weights (js/home
 
 test('the bands kept with saved scores are the page\'s own (js/home-quiz.js)', () => {
   const quiz = readFileSync(new URL('../site/js/home-quiz.js', import.meta.url), 'utf8');
-  const page = [...quiz.matchAll(/\{ min: (\d+),\s+name: "([^"]+)"/g)].map((m) => ({ min: Number(m[1]), name: JSON.parse('"' + m[2] + '"') }));
+  const page = [...quiz.matchAll(/\{ min: (\d+),\s+name: "([^"]+)", advice: "([^"]+)"/g)].map((m) => ({ min: Number(m[1]), name: JSON.parse('"' + m[2] + '"'), advice: JSON.parse('"' + m[3] + '"') }));
   assert.equal(page.length, 4);
-  assert.deepEqual(BANDS.map((b) => ({ min: b.min, name: b.name })), page);
+  assert.deepEqual(BANDS.map((b) => ({ min: b.min, name: b.name, advice: b.advice })), page);
   assert.equal(bandOf(85).name, page[0].name); assert.equal(bandOf(84).name, page[1].name);
   assert.equal(bandOf(60).name, page[2].name); assert.equal(bandOf(59).name, page[3].name); assert.equal(bandOf(0).name, page[3].name);
 });

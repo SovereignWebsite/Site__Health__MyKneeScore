@@ -50,3 +50,54 @@
   .ms-k, .ms-change, .ms-big small { color: #45564c !important; }
   body { background: #fff !important; }
 }
+/* Report of one result and the editor (Dinis, 14 Dec 2026). */
+.ms-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ms-link { padding: 0.15rem 0.2rem; border: 0; background: none; color: #16382d; font: inherit; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.ms-link:hover { color: #846833; }
+.ms-link:focus-visible { outline: 2px solid #846833; outline-offset: 2px; }
+.ms-row-acts { white-space: nowrap; }
+.ms-row-acts .ms-link + .ms-link { margin-left: 0.6rem; }
+.ms-latest .ms-link { color: #e8d9b0; padding-left: 0; }
+.ms-latest-go { margin: 0.6rem 0 0; }
+.ms-dialog { width: min(46rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 1.4rem; border: 1px solid #ddd8c8; border-radius: 16px; background: #faf7ef; color: #22312a; }
+.ms-dialog::backdrop { background: rgba(14, 43, 34, 0.6); }
+.ms-dialog h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.9rem; margin: 0 0 0.4rem; color: #16382d; }
+.ms-dialog-actions { margin-top: 1.2rem; }
+.ms-report-card { padding: 1.4rem; border-radius: 16px; background: #16382d; color: #faf7ef; text-align: center; }
+.ms-report-card h2 { color: #faf7ef; }
+.ms-report-when { margin: 0; color: #e6d5ac; }
+.ms-dial { position: relative; width: min(240px, 66vw); aspect-ratio: 2 / 1.1; margin: 0.8rem auto 0; }
+.ms-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ms-dial path { fill: none; stroke-width: 11; stroke-linecap: round; }
+.ms-dial-track { stroke: rgba(250, 247, 239, 0.14); }
+.ms-dial-fill { stroke: #b58f47; stroke-dasharray: 0 200; }
+.ms-dial-num { position: absolute; inset: auto 0 0 0; margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 3.6rem; font-weight: 600; line-height: 1; }
+.ms-dial-num small { display: block; font-family: 'Hanken Grotesk', sans-serif; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: #e6d5ac; margin-top: 0.4rem; }
+.ms-report-band { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; margin: 1rem 0 0; }
+.ms-report-advice { max-width: 34em; margin: 0.6rem auto 0; color: #f3efe3; }
+.ms-report-scan { margin: 0.6rem 0 0; color: #e6d5ac; }
+.ms-report-k { margin: 1.4rem 0 0.6rem; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: #e6d5ac; }
+.ms-report-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.5rem 1.4rem; text-align: left; }
+.ms-cat { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.5rem; font-size: 0.88rem; }
+.ms-cat b { color: #e6d5ac; }
+.ms-cat .t { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: rgba(250, 247, 239, 0.16); overflow: hidden; }
+.ms-cat .t i { display: block; height: 100%; background: #b6cdbf; }
+.ms-report-h { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.4rem; color: #16382d; margin: 1.4rem 0 0.6rem; }
+.ms-field label { font-weight: 600; color: #16382d; margin-right: 0.5rem; }
+.ms-field input { font: inherit; padding: 0.35rem 0.5rem; border: 1px solid #7c8a80; border-radius: 8px; background: #fff; color: #22312a; }
+.ms-q { margin: 0 0 0.9rem; padding: 0.7rem 0.9rem; border: 1px solid #ddd8c8; border-radius: 12px; background: #fff; }
+.ms-q legend { padding: 0 0.3rem; font-weight: 600; color: #16382d; }
+.ms-q label { display: block; padding: 0.15rem 0; cursor: pointer; }
+.ms-edit-score { font-weight: 600; color: #16382d; margin: 0.6rem 0 0; }
+@media print {
+  body.ms-print-report > *:not(#msReport) { display: none !important; }
+  body.ms-print-report #msReport { position: static; display: block; width: auto; max-height: none; border: 0; padding: 0; background: #fff; }
+  body.ms-print-report .ms-dialog-actions { display: none !important; }
+  body.ms-print-report .ms-report-card { background: #fff; color: #16382d; border: 1px solid #16382d; }
+  body.ms-print-report .ms-report-card * { color: #16382d !important; }
+  body.ms-print-report .ms-dial-track { stroke: #e6e1d3; }
+  body.ms-print-report .ms-cat .t { background: #e6e1d3; } body.ms-print-report .ms-cat .t i { background: #2f6b4f; }
+}
+.ms-dialog [hidden], .ms-latest [hidden] { display: none !important; }
+.ms-dialog { margin: auto; }
+.ms-q legend { float: left; width: 100%; padding: 0; margin: 0 0 0.4rem; } .ms-q legend + label { clear: both; }

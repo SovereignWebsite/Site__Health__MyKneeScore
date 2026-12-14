@@ -28,6 +28,11 @@ export function createDriveStore() {
     grantDrive: () => { calls.grant++; return calls.grant <= (fail.grant || 0) ? Promise.reject(err('drive_declined')) : Promise.resolve({ exists: false }); },
     save: (item) => { calls.save++; if (calls.save <= (fail.save || 0)) return Promise.reject(err('request')); saved.push(item); return Promise.resolve({ created: true }); },
     history: () => Promise.resolve(saved.slice()),
+    removeChecks: (ids) => {
+      if (fail.remove) return Promise.reject(err('delete_stopped'));
+      for (const id of ids) { const i = saved.findIndex((x) => x.id === id); if (i < 0) return Promise.reject(err('unknown_check')); saved.splice(i, 1); }
+      return Promise.resolve({ removed: ids.length, rows: saved.slice() });
+    },
   };
 }`;
 
@@ -146,8 +151,11 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       const ms = await page(browser, { resumed: true, seed: SEED }, '/my-scores.html');
       await ms.waitForSelector('#msHave:not([hidden])');
       assert.equal(await ms.textContent('#msScore'), '75');
-      await ms.click('#msOut');
+      await ms.click('#account');
+      await ms.click('#accountOut');
       await ms.waitForSelector('#msSignin:not([hidden])');
+      assert.equal(await ms.isVisible('#accountMenu'), false, 'the menu closes once signed out');
+      assert.equal(await ms.getAttribute('#account', 'aria-expanded'), null);
     });
     await t.test('the account control: Sign in signs in from the header; then the initial, first name and the hero line', async () => {
       const pg = await page(browser, { seed: SEED });
@@ -193,6 +201,90 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       const row = (await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8')).split('\r\n')[1];
       assert.match(row, /^"'=HYPERLINK\(""x""\)",/);
       assert.match(row, /,"'\+cmd",/);
+    });
+    await t.test('the account menu on the home page: My scores, Escape, Sign out', async () => {
+      const pg = await page(browser, { resumed: true, seed: SEED });
+      await pg.waitForFunction(() => document.getElementById('account').dataset.signedIn === '1');
+      await pg.click('#account');
+      assert.equal(await pg.getAttribute('#account', 'aria-expanded'), 'true');
+      assert.equal(await pg.isVisible('#accountMenu a[href="my-scores.html"]'), true);
+      await pg.keyboard.press('Escape');
+      assert.equal(await pg.isVisible('#accountMenu'), false);
+      await pg.click('#account');
+      await pg.click('#accountOut');
+      await pg.waitForFunction(() => window.__drive.calls.signOut === 1);
+      assert.equal((await pg.textContent('#accountText')).trim(), 'Sign in');
+      assert.equal(await pg.isVisible('#accountMenu'), false);
+      await pg.click('#account');
+      assert.equal(await pg.isVisible('#accountMenu'), false, 'signed out, the control signs in rather than opening the menu');
+    });
+    await t.test('My area: the report of a result, edit its answers and date, add a past score, delete', async () => {
+      const pg = await page(browser, { seed: SEED }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      await pg.click('#msLatestReport');
+      await pg.waitForSelector('#msReport[open]');
+      assert.equal(await pg.textContent('#msReportScore'), '75');
+      assert.match(await pg.textContent('#msReportBand'), /Good/);
+      assert.match(await pg.textContent('#msReportWhen'), /20 November 2026/);
+      assert.equal(await pg.$$eval('#msReportCats .ms-cat', (c) => c.length), 10);
+      assert.match(await pg.textContent('#msReportAnswers'), /Mostly comfortable/);
+      // Edit from the report: the answers and date come prefilled; change one answer and the date.
+      await pg.click('#msReportEdit');
+      await pg.waitForSelector('#msEdit[open]');
+      assert.equal(await pg.inputValue('#msEditDate'), '2026-11-20');
+      assert.match(await pg.textContent('#msEditScore'), /Score: 75 out of 100/);
+      await pg.check('input[name="e-q1"][value="10"]');
+      assert.match(await pg.textContent('#msEditScore'), /Score: 79 out of 100/);
+      await pg.fill('#msEditDate', '2026-11-18');
+      await pg.click('#msEditSave');
+      await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
+      let saved = await pg.evaluate(() => window.__drive.saved);
+      assert.equal(saved.length, 2, 'the changed result replaced the old one');
+      assert.equal(saved.some((x) => x.id === 'fictional0002'), false);
+      const edited = saved.find((x) => x.id !== 'fictional0001');
+      assert.equal(edited.savedAt, '2026-11-18T12:00:00.000Z');
+      assert.equal(edited.answers.q1, 10); assert.equal(edited.answers.q2, 7.5); assert.equal(edited.label, 'Short Knee Score');
+      assert.equal(await pg.textContent('#msScore'), '79');
+      // Add a past score: every question and a date before today.
+      await pg.click('#msAdd');
+      await pg.waitForSelector('#msEdit[open]');
+      assert.equal(await pg.isVisible('#msEditDelete'), false);
+      await pg.click('#msEditSave');
+      assert.match(await pg.textContent('#msEditMsg'), /date/);
+      await pg.fill('#msEditDate', '2026-06-01');
+      await pg.click('#msEditSave');
+      assert.match(await pg.textContent('#msEditMsg'), /every question/);
+      for (let i = 1; i <= 10; i++) await pg.check(`input[name="e-q${i}"][value="2.5"]`);
+      await pg.click('#msEditSave');
+      await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
+      saved = await pg.evaluate(() => window.__drive.saved);
+      assert.equal(saved.length, 3);
+      assert.equal(await pg.$$eval('#msRows tr', (r) => r.length), 3);
+      assert.match(await pg.textContent('#msRows tr:last-child'), /1 Jun 2026/);
+      assert.equal(await pg.textContent('#msScore'), '79', 'a past score does not become the latest');
+      // Delete the past one from Every result.
+      await pg.click('#tab-results');
+      pg.once('dialog', (d) => d.accept());
+      await pg.click('#msRows tr:last-child button:has-text("Edit")');
+      await pg.waitForSelector('#msEdit[open]');
+      await pg.click('#msEditDelete');
+      await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
+      assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 2);
+      assert.equal(await pg.$$eval('#msRows tr', (r) => r.length), 2);
+    });
+    await t.test('an edit whose delete fails keeps both and says so', async () => {
+      const pg = await page(browser, { seed: SEED, remove: true }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      await pg.click('#msLatestReport');
+      await pg.click('#msReportEdit');
+      await pg.fill('#msEditDate', '2026-11-19');
+      await pg.click('#msEditSave');
+      await pg.waitForFunction(() => /could not be removed/.test(document.getElementById('msEditMsg').textContent));
+      assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 3);
+      await pg.click('#msEditSave');
+      assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 3, 'a second Save writes no third copy (ES-1)');
     });
   } finally { await browser.close(); }
 });
