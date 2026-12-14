@@ -623,3 +623,5 @@
   .quiz-opts-done { margin-top: 0.6rem; background: var(--green-ink); color: var(--ivory); border: 0; border-radius: 999px; padding: 0.4rem 1.1rem; font: inherit; font-weight: 600; cursor: pointer; }
   .q-was { margin: 0.8rem 0 0; font-size: 0.92rem; color: #846833; }
   .quiz-form label.q-was-opt { outline: 2px dashed #b58f47; outline-offset: 2px; }
+  .quiz-opts-summary { margin: 0.5rem auto 0; font-size: 0.88rem; font-weight: 600; color: #d4b06a; }
+  .quiz-opts-summary[hidden] { display: none; }

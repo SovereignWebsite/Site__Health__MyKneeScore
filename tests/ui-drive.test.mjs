@@ -47,7 +47,7 @@ export function createDriveStore() {
 }`;
 
 async function page(browser, fail, path = '/') {
-  const ctx = await browser.newContext({ acceptDownloads: true });
+  const ctx = await browser.newContext({ acceptDownloads: true, ...(fail.tz ? { timezoneId: fail.tz } : {}) });
   await ctx.route(ORIGIN + '/**', (route) => {
     let p = new URL(route.request().url()).pathname; if (p.endsWith('/')) p += 'index.html';
     if (p === '/api/v0/v0.3/drive-store.mjs') return route.fulfill({ status: 200, contentType: 'text/javascript', body: fakeStore(fail) });
@@ -135,13 +135,17 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.click('#msGo');
       await pg.waitForSelector('#msHave:not([hidden])');
       assert.equal(await pg.textContent('#msScore'), '75');
-      assert.match(await pg.textContent('#msBand'), /Good/);
-      assert.match(await pg.textContent('#msChange'), /Up 25 since/);
-      assert.equal(await pg.$$eval('#msChart .ms-col', (c) => c.length), 2);
-      assert.equal(await pg.$eval('#msChart .ms-col:last-child i', (i) => i.style.height), '75%');
-      assert.equal(await pg.$$eval('#msRows tr', (r) => r.length), 2);
-      assert.equal(await pg.$$eval('#msBars .ms-bar', (b) => b.length), 10);
-      assert.match(await pg.textContent('#msBars'), /Comfort/);
+      assert.equal(await pg.textContent('#msBand'), 'Good, 70 to 84');
+      assert.match(await pg.textContent('#msChange'), /Up 25 since 1 Nov/);
+      assert.equal(await pg.$$eval('#msTrend .ms-tr-dot', (c) => c.length), 2, 'the trend: one point per result');
+      assert.match(await pg.getAttribute('#msTrend svg', 'aria-label'), /1 Nov 2026 50, 20 Nov 2026 75/);
+      assert.equal(await pg.$$eval('#msTrend .ms-tr-next', (c) => c.length), 1, 'the next-test window');
+      assert.equal(await pg.$$eval('#msList li', (r) => r.length), 2);
+      assert.match(await pg.textContent('#msList li:first-child'), /20 Nov 2026.*Good · Up 25.*75/);
+      assert.equal(await pg.isVisible('#msBars'), false, 'areas folded');
+      await pg.click('#msAreas summary');
+      assert.equal(await pg.$$eval('#msBars .ms-pair', (b) => b.length), 10);
+      assert.match(await pg.textContent('#msBars'), /Comfort50 → 75/);
     });
     await t.test('My scores with nothing saved yet points to the test', async () => {
       const pg = await page(browser, {}, '/my-scores.html');
@@ -180,21 +184,18 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.equal(await pg.getAttribute('#heroMine a', 'href'), 'my-scores.html');
       assert.equal(pg.url().endsWith('/'), true, 'stayed on the page');
     });
-    await t.test('My area: what is going on, the four views, raw data and the CSV', async () => {
+    await t.test('My area: your data folded (facts, raw table, CSV, sign out), one result shows no trend yet', async () => {
       const pg = await page(browser, { seed: SEED }, '/my-scores.html');
       await pg.click('#msGo');
       await pg.waitForSelector('#msHave:not([hidden])');
       assert.equal((await pg.textContent('#accountText')).trim(), 'Fictional');
-      const facts = await pg.textContent('#msFacts');
-      assert.match(facts, /Saved results: 2, from 1 Nov 2026 to 20 Nov 2026/);
-      assert.match(facts, /Next test:/);
-      assert.equal(await pg.isVisible('#view-results'), false);
-      await pg.click('#tab-results');
-      assert.equal(await pg.isVisible('#view-results'), true);
-      assert.equal(await pg.isVisible('#view-overview'), false);
-      await pg.keyboard.press('ArrowRight');
-      assert.equal(await pg.getAttribute('#tab-breakdown', 'aria-selected'), 'true');
-      await pg.click('#tab-raw');
+      assert.match(await pg.textContent('#msNext'), /Due now|Next test from/);
+      assert.equal(await pg.isVisible('#msFacts'), false, 'your data folded');
+      await pg.click('#msData summary');
+      assert.match(await pg.textContent('#msFacts'), /2 saved, 1 Nov 2026 to 20 Nov 2026/);
+      assert.equal(await pg.isVisible('#msRaw'), false);
+      await pg.click('#msRawToggle');
+      assert.equal(await pg.getAttribute('#msRawToggle', 'aria-expanded'), 'true');
       assert.equal(await pg.$$eval('#msRaw tbody tr', (r) => r.length), 2);
       assert.match(await pg.textContent('#msRaw tbody tr:first-child'), /Mostly comfortable/);
       const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#msCsv')]);
@@ -207,7 +208,7 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       const pg = await page(browser, { seed: evil }, '/my-scores.html');
       await pg.click('#msGo');
       await pg.waitForSelector('#msHave:not([hidden])');
-      await pg.click('#tab-raw');
+      await pg.click('#msData summary');
       const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#msCsv')]);
       const row = (await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8')).split('\r\n')[1];
       assert.match(row, /^"'=HYPERLINK\(""x""\)",/);
@@ -271,18 +272,18 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
       saved = await pg.evaluate(() => window.__drive.saved);
       assert.equal(saved.length, 3);
-      assert.equal(await pg.$$eval('#msRows tr', (r) => r.length), 3);
-      assert.match(await pg.textContent('#msRows tr:last-child'), /1 Jun 2026/);
+      assert.equal(await pg.$$eval('#msList li', (r) => r.length), 3);
+      assert.match(await pg.textContent('#msList li:last-child'), /1 Jun 2026/);
       assert.equal(await pg.textContent('#msScore'), '79', 'a past score does not become the latest');
       // Delete the past one from Every result.
-      await pg.click('#tab-results');
       pg.once('dialog', (d) => d.accept());
-      await pg.click('#msRows tr:last-child button:has-text("Edit")');
+      await pg.click('#msList li:last-child .ms-row');
+      await pg.click('#msReportEdit');
       await pg.waitForSelector('#msEdit[open]');
       await pg.click('#msEditDelete');
       await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
       assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 2);
-      assert.equal(await pg.$$eval('#msRows tr', (r) => r.length), 2);
+      assert.equal(await pg.$$eval('#msList li', (r) => r.length), 2);
     });
     await t.test('an edit whose delete fails keeps both and says so', async () => {
       const pg = await page(browser, { seed: SEED, remove: true }, '/my-scores.html');
@@ -325,8 +326,9 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       const pg = await page(browser, { seed: SEED }, '/my-scores.html');
       await pg.click('#msGo');
       await pg.waitForSelector('#msHave:not([hidden])');
-      await pg.waitForFunction(() => /Your profile: not filled in/.test(document.getElementById('msFacts').textContent));
-      await pg.click('#msProfileOpen');
+      await pg.waitForFunction(() => /Your profile: not filled in/.test(document.getElementById('msProfileLine').textContent));
+      await pg.click('#msData summary');
+      await pg.click('#msProfileLine button');
       await pg.waitForSelector('#msProfile[open]');
       assert.equal(await pg.isVisible('#msProfileClear'), false);
       await pg.click('#msProfileSave');
@@ -338,11 +340,13 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.fill('#msProfileBorn', '1975');
       await pg.click('#msProfileSave');
       await pg.waitForSelector('#msProfile:not([open])', { state: 'attached' });
-      assert.match(await pg.textContent('#msFacts'), /Your profile: Right knee · born 1975\./);
+      assert.match(await pg.textContent('#msProfileLine'), /Your profile: Right knee · born 1975\./);
+      assert.equal(await pg.textContent('#msWho'), 'Right knee · born 1975');
       let rows = await pg.evaluate(() => window.__drive.sheets.profile);
       assert.equal(rows.length, 1); assert.deepEqual(rows[0].answers, { knee: 'right', born: 1975, sex: null }); assert.equal(rows[0].label, 'My Knee Score profile');
       // A change keeps one row.
-      await pg.click('#msProfileOpen');
+      await pg.click('#account'); await pg.click('#accountMenu a[href="my-scores.html#profile"]');
+      await pg.waitForSelector('#msProfile[open]');
       assert.equal(await pg.inputValue('#msProfileBorn'), '1975');
       await pg.check('input[name="p-sex"][value="female"]');
       await pg.click('#msProfileSave');
@@ -353,18 +357,18 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.equal(await pg.textContent('#msReportWho'), 'Right knee · born 1975 · Female');
       await pg.click('#msReportClose');
       pg.once('dialog', (d) => d.accept());
-      await pg.click('#msProfileOpen');
+      await pg.click('#msProfileLine button');
       await pg.click('#msProfileClear');
       await pg.waitForSelector('#msProfile:not([open])', { state: 'attached' });
       assert.equal((await pg.evaluate(() => window.__drive.sheets.profile)).length, 0);
-      assert.match(await pg.textContent('#msFacts'), /Your profile: not filled in/);
+      assert.match(await pg.textContent('#msProfileLine'), /Your profile: not filled in/);
       assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 2, 'results untouched');
     });
     await t.test('a profile sheet that cannot open: tried once per person, the page carries on (MKS-2)', async () => {
       const pg = await page(browser, { seed: SEED, sheetThrows: true }, '/my-scores.html');
       await pg.click('#msGo');
       await pg.waitForSelector('#msHave:not([hidden])');
-      await pg.waitForFunction(() => /Your profile: not filled in/.test(document.getElementById('msFacts').textContent));
+      await pg.waitForFunction(() => /Your profile: not filled in/.test(document.getElementById('msProfileLine').textContent));
       await pg.click('#msAdd');
       await pg.fill('#msEditDate', '2026-06-01');
       for (let i = 1; i <= 10; i++) await pg.check(`input[name="e-q${i}"][value="5"]`);
@@ -394,7 +398,7 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
     await t.test('signed in here earlier (the note): My area shows its loading steps at once, then the scores', async () => {
       const pg = await page(browser, { resumed: true, resumeDelay: 900, hint: true, seed: SEED }, '/my-scores.html');
       await pg.waitForSelector('#msLoading:not([hidden])');
-      assert.match(await pg.textContent('#msLoadNow'), /Step 1 of 3: Checking your Google sign-in/);
+      assert.match(await pg.textContent('#msLoadNow'), /Step 1 of 3: Signing you in/);
       assert.equal(await pg.isVisible('#msGo'), false, 'no sign-in button while it checks');
       assert.equal((await pg.textContent('#accountText')).trim(), 'Signing in...');
       assert.equal(await pg.$$eval('#msLoadSteps li', (l) => l.map((x) => x.dataset.state).join()), 'now,next,next');
@@ -451,6 +455,20 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       const item = (await pg.evaluate(() => window.__drive.saved))[2];
       assert.equal(item.savedAt, '2026-11-10T12:00:00.000Z');
       await pg.waitForFunction(() => /dated 10 Nov 2026/.test(document.getElementById('driveMsg').textContent));
+    });
+    await t.test('a past test date from New Zealand stays that day (local noon, review MKS-5); the summary line says it', async () => {
+      const pg = await page(browser, { resumed: true, seed: SEED, tz: 'Pacific/Auckland' });
+      await pg.waitForFunction(() => document.getElementById('account').dataset.signedIn === '1');
+      await pg.click('[data-open-quiz]');
+      await pg.waitForSelector('#quizOptsWrap:not([hidden])');
+      await pg.click('#quizOptsBtn');
+      await pg.fill('#quizDate', '2026-12-01');
+      await pg.check('input[name="quizShow"][value="before"]');
+      assert.equal(await pg.textContent('#quizOptsSummary'), 'Saved as 1 Dec · showing your 20 Nov answers');
+      await pg.click('#quizOptsDone');
+      await answerAll(pg);
+      await pg.waitForFunction(() => window.__drive.saved.length === 3);
+      assert.equal((await pg.evaluate(() => window.__drive.saved))[2].savedAt, '2026-11-30T23:00:00.000Z', 'noon on 1 Dec in Auckland');
     });
     await t.test('test Options are hidden when not signed in', async () => {
       const pg = await page(browser, {});

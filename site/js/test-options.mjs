@@ -24,12 +24,21 @@ export function testOptions({ form, questions, scoreOf }) {
   date.max = today(); date.min = '1990-01-01'; date.value = today();
   const mode = () => panel.querySelector('input[name="quizShow"]:checked').value;
 
+  // While either option is set, one line under the bar says so, so nobody forgets (cl-1.design's spec, section 6).
+  function summary(it) {
+    const v = date.value, m = mode(), sum = $('quizOptsSummary'), short = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const parts = [];
+    if (validDay(v) && v !== today()) parts.push(`Saved as ${short(`${v}T12:00:00`)}`);
+    if (m !== 'none' && it) parts.push(`showing your ${short(it.savedAt)} answers`);
+    sum.textContent = parts.join(' · ').replace(/^s/, 'S'); sum.hidden = parts.length === 0;
+  }
   function show() {
     const v = date.value;
     for (const l of form.querySelectorAll('.q-was-opt')) l.classList.remove('q-was-opt');
     for (const p of form.querySelectorAll('.q-was')) p.remove();
-    if (!validDay(v)) { note.textContent = 'Choose today or a day before, from 1990.'; return; }
+    if (!validDay(v)) { note.textContent = 'Choose today or a day before, from 1990.'; summary(null); return; }
     const m = mode(), it = pick(items, v, m);
+    summary(it);
     btn.textContent = v === today() ? 'Options' : `Options · ${day(`${v}T12:00:00`)}`;
     if (m === 'none') { note.textContent = v === today() ? '' : `This result will be saved as taken on ${day(`${v}T12:00:00`)}.`; return; }
     if (!it) { note.textContent = `You have no saved test ${m === 'before' ? 'before' : 'after'} ${day(`${v}T12:00:00`)}.`; return; }
@@ -57,7 +66,9 @@ export function testOptions({ form, questions, scoreOf }) {
     setItems(list) { items = list || []; wrap.hidden = false; show(); },
     signedOut() { items = []; wrap.hidden = true; panel.hidden = true; date.value = today(); panel.querySelector('input[value="none"]').checked = true; show(); },
     // The time to save the result under: now for today, midday UTC on another day; null if the date is not valid.
-    savedAt() { const v = date.value; if (!validDay(v)) return null; return v === today() ? new Date().toISOString() : new Date(`${v}T12:00:00.000Z`).toISOString(); },
+    // A past day is saved at local noon, so it reads back as that day anywhere (review MKS-5: noon UTC is the next day
+    // from UTC+12).
+    savedAt() { const v = date.value; if (!validDay(v)) return null; if (v === today()) return new Date().toISOString(); const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d, 12).toISOString(); },
     dateLabel() { const v = date.value; return v === today() ? '' : day(`${v}T12:00:00`); },
     refresh(list) { if (list) items = list; show(); },
   };

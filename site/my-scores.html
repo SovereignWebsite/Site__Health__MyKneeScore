@@ -50,7 +50,7 @@
         <li><a class="start-link" href="index.html#quiz">Start the test</a></li>
       </ul>
     </nav>
-    <div class="account-wrap"><a class="account" id="account" href="my-scores.html" aria-current="page"><svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="account-initial" id="accountInitial" hidden></span><span class="account-text" id="accountText">My area</span></a><div class="account-menu" id="accountMenu" hidden><a href="my-scores.html">My scores</a><button type="button" id="accountOut">Sign out</button></div></div>
+    <div class="account-wrap"><a class="account" id="account" href="my-scores.html" aria-current="page"><svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="account-initial" id="accountInitial" hidden></span><span class="account-text" id="accountText">My area</span></a><div class="account-menu" id="accountMenu" hidden><a href="my-scores.html">My scores</a><a href="my-scores.html#profile">Your profile</a><button type="button" id="accountOut">Sign out</button></div></div>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mainMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -58,86 +58,78 @@
 
 <main id="top">
 
-  <section class="a-hero">
+  <section class="a-hero ms-hero">
     <div class="wrap">
       <p class="eyebrow">My area</p>
-      <h1>Your knee, over time.</h1>
-      <p class="lede">Every Short Knee Score you saved, read from the spreadsheet in your own Google Drive, in your browser. Nothing is sent to us.</p>
+      <h1>Your knee, over time</h1>
     </div>
   </section>
 
-  <section class="block">
-    <div class="wrap">
+  <section class="block ms-block">
+    <div class="wrap ms-wrap">
       <div class="ms-loading" id="msLoading" hidden>
-        <p class="ms-load-eyebrow">Opening your scores</p>
+        <p class="ms-load-eyebrow">Getting your scores</p>
         <p class="ms-load-now" id="msLoadNow" role="status" aria-live="polite"></p>
         <p class="ms-load-hint" id="msLoadHint"></p>
         <progress class="ms-load-bar" id="msLoadBar" max="3" value="0"></progress>
         <ol class="ms-load-steps" id="msLoadSteps" aria-hidden="true"></ol>
+        <a class="btn btn-gold ms-card-go" href="index.html#quiz">Take the test</a>
+        <p class="ms-card-small">Taking the test does not need your saved scores.</p>
       </div>
-      <div class="ms-panel" id="msSignin">
-        <p>Sign in with the Google account you save your results with.</p>
-        <button type="button" class="btn btn-gold" id="msGo">Continue with Google</button>
+      <div class="ms-card ms-signin" id="msSignin">
+        <p class="ms-k">My area</p>
+        <p class="ms-card-title">Sign in to see your scores</p>
+        <p class="ms-card-text">Your results are kept in a spreadsheet in your own Google Drive and read here, in your browser. Nothing is sent to us.</p>
+        <button type="button" class="btn btn-gold ms-card-go" id="msGo">Sign in with Google</button>
         <p class="ms-msg" id="msMsg" role="status" aria-live="polite"></p>
       </div>
       <p class="ms-off" id="msOff" hidden>Your area is available on mykneescore.health.sovereignweb.site once Google sign-in has loaded. <a href="index.html#quiz">Take the test</a></p>
 
       <div id="msView" hidden>
-        <div class="ms-now">
-          <h2 class="ms-h ms-h-first">What is going on</h2>
-          <ul class="ms-facts" id="msFacts"></ul>
-          <div class="ms-actions">
-            <a class="btn btn-gold" href="index.html#quiz">Take the test</a>
-            <button type="button" class="btn btn-ghost-green" id="msPrint">Print or save the report</button>
-            <button type="button" class="btn btn-ghost-green" id="msAdd">Add a past score</button>
-            <button type="button" class="btn btn-ghost-green" id="msProfileOpen">Your profile</button>
-          </div>
-        </div>
-
-        <div id="msEmpty" hidden>
-          <p>No saved scores yet. Take the test, sign in at the start, and your result is saved here. Or add a score you had before with Add a past score.</p>
+        <div class="ms-card" id="msEmpty" hidden>
+          <p class="ms-k">My area</p>
+          <p class="ms-card-title">No scores yet</p>
+          <p class="ms-card-text">Your first test takes about three minutes. Or add a score you had before.</p>
+          <a class="btn btn-gold ms-card-go" href="index.html#quiz">Take the test</a>
+          <p class="ms-card-links"><button type="button" class="ms-link ms-link-light" id="msAddEmpty">Add a score from before</button></p>
         </div>
 
         <div id="msHave" hidden>
-          <div class="ms-tabs" role="tablist" aria-label="Views of your scores">
-            <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true">Overview</button>
-            <button type="button" role="tab" id="tab-results" aria-controls="view-results" aria-selected="false" tabindex="-1">Every result</button>
-            <button type="button" role="tab" id="tab-breakdown" aria-controls="view-breakdown" aria-selected="false" tabindex="-1">Breakdown</button>
-            <button type="button" role="tab" id="tab-raw" aria-controls="view-raw" aria-selected="false" tabindex="-1">Raw data</button>
+          <div class="ms-card" id="msLatest">
+            <p class="ms-k" id="msLatestWhen">Latest score</p>
+            <p class="ms-big"><span id="msScore"></span><small> out of 100</small></p>
+            <p class="ms-band"><span id="msBand"></span><span id="msChange"></span></p>
+            <p class="ms-who" id="msWho" hidden></p>
+            <div class="ms-trend" id="msTrend"></div>
+            <p class="ms-card-text" id="msNext"></p>
+            <a class="btn btn-gold ms-card-go" href="index.html#quiz">Take the test</a>
+            <p class="ms-card-links"><button type="button" class="ms-link ms-link-light" id="msLatestReport">See the full report</button></p>
           </div>
 
-          <div class="ms-view" role="tabpanel" id="view-overview" aria-labelledby="tab-overview">
-            <div class="ms-latest">
-              <p class="ms-k">Latest score</p>
-              <p class="ms-big"><span id="msScore"></span><small> out of 100</small></p>
-              <p class="ms-band" id="msBand"></p>
-              <p class="ms-change" id="msChange"></p>
-              <p class="ms-latest-go"><button type="button" class="ms-link" id="msLatestReport">See the full report</button></p>
+          <h2 class="ms-h">Your results</h2>
+          <ul class="ms-list" id="msList"></ul>
+          <p class="ms-under"><button type="button" class="ms-link" id="msAdd">Add a score from before</button></p>
+
+          <details class="ms-fold" id="msAreas">
+            <summary>How your areas have changed</summary>
+            <p class="ms-sub" id="msAreasWhen"></p>
+            <div class="ms-pairs" id="msBars"></div>
+          </details>
+
+          <details class="ms-fold" id="msData">
+            <summary>Your data, CSV and sign out</summary>
+            <p class="ms-data-text" id="msFacts"></p>
+            <p class="ms-data-text" id="msProfileLine"></p>
+            <div class="ms-data-actions">
+              <button type="button" class="btn btn-ghost-green" id="msCsv">Download as CSV</button>
+              <button type="button" class="btn btn-ghost-green" id="msRawToggle" aria-expanded="false" aria-controls="msRawWrap">Show the raw table</button>
+              <button type="button" class="btn btn-ghost-green" id="msOut">Sign out</button>
             </div>
-            <h2 class="ms-h">The trend</h2>
-            <div class="ms-chart" id="msChart" role="img"></div>
-          </div>
-
-          <div class="ms-view" role="tabpanel" id="view-results" aria-labelledby="tab-results" hidden>
-            <h2 class="ms-h">Every result</h2>
-            <p class="ms-sub">Open the full report of any result, or edit its answers and date. To add a score from before, use Add a past score.</p>
-            <div class="ms-scroll"><table class="ms-table"><thead><tr><th scope="col">Date</th><th scope="col">Score</th><th scope="col">Band</th><th scope="col">Change</th><th scope="col"><span class="ms-vh">Actions</span></th></tr></thead><tbody id="msRows"></tbody></table></div>
-          </div>
-
-          <div class="ms-view" role="tabpanel" id="view-breakdown" aria-labelledby="tab-breakdown" hidden>
-            <h2 class="ms-h">Latest breakdown</h2>
-            <p class="ms-sub" id="msBreakdownWhen"></p>
-            <div class="ms-bars" id="msBars"></div>
-          </div>
-
-          <div class="ms-view" role="tabpanel" id="view-raw" aria-labelledby="tab-raw" hidden>
-            <h2 class="ms-h">Raw data</h2>
-            <p class="ms-sub">Each row as it is saved in the "My Knee Score results" spreadsheet in your Google Drive, with your answer to each question. In the spreadsheet itself the answers are encrypted.</p>
-            <div class="ms-scroll"><table class="ms-table ms-raw" id="msRaw"></table></div>
-            <p><button type="button" class="btn btn-ghost-green" id="msCsv">Download as a CSV file</button></p>
-          </div>
-
-          <p class="ms-note">Higher is healthier. Retest in two to four weeks to see the trend. A score is not a diagnosis and does not replace advice from a doctor or physiotherapist.</p>
+            <div class="ms-scroll" id="msRawWrap" hidden>
+              <p class="ms-sub">Each row as saved in the "My Knee Score results" spreadsheet, with your answer to each question. In the spreadsheet itself the answers are encrypted.</p>
+              <table class="ms-table ms-raw" id="msRaw"></table>
+            </div>
+          </details>
         </div>
       </div>
     </div>

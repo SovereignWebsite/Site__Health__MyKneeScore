@@ -1,28 +1,35 @@
 // My area: the person's saved Short Knee Scores, read from the "My Knee Score results" spreadsheet in their own Google
-// Drive through the template API (site/api/v0/v0.3). Nothing goes to this site. Views: overview (what is going on,
-// latest score, trend), every result, breakdown, raw data (with a CSV download made in the browser) and a printable
-// report. Heights and widths are set through element.style, which the page's CSP allows (no style attributes).
+// Drive through the template API (site/api/v0/v0.3). Nothing goes to this site. Laid out to cl-1.design's proposal
+// (Site__Agent__Design 87f847c, jobs/mykneescore-my-area/spec.md; Dinis, 14 Dec 2026: "too much stuff on it ... work
+// with design on it"): the latest score first, with its trend over time and the next test; then one list of results
+// (a row opens its report); then, folded, how each area changed and the person's data (facts, CSV, raw table, sign out).
+// Heights and widths are set through element.style, which the page's CSP allows (no style attributes).
 import { questions } from './short-knee-score.mjs';
-import { scoreOf, bandOf } from './score.mjs';
+import { scoreOf, bandOf, BANDS } from './score.mjs';
 import { PROFILE_LABEL, openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';
-import { signedHint, resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
+import { signedHint, resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap, accountMenuClose } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const addDays = (iso, n) => new Date(new Date(iso).getTime() + n * 86400000).toISOString();
+let profileLoading = Promise.resolve();
 let rowsNow = [], storeNow = null, meNow = null, profileSheet = null, profileNow = null, profileFor = null;
 
 
 // The loading card (as the health check template's visit-loading card): every step listed from the start, each
 // marked done, now or next, with what is happening and why. While it shows, the sign-in button is hidden: nothing to
 // click that would not make sense (Dinis, 14 Dec 2026: "make sure that the UX is always up to date to what's going on").
-const RESUME_STEPS = [['Checking your Google sign-in', 'Taking back the sign-in kept in this browser. No pop-up.'],
-  ['Opening your Google Drive', 'Finding your "My Knee Score results" spreadsheet and its key.'],
-  ['Reading your saved scores', 'Decrypting your results here, in your browser.']];
-const SIGNIN_STEPS = [["Waiting for Google's window", "Choose your account and allow access in Google's window."], RESUME_STEPS[1], RESUME_STEPS[2]];
+const RESUME_STEPS = [['Signing you in', 'Taking back the sign-in kept in this browser. No pop-up.', 'Still waiting for Google. Check you are online, or reload the page.'],
+  ['Opening your spreadsheet in Google Drive', 'Finding your "My Knee Score results" spreadsheet and its key.', 'Still waiting for Google Drive. Check you are online, or reload the page.'],
+  ['Unlocking your results', 'Decrypting your results here, in your browser.', 'Still reading from Google Drive. Check you are online, or reload the page.']];
+const SIGNIN_STEPS = [["Waiting for Google's window", "Choose your account and allow access in Google's window.", "Google's window may be behind this one, or blocked: look for it, or tap Sign in with Google again."], RESUME_STEPS[1], RESUME_STEPS[2]];
+let slowTimer = null;
 function loading(steps, at) {
+  clearTimeout(slowTimer);
   if (steps === null) { $('msLoading').hidden = true; return; }
+  // After 10 s on one step, the hint says what to do (cl-1.design's spec, section 4).
+  slowTimer = setTimeout(() => { $('msLoadHint').textContent = steps[at][2]; }, 10000);
   $('msSignin').hidden = true; $('msLoading').hidden = false;
   $('msLoadNow').textContent = `Step ${at + 1} of ${steps.length}: ${steps[at][0]}...`;
   $('msLoadHint').textContent = steps[at][1];
@@ -47,7 +54,10 @@ async function start() {
   const read = async (me, steps) => {
     loading(steps, 2);
     showAccount(me);
-    try { render(me, await store.history()); loading(null); }
+    try {
+      render(me, await store.history()); loading(null);
+      if (location.hash === '#profile') profileLoading.then(() => { if (meNow) openProfileDialog(); });
+    }
     catch (err) { showSignin(`You are signed in, but your scores could not be read: ${errorText(err)} Continue with Google to try again.`); }
   };
   const signIn = () => {
@@ -60,17 +70,22 @@ async function start() {
   go.addEventListener('click', signIn);
   // The account control: signed out, it signs in here; signed in, it is this page.
   $('account').addEventListener('click', (e) => { if (accountTap(e) || !$('msView').hidden) return; e.preventDefault(); signIn(); });
-  $('accountOut').addEventListener('click', () => {
+  const out = () => {
     signOut(store).then(() => {
       meNow = null; rowsNow = []; profileSheet = null; profileNow = null; profileFor = null;
       for (const d of [$('msReport'), $('msEdit'), $('msProfile')]) if (d.open) d.close();
       showAccount(null); go.textContent = label;
       showSignin('Signed out. Your scores stay in your Google Drive.');
     });
-  });
-  $('msPrint').addEventListener('click', () => window.print());
+  };
+  $('accountOut').addEventListener('click', out);
+  $('msOut').addEventListener('click', out);
   $('msCsv').addEventListener('click', downloadCsv);
-  tabs();
+  $('msRawToggle').addEventListener('click', () => {
+    const show = $('msRawWrap').hidden;
+    $('msRawWrap').hidden = !show; $('msRawToggle').setAttribute('aria-expanded', String(show));
+    $('msRawToggle').textContent = show ? 'Hide the raw table' : 'Show the raw table';
+  });
   dialogs();
   // Signed in earlier in this browser (for example on the test page): show the scores with no pop-up.
   // With no note, the check runs quietly behind the sign-in button and the card shows only once Drive is opening.
@@ -85,29 +100,14 @@ async function start() {
   });
 }
 
-function tabs() {
-  const list = [...document.querySelectorAll('.ms-tabs [role="tab"]')];
-  const select = (t) => {
-    for (const x of list) {
-      const on = x === t;
-      x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
-      $(x.getAttribute('aria-controls')).hidden = !on;
-    }
-  };
-  list.forEach((t, i) => {
-    t.addEventListener('click', () => select(t));
-    t.addEventListener('keydown', (e) => {
-      const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (k === undefined) return;
-      const n = list[(i + k + list.length) % list.length]; select(n); n.focus(); e.preventDefault();
-    });
-  });
-}
+// "Good, 70 to 84" from the page's own band "Good (70–84)".
+const bandWords = (score) => bandOf(score).name.replace(/\s*\((\d+)–(\d+)\)/, ', $1 to $2');
+const bandShort = (score) => bandOf(score).name.replace(/\s*\(.*$/, '');
 
 function render(me, items) {
   if (me !== meNow) { profileSheet = null; profileNow = null; }
   meNow = me;
-  if (profileFor !== me) { profileFor = me; loadProfile(me); } // once per person (review MKS-2)
+  if (profileFor !== me) { profileFor = me; profileLoading = loadProfile(me); } // once per person (review MKS-2)
   $('msSignin').hidden = true; $('msView').hidden = false;
   const rows = newestFirst(items).map((r) => ({ r, score: scoreOf(r.answers) }));
   rowsNow = rows;
@@ -115,58 +115,120 @@ function render(me, items) {
   if (!rows.length) { $('msEmpty').hidden = false; $('msHave').hidden = true; return; }
   $('msEmpty').hidden = true; $('msHave').hidden = false;
   const [latest, prev] = rows;
+  $('msLatestWhen').textContent = `Latest score · ${day(latest.r.savedAt)}`;
   $('msScore').textContent = latest.score;
-  $('msBand').textContent = bandOf(latest.score).name;
-  $('msChange').textContent = prev ? changeText(latest.score - prev.score) + ` since ${day(prev.r.savedAt)}` : `Saved ${day(latest.r.savedAt)}. Your first saved score.`;
-
-  // The trend: oldest to newest, up to the last 24.
-  const chart = $('msChart');
-  const series = rows.slice(0, 24).reverse();
-  chart.setAttribute('aria-label', 'Scores over time: ' + series.map((x) => `${day(x.r.savedAt)} ${x.score}`).join(', '));
-  chart.replaceChildren(...series.map((x) => {
-    const col = el('div', 'ms-col'); const bar = el('i', 'ms-' + bandOf(x.score).level);
-    bar.style.height = Math.max(2, x.score) + '%';
-    col.append(el('b', '', String(x.score)), bar, el('span', '', new Date(x.r.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })));
-    return col;
-  }));
-
-  $('msRows').replaceChildren(...rows.map((x, i) => {
-    const tr = el('tr'); const older = rows[i + 1];
-    const acts = el('td', 'ms-row-acts');
-    const rep = el('button', 'ms-link', 'Report'); rep.type = 'button'; rep.setAttribute('aria-label', `Report of ${day(x.r.savedAt)}`);
-    rep.addEventListener('click', () => openReport(x.r));
-    const ed = el('button', 'ms-link', 'Edit'); ed.type = 'button'; ed.setAttribute('aria-label', `Edit the result of ${day(x.r.savedAt)}`);
-    ed.addEventListener('click', () => openEdit(x.r));
-    acts.append(rep, ed);
-    tr.append(el('td', '', day(x.r.savedAt)), el('td', '', String(x.score)), el('td', '', bandOf(x.score).name), el('td', '', older ? changeText(x.score - older.score) : 'First'), acts);
-    return tr;
-  }));
-
-  // Latest breakdown: each topic as the page shows it, round(answer x 10) out of 100.
-  $('msBreakdownWhen').textContent = `From your result of ${day(latest.r.savedAt)}.`;
-  $('msBars').replaceChildren(...questions.map((q) => {
-    const pct = Math.round(Number(latest.r.answers[q.id]) * 10);
-    const b = el('div', 'ms-bar'); const t = el('span', 't'); const fill = el('i'); fill.style.width = pct + '%'; t.append(fill);
-    b.append(el('span', '', q.topic), el('b', '', String(pct)), t);
-    return b;
-  }));
-
+  $('msBand').textContent = bandWords(latest.score);
+  $('msChange').textContent = prev ? ` · ${changeText(latest.score - prev.score)} since ${new Date(prev.r.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ' · Your first saved score';
+  trend(rows);
+  next(latest);
+  $('msNext').hidden = rows.length < 2; // one result: the trend box already says when to retest
+  list(rows);
+  areas(latest, prev);
   raw(rows);
 }
 
+// The next test: two to four weeks after the last.
+function next(latest) {
+  const from = new Date(addDays(latest.r.savedAt, 14)), to = new Date(addDays(latest.r.savedAt, 28)), now = new Date();
+  const short = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  $('msNext').textContent = now >= from
+    ? `Due now: your last test was ${day(latest.r.savedAt)}, and retesting every two to four weeks shows the trend.`
+    : `Next test from ${short(from)}, two to four weeks after your last.`;
+  void to;
+}
+
+// The trend: a line over real time (dates spaced by days), the bands as soft stripes named in words, each point with
+// its number, and the next-test window shaded ahead of the last point. No red or green marks: the words carry the
+// meaning. One result is not a trend: a line says when to retest instead. At most the last twelve results.
+const SVG = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, text) {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function trend(rows) {
+  const box = $('msTrend');
+  if (rows.length < 2) {
+    box.replaceChildren(el('p', 'ms-trend-one', `Retest from ${new Date(addDays(rows[0].r.savedAt, 14)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} to see your trend.`));
+    return;
+  }
+  const series = rows.slice(0, 12).reverse();
+  const W = 320, H = 156, L = 30, R = 8, T = 12, B = 22;
+  const t0 = new Date(series[0].r.savedAt).getTime(), tLast = new Date(series[series.length - 1].r.savedAt).getTime();
+  const t1 = tLast + 28 * 86400000;
+  const x = (t) => L + (t - t0) / (t1 - t0) * (W - L - R);
+  const y = (v) => T + (100 - v) / 100 * (H - T - B);
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ms-tr', role: 'img',
+    'aria-label': 'Your scores over time: ' + series.map((p) => `${day(p.r.savedAt)} ${p.score}`).join(', ') });
+  BANDS.forEach((b, i) => {
+    const top = i === 0 ? 100 : BANDS[i - 1].min - 1, bottom = b.min;
+    svg.append(svgEl('rect', { x: L, y: y(top + (i === 0 ? 0 : 1)), width: W - L - R, height: y(bottom) - y(top + (i === 0 ? 0 : 1)), class: `ms-tr-band ms-tr-band${i % 2}` }));
+    // Band names at the right, clear of the points (which start at the left).
+    if (y(bottom) - y(top) > 11) svg.append(svgEl('text', { x: x(tLast + 14 * 86400000) - 4, y: y(top) + 10, class: 'ms-tr-bandname', 'text-anchor': 'end' }, b.name.replace(/\s*\(.*$/, '')));
+  });
+  svg.append(svgEl('rect', { x: x(tLast + 14 * 86400000), y: T, width: x(t1) - x(tLast + 14 * 86400000), height: H - T - B, class: 'ms-tr-next' }));
+  svg.append(svgEl('text', { x: x(tLast + 21 * 86400000), y: H - B - 4, class: 'ms-tr-nextname', 'text-anchor': 'middle' }, 'next'));
+  for (const v of [0, 100]) svg.append(svgEl('text', { x: L - 4, y: y(v) + 3, class: 'ms-tr-axis', 'text-anchor': 'end' }, String(v)));
+  svg.append(svgEl('polyline', { points: series.map((p) => `${x(new Date(p.r.savedAt).getTime())},${y(p.score)}`).join(' '), class: 'ms-tr-line' }));
+  for (const p of series) {
+    const px = x(new Date(p.r.savedAt).getTime()), py = y(p.score);
+    svg.append(svgEl('circle', { cx: px, cy: py, r: 3.5, class: 'ms-tr-dot' }));
+    svg.append(svgEl('text', { x: px, y: py - 7, class: 'ms-tr-val', 'text-anchor': 'middle' }, String(p.score)));
+  }
+  const short = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  svg.append(svgEl('text', { x: L, y: H - 6, class: 'ms-tr-axis' }, short(t0)));
+  svg.append(svgEl('text', { x: x(tLast), y: H - 6, class: 'ms-tr-axis', 'text-anchor': 'middle' }, short(tLast)));
+  box.replaceChildren(svg);
+}
+
+// Your results: one list, newest first; a row opens the report (Edit is in the report).
+function list(rows) {
+  $('msList').replaceChildren(...rows.map((x, i) => {
+    const older = rows[i + 1], li = el('li');
+    const b = el('button', 'ms-row'); b.type = 'button';
+    const text = el('span', 'ms-row-text');
+    text.append(el('strong', '', day(x.r.savedAt)), el('span', 'ms-row-sub', `${bandShort(x.score)} · ${older ? changeText(x.score - older.score) : 'First'}`));
+    b.append(text, el('span', 'ms-row-score', String(x.score)), el('span', 'ms-row-go', '›'));
+    b.setAttribute('aria-label', `${day(x.r.savedAt)}: ${x.score} out of 100, ${bandShort(x.score)}. Open the report`);
+    b.addEventListener('click', () => openReport(x.r));
+    li.append(b);
+    return li;
+  }));
+}
+
+// How your areas have changed: each topic, the latest result against the one before (round(answer x 10) of 100).
+function areas(latest, prev) {
+  $('msAreasWhen').textContent = prev
+    ? `Your ${day(latest.r.savedAt)} result against ${day(prev.r.savedAt)}. Higher is healthier.`
+    : `Your ${day(latest.r.savedAt)} result. Retest to compare. Higher is healthier.`;
+  $('msBars').replaceChildren(...questions.map((q) => {
+    const now = Math.round(Number(latest.r.answers[q.id]) * 10), before = prev ? Math.round(Number(prev.r.answers[q.id]) * 10) : null;
+    const row = el('div', 'ms-pair');
+    const nums = el('span', 'ms-pair-nums', before === null ? String(now) : `${before} → ${now}`);
+    row.append(el('span', 'ms-pair-name', q.topic), nums);
+    const bars = el('span', 'ms-pair-bars');
+    if (before !== null) { const t = el('span', 't t-before'); const f = el('i'); f.style.width = before + '%'; t.append(f); bars.append(t); }
+    const t = el('span', 't'); const f = el('i'); f.style.width = now + '%'; t.append(f); bars.append(t);
+    row.append(bars);
+    return row;
+  }));
+}
+
+// Your data: the facts as one short block, and the profile line.
 function facts(me, rows) {
-  const li = (strong, text) => { const x = el('li'); x.append(el('b', '', strong + ' '), document.createTextNode(text)); return x; };
-  const f = [li('Signed in:', `with Google${me && me.name ? ` as ${me.name}` : ''}${me && me.email ? ` (${me.email})` : ''}, kept in this browser for up to an hour (sign out on a shared computer).`),
-    li('Your data:', 'the "My Knee Score results" spreadsheet in your own Google Drive; each answer encrypted.')];
+  const parts = [`Signed in with Google${me && me.name ? ` as ${me.name}` : ''}${me && me.email ? ` (${me.email})` : ''}, for up to an hour on this browser (sign out on a shared computer).`,
+    'Your results are in the "My Knee Score results" spreadsheet in your own Google Drive, each answer encrypted.'];
   if (rows.length) {
     const last = rows[0].r.savedAt, first = rows[rows.length - 1].r.savedAt;
-    f.push(li('Saved results:', `${rows.length}${rows.length > 1 ? `, from ${day(first)} to ${day(last)}` : `, on ${day(last)}`}.`));
-    const from = addDays(last, 14), to = addDays(last, 28), now = new Date().toISOString();
-    f.push(li('Next test:', now > to ? `due: your last result was ${day(last)}, and the site suggests retesting every two to four weeks.` : `between ${day(from)} and ${day(to)}, two to four weeks after your last result.`));
-  } else f.push(li('Saved results:', 'none yet.'));
+    parts.push(`${rows.length} saved${rows.length > 1 ? `, ${day(first)} to ${day(last)}` : `, on ${day(last)}`}.`);
+  } else parts.push('None saved yet.');
+  $('msFacts').textContent = parts.join(' ');
   const pt = profileText(profileNow);
-  f.push(li('Your profile:', pt ? `${pt}.` : 'not filled in (optional).'));
-  $('msFacts').replaceChildren(...f);
+  const line = $('msProfileLine');
+  const edit = el('button', 'ms-link', pt ? 'Edit' : 'Fill it in'); edit.type = 'button'; edit.addEventListener('click', openProfileDialog);
+  line.replaceChildren(el('b', '', 'Your profile: '), document.createTextNode(pt ? `${pt}. ` : 'not filled in (optional). '), edit);
+  $('msWho').textContent = pt; $('msWho').hidden = !pt;
 }
 
 // Raw data: every row with its id, time and label, and each answer's value and wording.
@@ -274,7 +336,8 @@ function openEdit(r) {
 function savedAtFor(dateValue) {
   // The same day as before keeps the original time; another day is saved at midday UTC on that day.
   if (editing && isoDay(new Date(editing.savedAt)) === dateValue) return editing.savedAt;
-  return new Date(`${dateValue}T12:00:00.000Z`).toISOString();
+  const [y, m, d] = dateValue.split('-').map(Number); // local noon (review MKS-5)
+  return new Date(y, m - 1, d, 12).toISOString();
 }
 async function saveEdit(e) {
   e.preventDefault();
@@ -354,7 +417,12 @@ async function removeProfile() {
 }
 
 function dialogs() {
-  $('msProfileOpen').addEventListener('click', openProfileDialog);
+  // Your profile opens from the account menu (my-scores.html#profile) and from the line in Your data.
+  window.addEventListener('hashchange', () => { if (location.hash === '#profile' && meNow) openProfileDialog(); });
+  for (const a of document.querySelectorAll('#accountMenu a[href="my-scores.html#profile"]')) {
+    a.addEventListener('click', (e) => { if (!meNow) return; e.preventDefault(); accountMenuClose(); openProfileDialog(); });
+  }
+  $('msAddEmpty').addEventListener('click', () => openEdit(null));
   $('msProfileForm').addEventListener('submit', saveProfile);
   $('msProfileClear').addEventListener('click', removeProfile);
   $('msProfileCancel').addEventListener('click', () => $('msProfile').close());

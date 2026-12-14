@@ -121,3 +121,67 @@
 @media (prefers-reduced-motion: no-preference) { .ms-load-steps li[data-state="now"]::before { animation: ms-pulse 1.2s ease-in-out infinite; } }
 @keyframes ms-pulse { 50% { background: #b58f47; } }
 
+
+/* My area laid out to cl-1.design's proposal (Site__Agent__Design 87f847c): the score card first, one list, the rest
+   folded. Small gold text: #7d6230 on ivory and #d4b06a on green (contrast fixes in the proposal, section 8). */
+.ms-hero { padding: clamp(1.6rem, 4vw, 2.4rem) 0; }
+.ms-hero h1 { font-size: clamp(2rem, 5vw, 2.8rem); }
+.ms-hero .eyebrow { color: #7d6230; }
+.ms-block { padding-top: clamp(1.4rem, 3vw, 2.2rem); }
+.ms-wrap { max-width: 44rem; }
+.ms-card, .ms-loading { padding: 1.4rem 1.5rem; border-radius: 18px; background: #16382d; color: #faf7ef; max-width: none; margin: 0 0 2rem; }
+.ms-card[hidden], #msHave[hidden], #msView[hidden] { display: none; }
+.ms-card .ms-k, .ms-load-eyebrow { color: #d4b06a; margin: 0; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.ms-card-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.9rem; margin: 0.4rem 0; }
+.ms-card-text { margin: 0.6rem 0 0; color: #f3efe3; }
+.ms-card-small { margin: 0.6rem 0 0; font-size: 0.88rem; color: #f3efe3; text-align: center; }
+.ms-card .btn.ms-card-go, .ms-loading .btn.ms-card-go { display: block; width: 100%; margin-top: 1.1rem; text-align: center; }
+.ms-card-links { margin: 0.8rem 0 0; text-align: center; }
+.ms-link-light, .ms-latest .ms-link { color: #faf7ef; }
+.ms-card .ms-msg { color: #f3efe3; }
+.ms-big { margin: 0.3rem 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 4rem; line-height: 1; }
+.ms-big small { font-size: 1.05rem; font-family: 'Hanken Grotesk', sans-serif; color: #f3efe3; }
+.ms-band { margin: 0.5rem 0 0; font-weight: 600; }
+.ms-who { margin: 0.2rem 0 0; color: #d4b06a; font-size: 0.92rem; }
+.ms-who[hidden] { display: none; }
+.ms-trend { margin: 1rem 0 0.2rem; }
+.ms-trend-one { margin: 0; padding: 0.7rem 0.9rem; border: 1px dashed rgba(250, 247, 239, 0.35); border-radius: 10px; color: #f3efe3; }
+.ms-tr { display: block; width: 100%; height: auto; }
+.ms-tr-band0 { fill: rgba(250, 247, 239, 0.07); } .ms-tr-band1 { fill: rgba(250, 247, 239, 0.13); }
+.ms-tr-bandname { fill: rgba(250, 247, 239, 0.75); font-size: 8.5px; font-family: 'Hanken Grotesk', sans-serif; }
+.ms-tr-next { fill: rgba(212, 176, 106, 0.14); stroke: #d4b06a; stroke-dasharray: 3 3; stroke-width: 0.8; }
+.ms-tr-nextname { fill: #d4b06a; font-size: 8.5px; font-family: 'Hanken Grotesk', sans-serif; }
+.ms-tr-axis { fill: rgba(250, 247, 239, 0.8); font-size: 9px; font-family: 'Hanken Grotesk', sans-serif; }
+.ms-tr-line { fill: none; stroke: #d4b06a; stroke-width: 2; stroke-linejoin: round; }
+.ms-tr-dot { fill: #d4b06a; stroke: #16382d; stroke-width: 1.5; }
+.ms-tr-val { fill: #faf7ef; font-size: 10px; font-weight: 700; font-family: 'Hanken Grotesk', sans-serif; }
+.ms-h { margin: 0 0 0.8rem; }
+.ms-list { list-style: none; margin: 0; padding: 0; border: 1px solid #ddd8c8; border-radius: 14px; background: #fff; overflow: hidden; }
+.ms-list li + li { border-top: 1px solid #ddd8c8; }
+.ms-row { display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.9rem 1.1rem; border: 0; background: none; font: inherit; color: #22312a; text-align: left; cursor: pointer; }
+.ms-row:hover { background: #f6f2e6; }
+.ms-row:focus-visible { outline: 2px solid #7d6230; outline-offset: -2px; }
+.ms-row-text { flex: 1; display: flex; flex-direction: column; }
+.ms-row-text strong { color: #16382d; }
+.ms-row-sub { font-size: 0.9rem; color: #45564c; }
+.ms-row-score { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.9rem; color: #16382d; }
+.ms-row-go { color: #7d6230; font-size: 1.4rem; }
+.ms-under { margin: 0.7rem 0 1.4rem; }
+.ms-fold { border-top: 1px solid #ddd8c8; padding: 0.9rem 0; }
+.ms-fold:last-of-type { border-bottom: 1px solid #ddd8c8; }
+.ms-fold summary { cursor: pointer; font-weight: 600; color: #16382d; }
+.ms-fold summary:focus-visible { outline: 2px solid #7d6230; outline-offset: 2px; }
+.ms-fold[open] summary { margin-bottom: 0.8rem; }
+.ms-pairs { display: grid; gap: 0.7rem; }
+.ms-pair { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.6rem; }
+.ms-pair-name { color: #22312a; } .ms-pair-nums { color: #16382d; font-weight: 600; }
+.ms-pair-bars { grid-column: 1 / -1; display: grid; gap: 3px; }
+.ms-pair-bars .t { height: 6px; border-radius: 99px; background: #e6e1d3; overflow: hidden; }
+.ms-pair-bars .t i { display: block; height: 100%; background: #16382d; }
+.ms-pair-bars .t-before i { background: #b9c3bc; }
+.ms-data-text { margin: 0 0 0.7rem; color: #45564c; }
+.ms-data-text b { color: #16382d; }
+.ms-data-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.4rem 0 0.8rem; }
+#msRawWrap[hidden] { display: none; }
+.ms-row-go { align-self: center; line-height: 1; }
+#msNext[hidden] { display: none; }
