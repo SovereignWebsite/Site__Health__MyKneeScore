@@ -56,11 +56,17 @@ export const newestFirst = (items) => items.slice().sort((x, y) => y.savedAt.loc
 // Then Drive is set up as after a fresh sign-in (grantDrive(): with the access already held it asks Google nothing),
 // so a page reads exactly as it does after Continue with Google (Dinis, 14 Dec 2026: signed in on the home page, My
 // area offered Continue with Google; as the template's own reload test does, resume() then grantDrive()).
+// If that set-up fails (a token about to expire, access removed elsewhere, a changed file in Drive), the kept sign-in
+// is ended here too, so nothing is left half signed in, and the error is kept in resumeError for the page to say
+// (review of 8d5a2f6, cl-1.google.dev gen 6).
+export let resumeError = null;
 export async function resume(store) {
+  resumeError = null;
   try {
     const me = await store.resume();
     if (!me || !store.driveGranted) return null;
-    await store.grantDrive();
+    try { await store.grantDrive(); }
+    catch (err) { resumeError = err; try { await store.signOut(); } catch { /* nothing kept either way */ } return null; }
     return me;
   } catch { return null; }
 }

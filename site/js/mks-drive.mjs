@@ -6,7 +6,7 @@
 // "Continue with Google and save". Hidden unless config.clientId is set and the page is served from config.origin.
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
-import { LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
+import { resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const box = $('driveBox'), form = $('kneeForm'), result = $('result'), app = $('quizApp'), gate = $('driveGate');
@@ -50,7 +50,12 @@ async function start() {
       mine.replaceChildren(document.createTextNode(`Your last saved score: ${s} out of 100, ${bandOf(s).name}, on ${new Date(items[0].savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. `),
         Object.assign(document.createElement('a'), { href: 'my-scores.html', textContent: 'Open My area and your report' }));
       mine.hidden = false;
-    } catch { mine.hidden = true; }
+    } catch (err) {
+      // Said, not hidden (review of 8d5a2f6): the code tells which failure it was.
+      mine.replaceChildren(document.createTextNode(`Your saved scores could not be read: ${errorText(err)} `),
+        Object.assign(document.createElement('a'), { href: 'my-scores.html', textContent: 'Open My area' }));
+      mine.hidden = !user;
+    }
   }
   function signedIn(me) {
     user = me;
@@ -83,6 +88,10 @@ async function start() {
     resuming = false;
     if (me && !user) signedIn(me);
     if (user) closeGate(); else if (!gate.hidden) readyGate();
+    if (!me && resumeError) {
+      const t = `Your kept sign-in could not open your Drive: ${errorText(resumeError)} Continue with Google to sign in again.`;
+      say(t); if (!gate.hidden) gateMsg.textContent = t;
+    }
   });
   // The account control at the top right: signed out, it signs in here (from the tap, for Safari); signed in, it opens
   // My area.

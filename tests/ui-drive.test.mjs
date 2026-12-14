@@ -381,5 +381,14 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await bad.click('#msGo');
       await bad.waitForSelector('#msHave:not([hidden])');
     });
+    await t.test('kept sign-in whose Drive set-up fails: ended here (nothing half signed in) and said, with the reason', async () => {
+      const ms = await page(browser, { resumed: true, seed: SEED, grant: 1 }, '/my-scores.html');
+      await ms.waitForFunction(() => /Your kept sign-in could not open your scores/.test(document.getElementById('msMsg').textContent));
+      assert.equal(await ms.evaluate(() => window.__drive.calls.signOut), 1);
+      assert.equal((await ms.textContent('#accountText')).trim(), 'Sign in');
+      const home = await page(browser, { resumed: true, seed: SEED, history: 1 });
+      await home.waitForSelector('#heroMine:not([hidden])');
+      assert.match(await home.textContent('#heroMine'), /could not be read: .*\(invalid_record\)/);
+    });
   } finally { await browser.close(); }
 });

@@ -5,7 +5,7 @@
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';
 import { PROFILE_LABEL, openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';
-import { LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
+import { resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -52,7 +52,10 @@ async function start() {
   dialogs();
   // Signed in earlier in this browser (for example on the test page): show the scores with no pop-up.
   resume(store).then(async (me) => {
-    if (!me) return;
+    if (!me) {
+      if (resumeError) msg.textContent = `Your kept sign-in could not open your scores: ${errorText(resumeError)} Continue with Google to sign in again.`;
+      return;
+    }
     showAccount(me);
     // A read that fails is said, never hidden: the button signs in again (it used to fail silently).
     try { render(me, await store.history()); }
