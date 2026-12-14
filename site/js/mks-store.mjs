@@ -17,7 +17,8 @@ export const MESSAGES = {
   busy: 'Still working on the last request. Wait a moment.',
   unavailable: 'Google sign-in did not load. Check your connection, then reload the page.',
 };
-export const errorText = (err) => MESSAGES[err && err.code] || 'Google could not complete this. Check your connection and try again.';
+export const errorText = (err) => MESSAGES[err && err.code] ||
+  `Google could not complete this. Check your connection and try again.${err && err.code ? ` (${String(err.code).slice(0, 40)})` : ''}`;
 export const enabled = () => Boolean(config.clientId) && location.origin === config.origin;
 
 // Loads Google sign-in and returns the store, or null when it cannot load (the page then works as the original).
@@ -52,10 +53,15 @@ export const newestFirst = (items) => items.slice().sort((x, y) => y.savedAt.loc
 
 // After a reload, a move to another page or a new tab: the sign-in this browser kept (up to an hour), taken back with no pop-up. Resolves
 // to the person only when Drive came with it (nothing to ask), else null and the page shows its sign-in button.
+// Then Drive is set up as after a fresh sign-in (grantDrive(): with the access already held it asks Google nothing),
+// so a page reads exactly as it does after Continue with Google (Dinis, 14 Dec 2026: signed in on the home page, My
+// area offered Continue with Google; as the template's own reload test does, resume() then grantDrive()).
 export async function resume(store) {
   try {
     const me = await store.resume();
-    return me && store.driveGranted ? me : null;
+    if (!me || !store.driveGranted) return null;
+    await store.grantDrive();
+    return me;
   } catch { return null; }
 }
 

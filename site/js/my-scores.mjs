@@ -54,7 +54,9 @@ async function start() {
   resume(store).then(async (me) => {
     if (!me) return;
     showAccount(me);
-    try { render(me, await store.history()); } catch { /* the button still works */ }
+    // A read that fails is said, never hidden: the button signs in again (it used to fail silently).
+    try { render(me, await store.history()); }
+    catch (err) { $('msMsg').textContent = `You are signed in, but your scores could not be read: ${errorText(err)} Continue with Google to try again.`; }
   });
 }
 

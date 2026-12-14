@@ -27,7 +27,7 @@ export function createDriveStore() {
     signOut: () => { calls.signOut++; return Promise.resolve(); },
     grantDrive: () => { calls.grant++; return calls.grant <= (fail.grant || 0) ? Promise.reject(err('drive_declined')) : Promise.resolve({ exists: false }); },
     save: (item) => { calls.save++; if (calls.save <= (fail.save || 0)) return Promise.reject(err('request')); saved.push(item); return Promise.resolve({ created: true }); },
-    history: () => Promise.resolve(saved.slice()),
+    history: () => { calls.history = (calls.history || 0) + 1; return calls.history <= (fail.history || 0) ? Promise.reject(err('invalid_record')) : Promise.resolve(saved.slice()); },
     sheet: (name) => {
       calls.sheet = (calls.sheet || 0) + 1;
       if (fail.sheetThrows) throw err('configuration');
@@ -370,6 +370,16 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.click('#msEditSave');
       await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
       assert.equal(await pg.evaluate(() => window.__drive.calls.sheet), 1);
+    });
+    await t.test('kept sign-in: Drive is set up as after a fresh sign-in, then My area reads; a failed read is said', async () => {
+      const pg = await page(browser, { resumed: true, seed: SEED }, '/my-scores.html');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      assert.equal(await pg.evaluate(() => window.__drive.calls.grant), 1, 'grantDrive after resume, as after Continue with Google');
+      const bad = await page(browser, { resumed: true, seed: SEED, history: 1 }, '/my-scores.html');
+      await bad.waitForFunction(() => /could not be read/.test(document.getElementById('msMsg').textContent));
+      assert.match(await bad.textContent('#msMsg'), /\(invalid_record\)/);
+      await bad.click('#msGo');
+      await bad.waitForSelector('#msHave:not([hidden])');
     });
   } finally { await browser.close(); }
 });
