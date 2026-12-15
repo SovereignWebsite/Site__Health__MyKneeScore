@@ -1,44 +1,60 @@
-// The profile (Dinis, 14 Dec 2026, approved in this site's keeper session: which knee, year of birth, sex): a second
-// spreadsheet, "My Knee Score profile", in the person's own Drive, opened under the same sign-in through the template
-// API v0.3 sheet('profile') (same data key, every cell encrypted, pointer mykneescore.sheet.profile.json in app data).
-// Every field is optional. One row is kept: a change saves the new row, then removes the older ones.
+// The profile (Dinis, 14 Dec 2026: which knee, year of birth, sex, and an optional note, approved in this site's keeper
+// session; the note needs a text answer, which came with API v0.8). Kept in a further encrypted spreadsheet in the
+// person's own Drive, "My Knee Score about you", opened under the same sign-in (sheet('about'); same data key, every
+// cell enc3, the note padded so its length does not show; pointer mykneescore.sheet.about.json in app data).
+// Every field is optional; one row is kept (a change saves the new row, then removes the older ones).
+// A sheet's columns are checked exactly on every read, so the note could not be added to the earlier "profile" sheet
+// (v0.3, no note): a profile saved there is copied here once, and that sheet is then emptied.
 export const PROFILE_LABEL = 'My Knee Score profile';
-export const profileQuestions = () => Object.freeze([
-  { id: 'knee', text: 'Which knee', type: 'choice', optional: true,
-    options: [{ value: 'left', label: 'Left knee' }, { value: 'right', label: 'Right knee' }, { value: 'both', label: 'Both knees' }] },
-  { id: 'born', text: 'Year of birth', type: 'number', optional: true, min: 1900, max: new Date().getFullYear(), step: 1 },
-  { id: 'sex', text: 'Sex', type: 'choice', optional: true,
-    options: [{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }, { value: 'not-said', label: 'Prefer not to say' }] },
-]);
+const SHEET = 'about', TITLE = 'My Knee Score about you', LEGACY = 'profile';
+const KNEE = { id: 'knee', text: 'Which knee', type: 'choice', optional: true,
+  options: [{ value: 'left', label: 'Left knee' }, { value: 'right', label: 'Right knee' }, { value: 'both', label: 'Both knees' }] };
+const SEX = { id: 'sex', text: 'Sex', type: 'choice', optional: true,
+  options: [{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }, { value: 'not-said', label: 'Prefer not to say' }] };
+const born = () => ({ id: 'born', text: 'Year of birth', type: 'number', optional: true, min: 1900, max: new Date().getFullYear(), step: 1 });
+export const NOTE_MAX = 500;
+export const profileQuestions = () => Object.freeze([KNEE, born(), SEX,
+  { id: 'note', text: 'A note', type: 'text', optional: true, maxLength: NOTE_MAX }]);
+const legacyQuestions = () => Object.freeze([KNEE, born(), SEX]);
 
-export const openProfile = (store) => store.sheet('profile', profileQuestions());
+export const openProfile = (store) => store.sheet(SHEET, profileQuestions(), { title: TITLE });
 
-// The newest row, or null.
-export async function readProfile(sheet) {
-  const rows = await sheet.list();
-  return rows.slice().sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0] || null;
+const newest = (rows) => rows.slice().sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0] || null;
+
+// The newest row, or null. With none yet, a profile in the earlier sheet is copied here first.
+export async function readProfile(sheet, store) {
+  let p = newest((await sheet.list()).filter((r) => r.label === PROFILE_LABEL));
+  if (p || !store) return p;
+  let legacy;
+  try { legacy = store.sheet(LEGACY, legacyQuestions()); } catch { return null; }
+  const old = await legacy.list();
+  const last = newest(old.filter((r) => r.label === PROFILE_LABEL));
+  if (!last) return null;
+  p = await writeProfile(sheet, { ...last.answers, note: null });
+  await legacy.remove(old.map((r) => r.id)); // the copy is saved: the earlier sheet is emptied
+  return p;
 }
 
-// Save answers ({ knee, born, sex }, each a value or null) as the one profile row; returns the new row.
+// Save answers ({ knee, born, sex, note }, each a value or null) as the one profile row; returns the new row.
 export async function writeProfile(sheet, answers) {
   const before = await sheet.list();
+  const note = typeof answers.note === 'string' && answers.note.trim() ? answers.note.trim() : null;
   const item = { id: crypto.randomUUID().replace(/-/g, ''), savedAt: new Date().toISOString(), label: PROFILE_LABEL,
-    answers: { knee: answers.knee ?? null, born: answers.born ?? null, sex: answers.sex ?? null } };
+    answers: { knee: answers.knee ?? null, born: answers.born ?? null, sex: answers.sex ?? null, note } };
   await sheet.save(item);
   if (before.length) await sheet.remove(before.map((r) => r.id));
   return item;
 }
 
-// Remove every profile row.
 export async function clearProfile(sheet) {
   const before = await sheet.list();
   if (before.length) await sheet.remove(before.map((r) => r.id));
 }
 
-// "Right knee · born 1975 · Female", or '' when nothing is filled in.
+// "Right knee · born 1975 · Female", or '' when nothing is filled in (the note is shown on its own).
 export function profileText(p) {
   if (!p) return '';
-  const qs = profileQuestions(), a = p.answers || {};
-  const label = (id) => qs.find((q) => q.id === id).options.find((o) => o.value === a[id])?.label;
-  return [label('knee'), a.born ? `born ${a.born}` : '', a.sex && a.sex !== 'not-said' ? label('sex') : ''].filter(Boolean).join(' · ');
+  const a = p.answers || {};
+  const label = (q, v) => q.options.find((o) => o.value === v)?.label;
+  return [label(KNEE, a.knee), a.born ? `born ${a.born}` : '', a.sex && a.sex !== 'not-said' ? label(SEX, a.sex) : ''].filter(Boolean).join(' · ');
 }

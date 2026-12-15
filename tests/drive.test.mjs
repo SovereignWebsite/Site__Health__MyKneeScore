@@ -1,9 +1,9 @@
-// The Short Knee Score saved through the template API's drive-store.mjs (site/api/v0/v0.3, unchanged copy) with this site's config:
+// The Short Knee Score saved through the template API's drive-store.mjs (site/api/v0/v0.8, unchanged copy) with this site's config:
 // fictional answers only, against an in-memory Google (tests/fake-google.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeGoogle } from './fake-google.mjs';
-import { createDriveStore } from '../site/api/v0/v0.3/drive-store.mjs';
+import { createDriveStore } from '../site/api/v0/v0.8/drive-store.mjs';
 import { config } from '../site/js/config.js';
 import { questions } from '../site/js/short-knee-score.mjs';
 import { scoreOf } from '../site/js/score.mjs';
@@ -72,30 +72,58 @@ test('an edit saves the changed result as a new row, then deletes the old one (M
   await assert.rejects(store.removeChecks(['fictional0005']), (e) => e.code === 'unknown_check');
 });
 
-test('the profile: a second encrypted spreadsheet, "My Knee Score profile", one row kept (Dinis approved 14 Dec 2026)', async () => {
+test('the profile: "My Knee Score about you", encrypted, one row kept, with a note; a profile in the earlier sheet is copied once', async () => {
   const { openProfile, readProfile, writeProfile, clearProfile, profileText } = await import('../site/js/profile.mjs');
   const fake = fakeGoogle();
   const store = open(fake.env);
   await store.signIn(); await store.grantDrive();
   await store.save(fictional('fictional0007', 7.5)); // the data key exists once a result is saved
+  // A profile saved by the v0.3 site, in the earlier "profile" sheet (no note).
+  const legacy = store.sheet('profile', [
+    { id: 'knee', type: 'choice', optional: true, options: [{ value: 'left', label: 'L' }, { value: 'right', label: 'R' }, { value: 'both', label: 'B' }] },
+    { id: 'born', type: 'number', optional: true, min: 1900, max: new Date().getFullYear(), step: 1 },
+    { id: 'sex', type: 'choice', optional: true, options: [{ value: 'female', label: 'F' }, { value: 'male', label: 'M' }, { value: 'not-said', label: 'N' }] }]);
+  await legacy.save({ id: 'fictionalold', savedAt: '2026-12-14T13:00:00.000Z', label: 'My Knee Score profile', answers: { knee: 'right', born: 1975, sex: null } });
   const sheet = openProfile(store);
-  assert.equal(await readProfile(sheet), null);
-  await writeProfile(sheet, { knee: 'right', born: 1975, sex: null });
-  await writeProfile(sheet, { knee: 'left', born: 1975, sex: 'female' });
-  const rows = await sheet.list();
-  assert.equal(rows.length, 1, 'one row kept');
-  const p = await readProfile(sheet);
-  assert.deepEqual(p.answers, { knee: 'left', born: 1975, sex: 'female' });
+  const copied = await readProfile(sheet, store);
+  assert.deepEqual(copied.answers, { knee: 'right', born: 1975, sex: null, note: null }, 'copied from the earlier sheet');
+  assert.equal((await legacy.list()).length, 0, 'the earlier sheet is emptied');
+  assert.equal((await readProfile(sheet, store)).id, copied.id, 'copied once');
+  await writeProfile(sheet, { knee: 'left', born: 1975, sex: 'female', note: '  Fictional: ACL repair, March 2019  ' });
+  assert.equal((await sheet.list()).length, 1, 'one row kept');
+  const p = await readProfile(sheet, store);
+  assert.deepEqual(p.answers, { knee: 'left', born: 1975, sex: 'female', note: 'Fictional: ACL repair, March 2019' });
   assert.equal(profileText(p), 'Left knee · born 1975 · Female');
-  assert.ok([...fake.titles.values()].includes('My Knee Score profile'));
-  assert.ok([...fake.files.values()].some((f) => f.name === 'mykneescore.sheet.profile.json'), [...fake.files.values()].map((f) => f.name).join());
-  // Every profile cell is encrypted (enc3); no value in clear.
-  const sid = [...fake.titles.entries()].find(([, t]) => t === 'My Knee Score profile')[0];
+  assert.ok([...fake.titles.values()].includes('My Knee Score about you'));
+  assert.ok([...fake.files.values()].some((f) => f.name === 'mykneescore.sheet.about.json'));
+  const sid = [...fake.titles.entries()].find(([, t]) => t === 'My Knee Score about you')[0];
   const [header, row] = fake.sheets.get(sid).filter((r) => r.length);
-  for (const id of ['knee', 'born', 'sex']) assert.match(String(row[header.indexOf(id)]), /^enc3:/, id);
+  for (const id of ['knee', 'born', 'sex', 'note']) assert.match(String(row[header.indexOf(id)]), /^enc3:/, id);
+  await assert.rejects(writeProfile(sheet, { note: 'x'.repeat(501) }), (e) => e.code === 'invalid_response');
   await assert.rejects(writeProfile(sheet, { knee: 'middle' }), (e) => e.code === 'invalid_response');
   await clearProfile(sheet);
-  assert.equal(await readProfile(sheet), null);
-  // The results are untouched.
-  assert.deepEqual((await store.history()).map((r) => r.id), ['fictional0007']);
+  assert.equal(await readProfile(sheet, store), null);
+  assert.deepEqual((await store.history()).map((r) => r.id), ['fictional0007'], 'results untouched');
+});
+
+test('paper scores: typed in, in "My Knee Score paper scores", whole numbers 0 to 100, date from 1990, optional note', async () => {
+  const { openPaper, listPaper, savePaper, removePaper } = await import('../site/js/paper.mjs');
+  const fake = fakeGoogle();
+  const store = open(fake.env);
+  await store.signIn(); await store.grantDrive();
+  await store.save(fictional('fictional0008', 5));
+  const paper = openPaper(store);
+  const id = await savePaper(paper, { date: '2019-05-03', score: 72, note: 'Fictional: at the clinic' });
+  const rows = await listPaper(paper);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].id, id); assert.equal(rows[0].score, 72); assert.equal(rows[0].date, '2019-05-03');
+  assert.equal(rows[0].source, 'typed from paper'); assert.equal(rows[0].note, 'Fictional: at the clinic');
+  assert.equal(rows[0].label, 'Short Knee Score');
+  for (const bad of [{ date: '2019-05-03', score: 101 }, { date: '2019-05-03', score: 72.5 }, { date: '1989-12-31', score: 50 }, { date: '2099-01-01', score: 50 }]) {
+    await assert.rejects(savePaper(paper, bad), (e) => e.code === 'invalid_response', JSON.stringify(bad));
+  }
+  assert.ok([...fake.titles.values()].includes('My Knee Score paper scores'));
+  await removePaper(paper, [id]);
+  assert.equal((await listPaper(paper)).length, 0);
+  assert.deepEqual((await store.history()).map((r) => r.id), ['fictional0008'], 'the main sheet is untouched');
 });

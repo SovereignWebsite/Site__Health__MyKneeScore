@@ -2,7 +2,7 @@
 // with Google (one consent: who they are, the site's hidden app data folder and only the files this site makes; Dinis,
 // 13 Dec 2026), or to go on without saving, as on the original site. Once signed in, the card says so and lists their
 // last saved scores; each result is then saved at the end to a spreadsheet in their own Google Drive through the
-// template API (site/api/v0/v0.3). Nothing goes to this site. Not signed in, the result screen still offers
+// template API (site/api/v0/v0.8). Nothing goes to this site. Not signed in, the result screen still offers
 // "Continue with Google and save". Hidden unless config.clientId is set and the page is served from config.origin.
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf } from './score.mjs';

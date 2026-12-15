@@ -1,5 +1,5 @@
 // My area: the person's saved Short Knee Scores, read from the "My Knee Score results" spreadsheet in their own Google
-// Drive through the template API (site/api/v0/v0.3). Nothing goes to this site. Laid out to cl-1.design's proposal
+// Drive through the template API (site/api/v0/v0.8). Nothing goes to this site. Laid out to cl-1.design's proposal
 // (Site__Agent__Design 87f847c, jobs/mykneescore-my-area/spec.md; Dinis, 14 Dec 2026: "too much stuff on it ... work
 // with design on it"): the latest score first, with its trend over time and the next test; then one list of results
 // (a row opens its report); then, folded, how each area changed and the person's data (facts, CSV, raw table, sign out).

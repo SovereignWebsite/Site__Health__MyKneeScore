@@ -50,8 +50,8 @@ async function page(browser, fail, path = '/') {
   const ctx = await browser.newContext({ acceptDownloads: true, ...(fail.tz ? { timezoneId: fail.tz } : {}) });
   await ctx.route(ORIGIN + '/**', (route) => {
     let p = new URL(route.request().url()).pathname; if (p.endsWith('/')) p += 'index.html';
-    if (p === '/api/v0/v0.3/drive-store.mjs') return route.fulfill({ status: 200, contentType: 'text/javascript', body: fakeStore(fail) });
-    if (p === '/api/v0/v0.3/gis.mjs') return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'export const loadGis = () => Promise.resolve();' });
+    if (p === '/api/v0/v0.8/drive-store.mjs') return route.fulfill({ status: 200, contentType: 'text/javascript', body: fakeStore(fail) });
+    if (p === '/api/v0/v0.8/gis.mjs') return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'export const loadGis = () => Promise.resolve();' });
     const f = join(ROOT, p);
     if (!existsSync(f)) return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ status: 200, contentType: TYPES[extname(f)] || 'application/octet-stream', body: readFileSync(f) });

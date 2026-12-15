@@ -1,10 +1,10 @@
 // What the home page's Drive panel and the My scores page share: whether Google mode runs here, opening the health check
-// template's API (site/api/v0/v0.3/, an unchanged byte-for-byte copy of the frozen release, checked against its
+// template's API (site/api/v0/v0.8/, an unchanged byte-for-byte copy of the frozen release, checked against its
 // manifest by tests/api-pin.test.mjs) with this site's settings, and this site's wording for its error codes.
 import { config } from './config.js';
 import { questions } from './short-knee-score.mjs';
 
-export const API = '../api/v0/v0.3/';
+export const API = '../api/v0/v0.8/';
 export const LABEL = 'Short Knee Score';
 // This site's wording for drive-store's error codes (its own messages name the health check).
 export const MESSAGES = {
@@ -26,9 +26,9 @@ export async function openStore() {
   try {
     // configure() first, from the same prefix as the modules (api-guide: a different URL is a separate instance), so
     // every module that reads getConfig() sees this site's values (the v0.1 sheet notes said "Health check").
-    const { configure } = await import('../api/v0/v0.3/site-config.mjs');
+    const { configure } = await import('../api/v0/v0.8/site-config.mjs');
     configure({ ...config }, { lock: true });
-    const [{ createDriveStore }, { loadGis }] = await Promise.all([import('../api/v0/v0.3/drive-store.mjs'), import('../api/v0/v0.3/gis.mjs')]);
+    const [{ createDriveStore }, { loadGis }] = await Promise.all([import('../api/v0/v0.8/drive-store.mjs'), import('../api/v0/v0.8/gis.mjs')]);
     await loadGis();
     return createDriveStore({
       clientId: config.clientId, questions, questionCount: questions.length, labelRule: config.responseLabel, config,
