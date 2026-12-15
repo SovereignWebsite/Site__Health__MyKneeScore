@@ -13,3 +13,7 @@ body > .sws-top { background: #0d2a21; color: #e8d9b0; border-bottom: 0; }
 @media (min-width: 900px) {
   body > .sws-top { position: absolute; top: 0; right: 0; z-index: 50; padding: 0.3rem 1rem; }
 }
+
+/* sg-obs's "What this page sent" button, shown as a link in the footer line, like the links beside it. */
+footer .sg-obs-panel-btn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+footer .sg-obs-panel-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
