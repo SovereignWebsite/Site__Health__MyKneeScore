@@ -35,6 +35,12 @@ export function createDriveStore() {
       return {
         list: () => Promise.resolve(rows.slice()),
         save: (item) => { rows.push(item); return Promise.resolve({ created: true }); },
+        saveTyped: ({ id, label, date, score, note }) => {
+          if (!Number.isInteger(score) || score < 0 || score > 100) return Promise.reject(err('invalid_response'));
+          const [y, m, d] = date.split('-').map(Number);
+          rows.push({ id, label, savedAt: new Date(y, m - 1, d, 12).toISOString(), answers: { score: null }, typed: true, score, source: 'typed from paper', date, note: note || null });
+          return Promise.resolve({ created: true });
+        },
         remove: (ids) => { for (const id of ids) rows.splice(rows.findIndex((x) => x.id === id), 1); return Promise.resolve({ removed: ids.length, rows: rows.slice() }); },
       };
     },
@@ -200,7 +206,7 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.match(await pg.textContent('#msRaw tbody tr:first-child'), /Mostly comfortable/);
       const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#msCsv')]);
       const csv = await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8');
-      assert.match(csv.split('\r\n')[0], /"response_id","saved_at","label","score","q1"/);
+      assert.match(csv.split('\r\n')[0], /"response_id","saved_at","label","score","source","q1"/);
       assert.equal(csv.trim().split('\r\n').length, 3);
     });
     await t.test('the CSV defuses a label or id that a spreadsheet would read as a formula (MK-2)', async () => {
@@ -342,8 +348,8 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.waitForSelector('#msProfile:not([open])', { state: 'attached' });
       assert.match(await pg.textContent('#msProfileLine'), /Your profile: Right knee · born 1975\./);
       assert.equal(await pg.textContent('#msWho'), 'Right knee · born 1975');
-      let rows = await pg.evaluate(() => window.__drive.sheets.profile);
-      assert.equal(rows.length, 1); assert.deepEqual(rows[0].answers, { knee: 'right', born: 1975, sex: null }); assert.equal(rows[0].label, 'My Knee Score profile');
+      let rows = await pg.evaluate(() => window.__drive.sheets.about);
+      assert.equal(rows.length, 1); assert.deepEqual(rows[0].answers, { knee: 'right', born: 1975, sex: null, note: null }); assert.equal(rows[0].label, 'My Knee Score profile');
       // A change keeps one row.
       await pg.click('#account'); await pg.click('#accountMenu a[href="my-scores.html#profile"]');
       await pg.waitForSelector('#msProfile[open]');
@@ -351,7 +357,7 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.check('input[name="p-sex"][value="female"]');
       await pg.click('#msProfileSave');
       await pg.waitForSelector('#msProfile:not([open])', { state: 'attached' });
-      rows = await pg.evaluate(() => window.__drive.sheets.profile);
+      rows = await pg.evaluate(() => window.__drive.sheets.about);
       assert.equal(rows.length, 1); assert.equal(rows[0].answers.sex, 'female');
       await pg.click('#msLatestReport');
       assert.equal(await pg.textContent('#msReportWho'), 'Right knee · born 1975 · Female');
@@ -360,7 +366,7 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.click('#msProfileLine button');
       await pg.click('#msProfileClear');
       await pg.waitForSelector('#msProfile:not([open])', { state: 'attached' });
-      assert.equal((await pg.evaluate(() => window.__drive.sheets.profile)).length, 0);
+      assert.equal((await pg.evaluate(() => window.__drive.sheets.about)).length, 0);
       assert.match(await pg.textContent('#msProfileLine'), /Your profile: not filled in/);
       assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 2, 'results untouched');
     });
@@ -374,7 +380,7 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       for (let i = 1; i <= 10; i++) await pg.check(`input[name="e-q${i}"][value="5"]`);
       await pg.click('#msEditSave');
       await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
-      assert.equal(await pg.evaluate(() => window.__drive.calls.sheet), 1);
+      assert.equal(await pg.evaluate(() => window.__drive.calls.sheet), 2, 'the profile and the paper sheet, each tried once');
     });
     await t.test('kept sign-in: Drive is set up as after a fresh sign-in, then My area reads; a failed read is said', async () => {
       const pg = await page(browser, { resumed: true, seed: SEED }, '/my-scores.html');
@@ -475,6 +481,72 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.click('[data-open-quiz]');
       await pg.click('#driveGateSkip');
       assert.equal(await pg.isVisible('#quizOptsBtn'), false);
+    });
+    await t.test('a score typed in from a paper test: added, listed, in the trend, its report, edited, deleted, in the CSV', async () => {
+      const pg = await page(browser, { seed: SEED }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      await pg.click('#msAdd');
+      await pg.waitForSelector('#msEdit[open]');
+      assert.equal(await pg.isVisible('#msEditMode'), true, 'a new result offers both ways');
+      await pg.check('input[name="e-mode"][value="paper"]');
+      assert.equal(await pg.isVisible('#msEditQs'), false);
+      await pg.fill('#msEditDate', '2019-05-03');
+      await pg.fill('#msEditTyped', '72.5');
+      await pg.click('#msEditSave');
+      assert.match(await pg.textContent('#msEditMsg'), /whole number from 0 to 100/);
+      await pg.fill('#msEditTyped', '72');
+      await pg.fill('#msEditNote', 'Fictional: at the clinic');
+      assert.equal(await pg.textContent('#msEditNoteCount'), '24 of 500');
+      await pg.click('#msEditSave');
+      await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
+      let paper = await pg.evaluate(() => window.__drive.sheets.paper);
+      assert.equal(paper.length, 1); assert.equal(paper[0].score, 72); assert.equal(paper[0].date, '2019-05-03'); assert.equal(paper[0].note, 'Fictional: at the clinic');
+      assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 2, 'the main sheet is untouched');
+      assert.equal(await pg.$$eval('#msList li', (r) => r.length), 3);
+      assert.match(await pg.textContent('#msList li:last-child'), /3 May 2019.*typed from paper.*72/);
+      assert.equal(await pg.$$eval('#msTrend .ms-tr-dot', (c) => c.length), 3);
+      await pg.click('#msList li:last-child .ms-row');
+      await pg.waitForSelector('#msReport[open]');
+      assert.equal(await pg.textContent('#msReportScore'), '72');
+      assert.match(await pg.textContent('#msReportTyped'), /Typed in from a paper test.*Note: Fictional: at the clinic/);
+      assert.equal(await pg.isVisible('#msReportBreakdown'), false); assert.equal(await pg.isVisible('#msReportAnswersWrap'), false);
+      await pg.click('#msReportEdit');
+      await pg.waitForSelector('#msEdit[open]');
+      assert.equal(await pg.isVisible('#msEditMode'), false, 'an edit keeps its way');
+      assert.equal(await pg.inputValue('#msEditTyped'), '72'); assert.equal(await pg.inputValue('#msEditDate'), '2019-05-03');
+      await pg.fill('#msEditTyped', '68');
+      await pg.click('#msEditSave');
+      await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
+      paper = await pg.evaluate(() => window.__drive.sheets.paper);
+      assert.equal(paper.length, 1, 'saved as a new row, the old one removed'); assert.equal(paper[0].score, 68);
+      await pg.click('#msData summary');
+      const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#msCsv')]);
+      const csv = await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8');
+      assert.match(csv.split('\r\n')[1], /"68","typed from paper","","",/);
+      pg.once('dialog', (d) => d.accept());
+      await pg.click('#msList li:last-child .ms-row');
+      await pg.click('#msReportEdit');
+      await pg.click('#msEditDelete');
+      await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
+      assert.equal((await pg.evaluate(() => window.__drive.sheets.paper)).length, 0);
+      assert.equal(await pg.$$eval('#msList li', (r) => r.length), 2);
+    });
+    await t.test('the profile note: saved with the profile, counted, shown in Your data', async () => {
+      const pg = await page(browser, { seed: SEED }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      await pg.click('#msData summary');
+      await pg.waitForFunction(() => /not filled in/.test(document.getElementById('msProfileLine').textContent));
+      await pg.click('#msProfileLine button');
+      await pg.waitForSelector('#msProfile[open]');
+      await pg.fill('#msProfileNote', 'Fictional: ACL repair, 2019');
+      assert.equal(await pg.textContent('#msProfileNoteCount'), '27 of 500');
+      await pg.click('#msProfileSave');
+      await pg.waitForSelector('#msProfile:not([open])', { state: 'attached' });
+      const rows = await pg.evaluate(() => window.__drive.sheets.about);
+      assert.deepEqual(rows[0].answers, { knee: null, born: null, sex: null, note: 'Fictional: ACL repair, 2019' });
+      assert.match(await pg.textContent('#msProfileLine'), /Note: Fictional: ACL repair, 2019/);
     });
   } finally { await browser.close(); }
 });

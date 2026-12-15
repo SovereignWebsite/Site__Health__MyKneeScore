@@ -6,6 +6,7 @@
 // Heights and widths are set through element.style, which the page's CSP allows (no style attributes).
 import { questions } from './short-knee-score.mjs';
 import { scoreOf, bandOf, BANDS } from './score.mjs';
+import { openPaper, listPaper, savePaper, removePaper } from './paper.mjs';
 import { PROFILE_LABEL, openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';
 import { signedHint, resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap, accountMenuClose } from './mks-store.mjs';
 
@@ -13,7 +14,19 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const addDays = (iso, n) => new Date(new Date(iso).getTime() + n * 86400000).toISOString();
-let profileLoading = Promise.resolve();
+let profileLoading = Promise.resolve(), paperSheet = null, paperFor = null;
+// The score of a row: worked out from its answers, or typed in from a paper test (API v0.8 typed results).
+const scoreOfRow = (r) => (r.typed ? r.score : scoreOf(r.answers));
+// Every result: the main sheet's checks and the paper scores (a further sheet), read together.
+async function readAll(me) {
+  const items = await storeNow.history();
+  if (paperFor !== me) { paperFor = me; paperSheet = null; }
+  if (paperSheet === false) return items; // it could not open for this person: tried once (as the profile, MKS-2)
+  try { if (!paperSheet) paperSheet = openPaper(storeNow); }
+  catch { paperSheet = false; return items; }
+  try { return items.concat(await listPaper(paperSheet)); }
+  catch { return items; } // a read that fails leaves the checks showing
+}
 let rowsNow = [], storeNow = null, meNow = null, profileSheet = null, profileNow = null, profileFor = null;
 
 
@@ -55,7 +68,7 @@ async function start() {
     loading(steps, 2);
     showAccount(me);
     try {
-      render(me, await store.history()); loading(null);
+      render(me, await readAll(me)); loading(null);
       if (location.hash === '#profile') profileLoading.then(() => { if (meNow) openProfileDialog(); });
     }
     catch (err) { showSignin(`You are signed in, but your scores could not be read: ${errorText(err)} Continue with Google to try again.`); }
@@ -109,7 +122,7 @@ function render(me, items) {
   meNow = me;
   if (profileFor !== me) { profileFor = me; profileLoading = loadProfile(me); } // once per person (review MKS-2)
   $('msSignin').hidden = true; $('msView').hidden = false;
-  const rows = newestFirst(items).map((r) => ({ r, score: scoreOf(r.answers) }));
+  const rows = newestFirst(items).map((r) => ({ r, score: scoreOfRow(r) }));
   rowsNow = rows;
   facts(me, rows);
   if (!rows.length) { $('msEmpty').hidden = false; $('msHave').hidden = true; return; }
@@ -123,7 +136,9 @@ function render(me, items) {
   next(latest);
   $('msNext').hidden = rows.length < 2; // one result: the trend box already says when to retest
   list(rows);
-  areas(latest, prev);
+  const answered = rows.filter((x) => !x.r.typed);
+  $('msAreas').hidden = !answered.length; // typed scores have no areas
+  if (answered.length) areas(answered[0], answered[1]);
   raw(rows);
 }
 
@@ -197,7 +212,7 @@ function list(rows) {
     const older = rows[i + 1], li = el('li');
     const b = el('button', 'ms-row'); b.type = 'button';
     const text = el('span', 'ms-row-text');
-    text.append(el('strong', '', day(x.r.savedAt)), el('span', 'ms-row-sub', `${bandShort(x.score)} · ${older ? changeText(x.score - older.score) : 'First'}`));
+    text.append(el('strong', '', day(x.r.savedAt)), el('span', 'ms-row-sub', `${bandShort(x.score)} · ${older ? changeText(x.score - older.score) : 'First'}${x.r.typed ? ' · typed from paper' : ''}`));
     b.append(text, el('span', 'ms-row-score', String(x.score)), el('span', 'ms-row-go', '›'));
     b.setAttribute('aria-label', `${day(x.r.savedAt)}: ${x.score} out of 100, ${bandShort(x.score)}. Open the report`);
     b.addEventListener('click', () => openReport(x.r));
@@ -236,7 +251,8 @@ function facts(me, rows) {
   const pt = profileText(profileNow);
   const line = $('msProfileLine');
   const edit = el('button', 'ms-link', pt ? 'Edit' : 'Fill it in'); edit.type = 'button'; edit.addEventListener('click', openProfileDialog);
-  line.replaceChildren(el('b', '', 'Your profile: '), document.createTextNode(pt ? `${pt}. ` : 'not filled in (optional). '), edit);
+  const note = profileNow?.answers?.note;
+  line.replaceChildren(el('b', '', 'Your profile: '), document.createTextNode(pt || note ? `${pt ? `${pt}. ` : ''}${note ? `Note: ${note} ` : ''}` : 'not filled in (optional). '), edit);
   $('msWho').textContent = pt; $('msWho').hidden = !pt;
 }
 
@@ -250,6 +266,7 @@ function raw(rows) {
   for (const x of rows) {
     const tr = el('tr');
     tr.append(el('td', '', x.r.savedAt.replace('T', ' ').replace(/\.\d+Z$/, 'Z')), el('td', '', String(x.score)));
+    if (x.r.typed) { const td = el('td', '', `Typed from paper${x.r.note ? `: ${x.r.note}` : ''}`); td.colSpan = questions.length; tr.append(td); body.append(tr); continue; }
     for (const q of questions) {
       const v = x.r.answers[q.id]; const opt = q.options.find((o) => o.value === Number(v));
       const td = el('td'); td.append(el('b', '', String(v)), el('span', 'ms-ans', opt ? opt.label : '')); tr.append(td);
@@ -263,8 +280,8 @@ function downloadCsv() {
   // Quoted, and a value that a spreadsheet would read as a formula (=, +, -, @, tab, CR) gets a leading ' (OWASP CSV
   // injection); the label and id come from the person's spreadsheet, which anyone it is shared with could edit.
   const q = (v) => { let t = String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
-  const lines = [['response_id', 'saved_at', 'label', 'score', ...questions.map((x) => x.id)].map(q).join(',')];
-  for (const x of rowsNow.slice().reverse()) lines.push([x.r.id, x.r.savedAt, x.r.label, x.score, ...questions.map((k) => x.r.answers[k.id])].map(q).join(','));
+  const lines = [['response_id', 'saved_at', 'label', 'score', 'source', ...questions.map((x) => x.id)].map(q).join(',')];
+  for (const x of rowsNow.slice().reverse()) lines.push([x.r.id, x.r.savedAt, x.r.label, x.score, x.r.typed ? 'typed from paper' : 'answered', ...questions.map((k) => (x.r.typed ? '' : x.r.answers[k.id]))].map(q).join(','));
   const url = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv' }));
   const a = el('a'); a.href = url; a.download = 'my-knee-score-results.csv'; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -276,7 +293,9 @@ function changeText(d) { return d > 0 ? `Up ${d}` : d < 0 ? `Down ${-d}` : 'No c
 let reportOf = null;
 function openReport(r) {
   reportOf = r;
-  const score = scoreOf(r.answers), band = bandOf(score);
+  const score = scoreOfRow(r), band = bandOf(score);
+  $('msReportTyped').hidden = !r.typed; $('msReportBreakdown').hidden = Boolean(r.typed); $('msReportAnswersWrap').hidden = Boolean(r.typed);
+  $('msReportTyped').textContent = r.typed ? `Typed in from a paper test; no answers are kept for it.${r.note ? ` Note: ${r.note}` : ''}` : '';
   $('msReportWhen').textContent = `Taken on ${new Date(r.savedAt).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
   $('msReportScore').textContent = score;
   const who = profileText(profileNow);
@@ -286,13 +305,13 @@ function openReport(r) {
   $('msReportBand').textContent = band.name;
   $('msReportAdvice').textContent = band.advice;
   $('msReportScan').hidden = score >= 60;
-  $('msReportCats').replaceChildren(...questions.map((q) => {
+  if (!r.typed) $('msReportCats').replaceChildren(...questions.map((q) => {
     const pct = Math.round(Number(r.answers[q.id]) * 10);
     const c = el('div', 'ms-cat'); const t = el('span', 't'); const f = el('i'); f.style.width = pct + '%'; t.append(f);
     c.append(el('span', '', q.topic), el('b', '', String(pct)), t);
     return c;
   }));
-  $('msReportAnswers').replaceChildren(...questions.map((q) => {
+  if (!r.typed) $('msReportAnswers').replaceChildren(...questions.map((q) => {
     const opt = q.options.find((o) => o.value === Number(r.answers[q.id]));
     const tr = el('tr'); tr.append(el('td', '', q.text), el('td', '', opt ? opt.label : String(r.answers[q.id]))); return tr;
   }));
@@ -319,15 +338,31 @@ function editScoreLine() {
   if (!a) { const left = questions.filter((q) => !$('msEditForm').querySelector(`input[name="e-${q.id}"]:checked`)).length; $('msEditScore').textContent = `Answer ${left} more question${left > 1 ? 's' : ''} to see the score.`; return; }
   const s = scoreOf(a); $('msEditScore').textContent = `Score: ${s} out of 100, ${bandOf(s).name}.`;
 }
+// The editor's two ways to add a result: answer the ten questions, or type in a paper test's score (v0.8). Editing a
+// result keeps its way; only a new one offers the choice.
+const editMode = () => (editing ? (editing.typed ? 'paper' : 'answers') : $('msEditForm').querySelector('input[name="e-mode"]:checked').value);
+function showMode() {
+  const paper = editMode() === 'paper';
+  $('msEditPaper').hidden = !paper; $('msEditQs').hidden = paper; $('msEditScore').hidden = paper;
+  $('msEditSub').textContent = paper
+    ? 'The score from a paper test, a whole number from 0 to 100, and the day you took it. No answers are kept for it.'
+    : 'Your score comes from your answers: change an answer and the score follows. The date is the day you took the test.';
+}
+const noteCount = (ta, out) => { out.textContent = `${[...ta.value].length} of 500`; };
 function openEdit(r) {
   editing = r || null;
+  $('msEditMode').hidden = Boolean(r);
+  $('msEditForm').querySelector('input[name="e-mode"][value="answers"]').checked = true;
+  $('msEditTyped').value = r && r.typed ? String(r.score) : '';
+  $('msEditNote').value = r && r.typed && r.note ? r.note : '';
+  noteCount($('msEditNote'), $('msEditNoteCount'));
   const today = isoDay(new Date());
   $('msEditTitle').textContent = r ? 'Edit this result' : 'Add a past score';
   $('msEditSave').textContent = 'Save to my Google Drive'; $('msEditSave').disabled = false;
   $('msEditDelete').hidden = !r; $('msEditDelete').disabled = false;
   $('msEditMsg').textContent = '';
   const date = $('msEditDate'); date.max = today; date.min = '1990-01-01';
-  date.value = r ? isoDay(new Date(r.savedAt)) : '';
+  date.value = r ? (r.typed ? r.date : isoDay(new Date(r.savedAt))) : '';
   $('msEditQs').replaceChildren(...questions.map((q, i) => {
     const fs = el('fieldset', 'ms-q'); fs.append(el('legend', '', `${i + 1}. ${q.text}`));
     for (const o of q.options) {
@@ -337,7 +372,7 @@ function openEdit(r) {
     }
     return fs;
   }));
-  editScoreLine();
+  editScoreLine(); showMode();
   if ($('msReport').open) $('msReport').close();
   $('msEdit').showModal();
   $('msEditTitle').focus();
@@ -353,6 +388,7 @@ async function saveEdit(e) {
   const msg = $('msEditMsg'), date = $('msEditDate').value, a = editAnswers();
   const real = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(`${date}T12:00:00.000Z`)) && new Date(`${date}T12:00:00.000Z`).toISOString().slice(0, 10) === date;
   if (!real || date > isoDay(new Date()) || date < '1990-01-01') { msg.textContent = 'Choose the date of the test: today or a day before.'; $('msEditDate').focus(); return; }
+  if (editMode() === 'paper') { await savePaperEdit(date); return; }
   if (!a) { msg.textContent = 'Answer every question.'; return; }
   const savedAt = savedAtFor(date);
   if (editing && savedAt === editing.savedAt && questions.every((q) => Number(editing.answers[q.id]) === a[q.id])) { $('msEdit').close(); return; }
@@ -366,20 +402,48 @@ async function saveEdit(e) {
       // From here the dialog edits the new row, so another Save cannot write a third copy (review ES-1).
       editing = item; $('msEditDelete').hidden = true;
       msg.textContent = `The changed result is saved, but the old one could not be removed (${errorText(err)}). Delete it from Every result.`;
-      try { render(meNow, await storeNow.history()); } catch { /* the view stays as it was */ }
+      try { render(meNow, await readAll(meNow)); } catch { /* the view stays as it was */ }
       $('msEditSave').disabled = false; return;
     }
   }
-  try { render(meNow, await storeNow.history()); } // review ES-2: a failed read must not leave the dialog stuck
+  try { render(meNow, await readAll(meNow)); } // review ES-2: a failed read must not leave the dialog stuck
   catch (err) { msg.textContent = `Saved to your Google Drive, but your scores could not be read back (${errorText(err)}). Reload the page.`; $('msEditSave').disabled = false; return; }
   $('msEdit').close();
   $('msMsg').textContent = '';
+}
+// A typed score: saved as a new row, then the old one removed (rows are never edited in place).
+async function savePaperEdit(date) {
+  const msg = $('msEditMsg'), raw = $('msEditTyped').value.trim(), score = Number(raw), note = $('msEditNote').value;
+  if (!/^\d{1,3}$/.test(raw) || score > 100) { msg.textContent = 'Type the score as a whole number from 0 to 100.'; $('msEditTyped').focus(); return; }
+  if (editing && editing.date === date && editing.score === score && (editing.note || '') === note.trim()) { $('msEdit').close(); return; }
+  $('msEditSave').disabled = true; $('msEditDelete').disabled = true; msg.textContent = 'Saving to your Google Drive...';
+  try {
+    if (!paperSheet) paperSheet = openPaper(storeNow);
+    await savePaper(paperSheet, { date, score, note });
+  } catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); return; }
+  if (editing) {
+    try { await removePaper(paperSheet, [editing.id]); }
+    catch (err) {
+      editing = null; $('msEditDelete').hidden = true; $('msEditMode').hidden = true;
+      msg.textContent = `The changed score is saved, but the old one could not be removed (${errorText(err)}). Delete it from Your results.`;
+      try { render(meNow, await readAll(meNow)); } catch { /* the view stays as it was */ }
+      $('msEditSave').disabled = false; return;
+    }
+  }
+  try { render(meNow, await readAll(meNow)); }
+  catch (err) { msg.textContent = `Saved to your Google Drive, but your scores could not be read back (${errorText(err)}). Reload the page.`; $('msEditSave').disabled = false; return; }
+  $('msEdit').close();
 }
 async function deleteEdit() {
   if (!editing || !window.confirm(`Delete your result of ${day(editing.savedAt)} from your Google Drive? This cannot be undone.`)) return;
   const msg = $('msEditMsg');
   $('msEditSave').disabled = true; $('msEditDelete').disabled = true; msg.textContent = 'Deleting from your Google Drive...';
-  try { const out = await storeNow.removeChecks([editing.id]); render(meNow, out.rows); $('msEdit').close(); }
+  if (editing.typed) {
+    try { await removePaper(paperSheet || (paperSheet = openPaper(storeNow)), [editing.id]); render(meNow, await readAll(meNow)); $('msEdit').close(); }
+    catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); }
+    return;
+  }
+  try { await storeNow.removeChecks([editing.id]); render(meNow, await readAll(meNow)); $('msEdit').close(); }
   catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); }
 }
 // The profile (js/profile.mjs): read once per sign-in; the facts list shows it.
@@ -387,7 +451,7 @@ async function deleteEdit() {
 // profile's own label counts (the label rule is shared with the results sheet; review MKS-3 info).
 async function loadProfile(me) {
   let sheet = null, p = null;
-  try { sheet = openProfile(storeNow); p = await readProfile(sheet); } catch { p = null; }
+  try { sheet = openProfile(storeNow); p = await readProfile(sheet, storeNow); } catch { p = null; }
   if (meNow !== me) return;
   if (sheet) profileSheet = sheet;
   profileNow = p && p.label === PROFILE_LABEL ? p : null;
@@ -397,6 +461,7 @@ function openProfileDialog() {
   const a = profileNow?.answers || {}, form = $('msProfileForm');
   for (const x of form.querySelectorAll('input[type="radio"]')) x.checked = (x.name === 'p-knee' && x.value === a.knee) || (x.name === 'p-sex' && x.value === a.sex);
   const born = $('msProfileBorn'); born.max = String(new Date().getFullYear()); born.value = a.born ?? '';
+  $('msProfileNote').value = a.note || ''; noteCount($('msProfileNote'), $('msProfileNoteCount'));
   $('msProfileMsg').textContent = ''; $('msProfileSave').disabled = false; $('msProfileClear').disabled = false;
   $('msProfileClear').hidden = !profileNow;
   $('msProfile').showModal(); $('msProfileTitle').focus();
@@ -407,8 +472,8 @@ async function saveProfile(e) {
   const pick = (n) => form.querySelector(`input[name="${n}"]:checked`)?.value ?? null;
   const born = bornText === '' ? null : Number(bornText);
   if (born !== null && (!Number.isInteger(born) || born < 1900 || born > new Date().getFullYear())) { msg.textContent = `Enter a year of birth from 1900 to ${new Date().getFullYear()}, or leave it empty.`; $('msProfileBorn').focus(); return; }
-  const answers = { knee: pick('p-knee'), born, sex: pick('p-sex') };
-  if (!answers.knee && answers.born === null && !answers.sex) { msg.textContent = 'Fill in at least one field, or choose Cancel.'; return; }
+  const answers = { knee: pick('p-knee'), born, sex: pick('p-sex'), note: $('msProfileNote').value };
+  if (!answers.knee && answers.born === null && !answers.sex && !answers.note.trim()) { msg.textContent = 'Fill in at least one field, or choose Cancel.'; return; }
   $('msProfileSave').disabled = true; $('msProfileClear').disabled = true; msg.textContent = 'Saving to your Google Drive...';
   try {
     if (!profileSheet) profileSheet = openProfile(storeNow);
@@ -444,7 +509,9 @@ function dialogs() {
     window.print();
   });
   window.addEventListener('afterprint', () => document.body.classList.remove('ms-print-report'));
-  $('msEditForm').addEventListener('change', editScoreLine);
+  $('msEditForm').addEventListener('change', (e) => { if (e.target.name === 'e-mode') showMode(); else editScoreLine(); });
+  $('msEditNote').addEventListener('input', () => noteCount($('msEditNote'), $('msEditNoteCount')));
+  $('msProfileNote').addEventListener('input', () => noteCount($('msProfileNote'), $('msProfileNoteCount')));
   $('msEditForm').addEventListener('submit', saveEdit);
   $('msEditDelete').addEventListener('click', deleteEdit);
   $('msEditCancel').addEventListener('click', () => $('msEdit').close());

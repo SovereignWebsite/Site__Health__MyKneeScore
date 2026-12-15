@@ -187,3 +187,10 @@
 #msNext[hidden] { display: none; }
 .ms-wrap { margin-left: auto; margin-right: auto; }
 .ms-big, .ms-row-score, .ms-tr-val, .ms-pair-nums { font-variant-numeric: lining-nums tabular-nums; }
+/* v0.8: typed paper scores and notes. */
+#msEditPaper[hidden], #msEditMode[hidden], #msEditQs[hidden], #msEditScore[hidden], #msReportBreakdown[hidden], #msReportAnswersWrap[hidden], .ms-report-typed[hidden], #msAreas[hidden] { display: none; }
+.ms-field-note { display: grid; gap: 0.3rem; }
+.ms-field-note textarea { font: inherit; padding: 0.5rem 0.6rem; border: 1px solid #7c8a80; border-radius: 8px; background: #fff; color: #22312a; resize: vertical; }
+.ms-count { font-size: 0.85rem; color: #45564c; }
+.ms-report-typed { margin: 1rem 0 0; padding: 0.7rem 0.9rem; border: 1px dashed rgba(250, 247, 239, 0.4); border-radius: 10px; color: #f3efe3; text-align: left; }
+.ms-mode label { display: block; }
