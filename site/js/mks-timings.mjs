@@ -18,7 +18,8 @@ function add(e) { const list = load(); list.push({ run, page, ...e }); keep(list
 const AFTER = new Set(['files', 'spreadsheets', 'values', 'users', 'messages']);
 export function cleanPath(p) {
   const parts = p.split('/');
-  return parts.map((s, i) => (i > 0 && AFTER.has(parts[i - 1])) || s.length >= 20 || /[@~]|ya29|\d{6,}/.test(s) ? (s ? '…' : s) : s).join('/');
+  const dec = (s) => { try { return decodeURIComponent(s); } catch { return s; } }; // %40 counts as @ (Semgrep nit)
+  return parts.map((s, i) => { const d = dec(s); return (i > 0 && AFTER.has(dec(parts[i - 1]))) || d.length >= 20 || /[@~]|ya29|\d{6,}/.test(d) ? (s ? '…' : s) : s; }).join('/');
 }
 
 // The entry kept for one resource timing, or null when it is not a request to Google.

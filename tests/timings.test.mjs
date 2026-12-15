@@ -16,6 +16,7 @@ test('short identifying segments are removed too (Semgrep MKS-12)', () => {
   assert.equal(cleanPath('/gmail/v1/users/me@x.org/messages/18c2f1a9b0d3e4f5'), '/gmail/v1/users/…/messages/…');
   assert.equal(cleanPath('/v4/spreadsheets/abc/values/Sheet1!A1:B2'), '/v4/spreadsheets/…/values/…');
   assert.equal(cleanPath('/a/~me/ya29.x/1234567/ok'), '/a/…/…/…/ok');
+  assert.equal(cleanPath('/a/me%40x.org/ok'), '/a/…/ok');
 });
 test('only https requests to Google are kept, with no query (review MKS-14)', () => {
   const r = (name) => ({ name, initiatorType: 'fetch', startTime: 10.4, duration: 99.6 });
