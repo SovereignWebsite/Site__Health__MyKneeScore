@@ -80,6 +80,7 @@
       }
     }
     function open() {
+      if (window.SGObs) { window.SGObs.event("quiz.started"); }
       app.hidden = false;
       app.classList.add("open");
       document.body.style.overflow = "hidden";
@@ -154,6 +155,7 @@
       var u = firstUnanswered();
       if (u > -1) { show(u); return; }
       if (!aboutDone()) { show(totalQ); return; }
+      if (window.SGObs) { window.SGObs.event("quiz.finished"); }
 
       /* Answers are held as halves (0 to 20) and weights as hundredths, so the
          weighted total is a whole number. Dividing by 20 gives the score out of

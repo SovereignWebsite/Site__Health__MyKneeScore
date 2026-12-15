@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://dev.send.sgraph.ai; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How this site is governed: My Knee Score</title>
@@ -25,6 +25,8 @@
 <link rel="canonical" href="https://mykneescore.health.sovereignweb.site/policy/">
 <link rel="stylesheet" href="/policy/policy.css">
 <link href="/css/family.css" rel="stylesheet">
+<script src="/js/sg-obs-config.js" defer></script>
+<script src="/js/sg-obs/v1.1.0/sg-obs.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -67,7 +69,7 @@
 
 <footer>
 A sovereign website, made with the <a href="https://sovereignwebsite.org/">open pattern</a>. Source: <a href="https://github.com/SovereignWebsite/Site__Health__MyKneeScore">github.com/SovereignWebsite/Site__Health__MyKneeScore</a>.
-<p class="family-foot">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a> &middot; Information, not medical advice. &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
+<p class="family-foot">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a> &middot; Information, not medical advice. &middot; <a href="/privacy.html">Privacy</a> &middot; <span data-sg-obs-panel></span> &middot; <a href="/terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
 </footer>
 </main>
 </body>

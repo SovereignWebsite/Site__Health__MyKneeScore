@@ -3,6 +3,7 @@
 // manifest by tests/api-pin.test.mjs) with this site's settings, and this site's wording for its error codes.
 import { clearTimings } from './mks-timings.mjs';
 import { installDebug, debugReset } from './mks-debug.mjs';
+import { obs } from './obs.mjs';
 import { config } from './config.js';
 import { questions } from './short-knee-score.mjs';
 
@@ -50,8 +51,10 @@ export async function openStore() {
 export function connect(store, stage = () => {}) {
   let me = null;
   stage(0);
+  obs('signin.started');
   return store.signIn().then((m) => { me = m; stage(1); return store.grantDrive(); })
-    .then(() => { signedHint.set(Date.now() + HINT_FRESH_MS); return me || {}; });
+    .then(() => { signedHint.set(Date.now() + HINT_FRESH_MS); obs('signin.ok'); return me || {}; },
+      (err) => { obs('signin.failed'); throw err; });
 }
 
 // A note in this browser that someone is signed in here, and until when: a time only, no name, email or data
