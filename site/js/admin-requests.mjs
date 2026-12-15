@@ -1,5 +1,6 @@
 // /admin/requests.html: shows the request timings that mks-timings.mjs kept on this device, one visit at a time.
 import { readTimings, clearTimings } from './mks-timings.mjs';
+import { debugOn, setDebug } from './mks-debug.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -49,4 +50,8 @@ $('rqSave').addEventListener('click', () => {
   const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(readTimings(), null, 1)], { type: 'application/json' }));
   a.download = 'mykneescore-requests.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
+const dbg = $('rqDebug');
+const showDebug = () => { const on = debugOn(); dbg.textContent = `Debug mode: ${on ? 'on' : 'off'}`; dbg.setAttribute('aria-pressed', String(on)); };
+dbg.addEventListener('click', () => { setDebug(!debugOn()); showDebug(); });
+showDebug();
 draw();
