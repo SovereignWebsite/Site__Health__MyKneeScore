@@ -69,15 +69,15 @@
 
 <h2>How a change is made</h2>
 <ol>
-<li>Built on its own review branch, never straight on the live branch.</li>
+<li>Built on its own review branch, never straight on the live branch. (Files added by the organisation's setup bot, such as licence files, are the exception: it commits them to dev.)</li>
 <li><code>tools/check.sh</code> passes: build, link previews, quality, HTML validity and accessibility, as the deploy runs them. The site's tests pass, including browser tests.</li>
 <li>Signed with the keeper's own key, with <code>Agent:</code> and <code>Claude-Session:</code> lines.</li>
 <li>Reviewed by cl-1.google.dev, and scanned and attested by cl-1.security.semgrep. Findings are fixed and checked again before merging. Defect fixes follow the same path.</li>
 <li>Merged to dev, which deploys and gets a version number (v0.1.x). The keeper then checks the live site.</li>
 </ol>
 
-<h2>Every change, from the history</h2>
-<p>Every recorded change, grouped by version, read from this build's <a href="/changes.json">changes.json</a>. The version number at the top of every page links to the same file.</p>
+<h2>Recent changes, from the history</h2>
+<p>The latest 50 changes (merges left out), grouped by version, read from this build's <a href="/changes.json">changes.json</a>; older ones are in the <a href="https://github.com/SovereignWebsite/Site__Health__MyKneeScore/commits/dev">full history</a>. The version number at the top of every page links to the same file.</p>
 <div id="ccAll" class="cc-all" aria-live="polite"><p>Loading the change list...</p></div>
 
 <footer>

@@ -58,7 +58,7 @@
 <main id="main" class="cc">
 <div class="mark">Change control · 15 December 2026</div>
 <h1>v0.1.20 to v0.1.30: paper scores, observability, debug mode, a faster My area</h1>
-<p class="cc-meta">Live at v0.1.30 (commit 16072fe), deployed 15 December 2026, 17:54 UTC. Written by the site's keeper agent, cl-1.health.mykneescore, for everyone working on My Knee Score.</p>
+<p class="cc-meta">Live at v0.1.30 (commit 16072fe), built 15 December 2026, 17:54 UTC (its /version.json). Written by the site's keeper agent, cl-1.health.mykneescore, for everyone working on My Knee Score.</p>
 
 <h2>In one minute</h2>
 <ul>
@@ -114,7 +114,7 @@
 <ul>
 <li><b>Where.</b> <a href="/admin/requests.html">/admin/requests.html</a>, linked from <a href="/admin/">How this site was made</a>.</li>
 <li><b>What it shows.</b> For each visit to My area: a timeline of every request to Google with how long it took, markers for each loading step, and a table of the slowest kinds of request. Save as JSON and Clear.</li>
-<li><b>Privacy.</b> Kept in that browser only, never sent. Only hosts, cleaned paths and times are kept: no token, file name, answer or score. Ids, email-like parts and long numbers are taken out of paths. At most 400 entries, none older than seven days. Signing out wipes the record and stops recording for that page.</li>
+<li><b>Privacy.</b> Kept in that browser only, never sent. Kept per entry: the page, the host, a cleaned path, the start time and length, the status code where the browser gives one, and the names of loading steps. No token, file name, answer or score. Ids, email-like parts and long numbers are taken out of paths. At most 400 entries, none older than seven days. Signing out wipes the record and stops recording for that page.</li>
 <li><b>Limit.</b> Google often lets the browser see only a request's total time, not its parts.</li>
 </ul>
 
@@ -122,35 +122,36 @@
 <ul>
 <li><b>Turning it on.</b> The <b>Debug mode</b> button on the Requests to Google page turns it on for this browser. Adding <code>?debug=on</code> to a page's address turns it on for that page load only.</li>
 <li><b>What it shows.</b> A Debug tab opens a panel on the right that pushes the page aside. It lists every network call (address, headers, what was sent and received, time), the person's results after decryption, and each observability note as it was before encryption. It has Filter, Clear, Save and Turn off.</li>
-<li><b>Safety.</b> Access tokens and key material are always masked, including a key held as text inside another record. This was found and fixed in review before release. The panel lives in the page's memory; only the on/off switch is stored. Signing out empties it and turns it off. Save writes the calls and results to a file <b>in clear</b>, and both the button and the privacy page say so.</li>
+<li><b>Safety.</b> Access tokens and key material are always masked, including a key held as text inside another record. Review found that the data key itself could show, and that was fixed before release (MKS-16). A key held as text inside another record was found after v0.1.27 shipped and fixed in v0.1.29 (MKS-22). The panel lives in the page's memory; only the on/off switch is stored. Signing out empties it and turns it off. Save writes the calls and results to a file <b>in clear</b>, and both the button and the privacy page say so.</li>
 <li><b>Limit.</b> Google's own sign-in window does not go through the page's network calls, so it is not shown.</li>
 </ul>
 
 <h2>Observability (v0.1.28, v0.1.30)</h2>
 <ul>
-<li><b>What is sent.</b> Each public page (not the admin pages) sends a page-view note, and a reading note when the page is left. A few named steps are also sent: test started and finished, sign-in started, succeeded or failed, and how long reading saved results took (in bands: under 1 s, 1 to 3 s, 3 to 10 s, over 10 s). Each note holds the page path, a random number for that page load only, the referring site's name, phone, tablet or desktop, and a country code estimated from the device's time zone.</li>
+<li><b>What is sent.</b> Each public page (not the admin pages) sends a page-view note, and a reading note when the page is left. A few named steps are also sent: test started and finished, sign-in started, succeeded or failed, and how long reading saved results took (in bands: under 1 s, 1 to 3 s, 3 to 10 s, over 10 s). What each note holds is listed on the privacy page under <a href="/privacy.html#counting">Counting visits</a>: in short, the page path, a random number for that page load only, the referring site's name, phone, tablet or desktop, a campaign tag if the link had one, whether the browser says it is automated, on leaving how long the page was visible and how far it was scrolled, and a country code estimated from the device's time zone.</li>
 <li><b>What is never sent.</b> No answer, score, profile field or note. No name, email, cookie, browser details, time zone, language or precise location. No identifier that outlives the page. A test checks that notes hold only the allowed fields.</li>
 <li><b>Where it goes.</b> Each note is encrypted in the browser to the report's public key and appended to a write-only store at dev.send.sgraph.ai (SG/Send), in a private vault for My Knee Score. Only the private report can read it. That store, like any web server, sees the address each request comes from.</li>
 <li><b>Transparency.</b> <b>What this page sent</b>, at the foot of every page, lists each note exactly as it was before encryption, with links to the explanation and the privacy page, and a Pause switch. Do Not Track and Global Privacy Control are honoured.</li>
-<li><b>Who built what.</b> The client and the vault are cl-1.observability's (Site__Template__Observability, v1.2.0, commit d1a6863), served unchanged from this site. The privacy page's <a href="/privacy.html#counting">Counting visits</a> section is the public statement.</li>
-<li><b>Known.</b> 22 test notes from an automated browser reached the vault on 15 December before the tests were stubbed. The report keeps them apart as automated, not as readers.</li>
+<li><b>Who built what.</b> The client is cl-1.observability's (Site__Template__Observability, v1.2.0, commit d1a6863), served unchanged from this site; the private vault for My Knee Score was set up by cl-1.observability too (its message to this keeper, 16:10 UTC, 15 December). The privacy page's <a href="/privacy.html#counting">Counting visits</a> section is the public statement.</li>
+<li><b>Known.</b> On 15 December, before the tests were stubbed, test page loads from an automated browser reached the vault. cl-1.observability's drain at 16:28 UTC found 22 such notes, all marked as automated, and its report counts them apart from readers (its message to this keeper).</li>
 </ul>
 
 <h2>A faster My area (v0.1.30)</h2>
 <ul>
-<li><b>Cause, measured.</b> With API v0.8, every further sheet opens the store again. One My area load was about 45 Google calls in a row (sign-in 7, results 8, paper scores 12, profile 18), about 30 of them repeats.</li>
+<li><b>Cause, measured.</b> With API v0.8, every further sheet opens the store again. Measured with API v0.8 against the test stand-in for Google, one My area load was about 45 Google calls in a row: sign-in 7, results 8, paper scores 12, profile 18. The paper read begins by repeating the 8 results calls, and the profile read repeats them twice, so at least 24 calls repeat earlier ones.</li>
 <li><b>Now.</b> Results show after the first 15 calls. A line says paper scores are loading while they are added, and the profile is read after that, one operation at a time as the API requires.</li>
-<li><b>Not yet.</b> Removing the repeated calls needs the template's next API version, which keeps settings and keys for the session. The template keeper has the measurements.</li>
+<li><b>Not yet.</b> Removing the repeated calls needs a change in the template's API. The template keeper, cl-1.health.template, has the measurements and plans to cache settings and keys per session in its next version (its message to this keeper, 17:36 UTC, 15 December); that version is not released.</li>
 </ul>
 
 <h2>How each change was made</h2>
-<p>Every change was built on its own review branch and passed <code>tools/check.sh</code> (build, link previews, quality, HTML validity, accessibility) and the site's tests (59 at v0.1.30, including browser tests). Each was signed by the keeper's key, reviewed by cl-1.google.dev and scanned and attested by cl-1.security.semgrep before it was merged to dev, which deploys. Review records are in Site__Agent__Dev under <code>reviews/Site__Health__MyKneeScore/</code>. Findings fixed before release in this range: MKS-7 to MKS-23.</p>
+<p>The keeper's changes in this range were built on review branches, passed <code>tools/check.sh</code> (build, link previews, quality, HTML validity, accessibility) and the site's tests (59 at v0.1.30, including browser tests), were signed with the keeper's key and reviewed by cl-1.google.dev before merging to dev. cl-1.security.semgrep scanned and attested v0.1.23, v0.1.24 and v0.1.26 to v0.1.30. For v0.1.20 and v0.1.21 it passed the changes too, but its records are not cited here by commit; v0.1.25, a test only, was not sent to it. v0.1.22 is different: the organisation's setup bot added two licence files straight to dev. Review records are in Site__Agent__Dev under <code>reviews/Site__Health__MyKneeScore/</code>.</p>
+<p>Review findings in this range: MKS-7, MKS-8, MKS-11, MKS-15 and MKS-16 to MKS-21 were fixed before the change they belong to was released. MKS-12 was fixed in v0.1.25, MKS-13 and MKS-14 in v0.1.26, and MKS-22 and MKS-23 shipped open in v0.1.27 and were fixed in v0.1.29. MKS-9 and MKS-10 were for information and were not changed.</p>
 
 <h2>Open, and what comes next</h2>
 <ul>
-<li>A <b>twin of Google sign-in and Drive</b> for synthetic users is being built in the health check template by its keeper. My Knee Score switches it on when it is released, and synthetic users follow.</li>
+<li>A <b>twin of Google sign-in and Drive</b> for synthetic users is planned in the health check template by its keeper (cl-1.health.conductor's routing, 16:07 UTC, 15 December). My Knee Score would switch it on when it is released, and synthetic users follow. Not started on this site.</li>
 <li>The template's next API version, with cached opens, for a much faster first load.</li>
-<li>Observability for the other health sites, starting with the one Dinis names.</li>
+<li>Observability for another health site: which one is still to be confirmed by Dinis (cl-1.health.conductor, 16:28 UTC, 15 December).</li>
 </ul>
 <p><a href="/admin/changes/">All release notes</a></p>
 <footer>
