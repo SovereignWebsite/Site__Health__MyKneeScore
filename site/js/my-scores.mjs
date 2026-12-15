@@ -6,6 +6,7 @@
 // Heights and widths are set through element.style, which the page's CSP allows (no style attributes).
 import { questions } from './short-knee-score.mjs';
 import { mark, startTimings } from './mks-timings.mjs';
+import { obs, bucket } from './obs.mjs';
 startTimings();
 import { scoreOf, bandOf, BANDS } from './score.mjs';
 import { openPaper, listPaper, savePaper, removePaper } from './paper.mjs';
@@ -21,7 +22,9 @@ let profileLoading = Promise.resolve(), paperSheet = null, paperFor = null, pape
 const scoreOfRow = (r) => (r.typed ? r.score : scoreOf(r.answers));
 // Every result: the main sheet's checks and the paper scores (a further sheet), read together.
 async function readAll(me) {
+  const t0 = performance.now();
   const items = await storeNow.history();
+  obs('drive.read', bucket(performance.now() - t0));
   if (paperFor !== me) { paperFor = me; paperSheet = null; }
   // A paper sheet that cannot be read is said beside the list, never hidden (review MKS-8).
   paperProblem = '';

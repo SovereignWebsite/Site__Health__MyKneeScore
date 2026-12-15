@@ -62,6 +62,8 @@ async function page(browser, fail, path = '/') {
     if (!existsSync(f)) return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ status: 200, contentType: TYPES[extname(f)] || 'application/octet-stream', body: readFileSync(f) });
   });
+  // The observability client posts here; tests never reach the real vault.
+  await ctx.route('https://dev.send.sgraph.ai/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
   const pg = await ctx.newPage();
   if (fail.hint) await pg.addInitScript(() => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem('mykneescore.signed-in-until', String(Date.now() + 600000)); } });
   await pg.goto(ORIGIN + path);
@@ -125,6 +127,15 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.click('#driveSave');
       await pg.waitForFunction(() => window.__drive.saved.length === 1);
       assert.equal(await pg.textContent('#driveMsg'), 'Saved to your Google Drive.');
+    });
+    await t.test('observability: the page view and quiz.started are sealed to the stubbed vault and listed in the panel, with no answer or score', async () => {
+      const pg = await page(browser, { seed: SEED });
+      await pg.click('[data-open-quiz]');
+      await pg.waitForFunction(() => window.SGObs && window.SGObs.sent().some((n) => n.note && n.note.name === 'quiz.started'));
+      const notes = await pg.evaluate(() => window.SGObs.sent().map((n) => n.note));
+      assert.ok(notes.some((n) => n.type === 'view'));
+      for (const n of notes) assert.deepEqual(Object.keys(n).filter((k) => !['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'agent', 'name', 'value', 'ver', 'via'].includes(k)), []);
+      assert.equal(await pg.$$eval('[data-sg-obs-panel] button', (b) => b.length), 1);
     });
     await t.test('signed in at the start with earlier scores: the card lists them before question 1', async () => {
       const pg = await page(browser, { seed: SEED });
