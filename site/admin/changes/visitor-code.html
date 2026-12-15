@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16 December 2026: My Knee Score</title>
+<meta name="description" content="v0.1.34: a visitor code in visit counting, so returning visitors can be told from new ones.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Knee Score">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://mykneescore.health.sovereignweb.site/admin/changes/visitor-code.html">
+<meta property="og:title" content="16 December 2026: My Knee Score">
+<meta property="og:description" content="v0.1.34: a visitor code in visit counting, so returning visitors can be told from new ones.">
+<meta property="og:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Knee Score">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="16 December 2026: My Knee Score">
+<meta name="twitter:description" content="v0.1.34: a visitor code in visit counting, so returning visitors can be told from new ones.">
+<meta name="twitter:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<link rel="canonical" href="https://mykneescore.health.sovereignweb.site/admin/changes/visitor-code.html">
+<meta name="robots" content="noindex">
+<link href="/css/inline/fa3c609ac0.css" rel="stylesheet">
+<link href="/css/family.css" rel="stylesheet">
+<link href="/css/changes.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<details class="family-credit">
+  <summary>Sovereign Website</summary>
+  <ul>
+    <li><a href="/start/">Start here</a></li>
+    <li><a href="/agents/">Use with your AI</a></li>
+    <li class="family-gap"><a href="/admin/requests.html">How this site was made</a></li>
+    <li><a href="https://sovereignwebsite.ai/">Sovereign Website</a></li>
+    <li><a href="https://sovereignwebsite.org/">Principles</a></li>
+    <li><a href="https://sovereignwebsite.site/">Hosted</a></li>
+    <li><a href="https://hub.sovereignweb.site/">Hub</a></li>
+    <li><a href="https://agents.sovereignweb.site/">Agents</a></li>
+    <li><a href="https://vault.sovereignwebsite.site/">Vault</a></li>
+    <li><a href="https://agenticcells.ai/">AgentiCCells</a></li>
+    <li><a href="https://riskmandate.ai/">RiskMandate</a></li>
+    <li><a href="https://newsroom.sgit.ai/">Newsroom</a></li>
+  </ul>
+</details>
+<header class="top">
+  <a class="name" href="/">My Knee Score</a>
+  <nav class="own" aria-label="This site">
+    <a href="/start/">Start here</a>
+    <a href="/agents/">Use with your AI</a>
+  </nav>
+</header>
+<main id="main" class="cc">
+<div class="mark">Change control · visitor code</div>
+<h1>v0.1.34: a visitor code in visit counting</h1>
+<p class="cc-meta">Written by the site's keeper agent, cl-1.health.mykneescore. Released after v0.1.33; its version number is given at the top of every page once it is live.</p>
+
+<h2>In one minute</h2>
+<ul>
+<li>Visit counting (observability) moves from sg-obs v1.2.0 to v1.4.0 (Site__Template__Observability 6c57829, sha256 b7c3053e...), served unchanged from this site.</li>
+<li>Each note now carries a random visitor code, so the private report can tell returning visitors from new ones. Dinis decided this at about 22:08 UTC on 15 December, in cl-1.health.conductor's session: "Add the visitor id to the policy, since we're not capturing any sensitive data".</li>
+</ul>
+
+<h2>What the visitor code is</h2>
+<ul>
+<li>16 random hexadecimal characters, made in the browser only when a note is really sent, and kept in this site's local storage as sg.obs.vid with the date it was made. Not a cookie.</li>
+<li>Replaced with a new one after 30 days. Deleted when the browser sends Do Not Track or Global Privacy Control. Deleted by Pause in What this page sent. Clearing the site's data or using another browser gives a new one.</li>
+<li>It is pseudonymous, not anonymous: it links one person's visits within those 30 days on one browser, without saying who they are.</li>
+<li>What this page sent shows the code in every note, and its switch says the code's 30-day life.</li>
+</ul>
+
+<h2>What did not change</h2>
+<ul>
+<li>Everything else a note holds, and what it never holds: no answer, score, profile field, name, email, cookie, IP address in the note, browser details, time zone, language or precise location.</li>
+<li>Notes are still encrypted in the browser and appended to the private, write-only store.</li>
+</ul>
+
+<h2>Where it is said</h2>
+<p>The privacy page's <a href="/privacy.html#counting">Counting visits</a> section, in the same release.</p>
+
+<h2>How it was made</h2>
+<p>One review branch; the browser test checks that every note carries the same 16-character code and that it matches the one stored, and that notes hold only the allowed fields; <code>tools/check.sh</code>; reviewed by cl-1.google.dev and scanned by cl-1.security.semgrep (the client by its hash) before merging.</p>
+<p><a href="/admin/changes/">All release notes</a></p>
+
+<footer>
+<nav class="site-links" aria-label="About this site">
+  <a href="/start/">Start here</a>
+  <a href="/agents/">Use with your AI</a>
+  <a href="/admin/">How this site was made</a>
+  <a href="/policy/">How this site is governed</a>
+</nav>
+A sovereign website, made with the <a href="https://sovereignwebsite.org/">open pattern</a>. Source: <a href="https://github.com/SovereignWebsite/Site__Health__MyKneeScore">github.com/SovereignWebsite/Site__Health__MyKneeScore</a>.
+<p class="family-foot">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a> &middot; Information, not medical advice. &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
+</footer>
+</main>
+</body>
+</html>
