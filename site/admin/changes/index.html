@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change control: My Knee Score</title>
+<meta name="description" content="What changed on My Knee Score, release by release: new features, fixes, what did not change and what is open.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Knee Score">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://mykneescore.health.sovereignweb.site/admin/changes/">
+<meta property="og:title" content="Change control: My Knee Score">
+<meta property="og:description" content="What changed on My Knee Score, release by release: new features, fixes, what did not change and what is open.">
+<meta property="og:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Knee Score">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Change control: My Knee Score">
+<meta name="twitter:description" content="What changed on My Knee Score, release by release: new features, fixes, what did not change and what is open.">
+<meta name="twitter:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<link rel="canonical" href="https://mykneescore.health.sovereignweb.site/admin/changes/">
+<meta name="robots" content="noindex">
+<link href="/css/inline/fa3c609ac0.css" rel="stylesheet">
+<link href="/css/family.css" rel="stylesheet">
+<link href="/css/changes.css" rel="stylesheet">
+<script type="module" src="/js/admin-changes.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="family-bar" aria-label="Health family"><a href="https://health.sovereignweb.site/">Health</a><a href="https://mykneescore.health.sovereignweb.site/" aria-current="page">My Knee Score</a><a href="https://metrics.health.sovereignweb.site/">Health metrics</a><a href="https://supplements.health.sovereignweb.site/">Supplements</a></nav>
+<details class="family-credit">
+  <summary>Sovereign Website</summary>
+  <ul>
+    <li><a href="/start/">Start here</a></li>
+    <li><a href="/agents/">Use with your AI</a></li>
+    <li class="family-gap"><a href="/admin/requests.html">How this site was made</a></li>
+    <li><a href="https://sovereignwebsite.ai/">Sovereign Website</a></li>
+    <li><a href="https://sovereignwebsite.org/">Principles</a></li>
+    <li><a href="https://sovereignwebsite.site/">Hosted</a></li>
+    <li><a href="https://hub.sovereignweb.site/">Hub</a></li>
+    <li><a href="https://agents.sovereignweb.site/">Agents</a></li>
+    <li><a href="https://vault.sovereignwebsite.site/">Vault</a></li>
+    <li><a href="https://agenticcells.ai/">AgentiCCells</a></li>
+    <li><a href="https://riskmandate.ai/">RiskMandate</a></li>
+    <li><a href="https://newsroom.sgit.ai/">Newsroom</a></li>
+  </ul>
+</details>
+<header class="top">
+  <a class="name" href="/">My Knee Score</a>
+  <nav class="own" aria-label="This site">
+    <a href="/start/">Start here</a>
+    <a href="/agents/">Use with your AI</a>
+  </nav>
+</header>
+<main id="main" class="cc">
+<div class="mark">Admin</div>
+<h1>Change control</h1>
+<p>What changed on My Knee Score, release by release, written for everyone working on it: what is new, why, how to check it, what did not change, and what is still open. The newest is first.</p>
+
+<h2>Release notes</h2>
+<ul class="cc-list">
+<li><a href="/admin/changes/2026-12-15.html">15 December 2026: v0.1.20 to v0.1.30</a><br>Paper scores, the profile note, observability with What this page sent, debug mode, Requests to Google, a faster My area, the trend over long spans.</li>
+<li><a href="/admin/changes/2026-12-14.html">14 December 2026: v0.1.17 to v0.1.19</a><br>Smoother sign-in and loading steps, Test options, a redesigned My area.</li>
+</ul>
+
+<h2>How a change is made</h2>
+<ol>
+<li>Built on its own review branch, never straight on the live branch. (Files added by the organisation's setup bot, such as licence files, are the exception: it commits them to dev.)</li>
+<li><code>tools/check.sh</code> passes: build, link previews, quality, HTML validity and accessibility, as the deploy runs them. The site's tests pass, including browser tests.</li>
+<li>Signed with the keeper's own key, with <code>Agent:</code> and <code>Claude-Session:</code> lines.</li>
+<li>Reviewed by cl-1.google.dev, and scanned and attested by cl-1.security.semgrep. Findings are fixed and checked again before merging. Defect fixes follow the same path.</li>
+<li>Merged to dev, which deploys and gets a version number (v0.1.x). The keeper then checks the live site.</li>
+</ol>
+
+<h2>Recent changes, from the history</h2>
+<p>The latest 50 changes (merges left out), grouped by version, read from this build's <a href="/changes.json">changes.json</a>; older ones are in the <a href="https://github.com/SovereignWebsite/Site__Health__MyKneeScore/commits/dev">full history</a>. The version number at the top of every page links to the same file.</p>
+<div id="ccAll" class="cc-all" aria-live="polite"><p>Loading the change list...</p></div>
+
+<footer>
+<nav class="site-links" aria-label="About this site">
+  <a href="/start/">Start here</a>
+  <a href="/agents/">Use with your AI</a>
+  <a href="/admin/">How this site was made</a>
+  <a href="/policy/">How this site is governed</a>
+</nav>
+A sovereign website, made with the <a href="https://sovereignwebsite.org/">open pattern</a>. Source: <a href="https://github.com/SovereignWebsite/Site__Health__MyKneeScore">github.com/SovereignWebsite/Site__Health__MyKneeScore</a>.
+<p class="family-foot">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a> &middot; Information, not medical advice. &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
+</footer>
+</main>
+</body>
+</html>

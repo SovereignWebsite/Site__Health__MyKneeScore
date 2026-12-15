@@ -1,0 +1,18 @@
+/* /admin/changes/: release notes for the team. */
+main.cc { max-width: 46rem; padding-top: 6vh; }
+.cc h2 { margin: 2rem 0 0.6rem; font-size: 1.35rem; }
+.cc h3 { margin: 1.2rem 0 0.4rem; font-size: 1.05rem; }
+.cc ul, .cc ol { color: var(--muted); padding-left: 1.3rem; }
+.cc li { margin: 0 0 0.45rem; }
+.cc li b, .cc p b { color: var(--fg); }
+.cc code { font-size: 0.9em; overflow-wrap: anywhere; }
+.cc-meta { font-size: 0.9rem; }
+.cc-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 0 0 1rem; }
+.cc-table th, .cc-table td { text-align: left; vertical-align: top; padding: 0.35rem 0.4rem; border-bottom: 1px solid var(--line); color: var(--fg); }
+.cc-table td:nth-child(2) { font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+.cc-list li { margin-bottom: 0.9rem; }
+.cc-ver { border-bottom: 1px solid var(--line); padding: 0.4rem 0; }
+.cc-ver summary { cursor: pointer; font-weight: 600; color: var(--fg); min-height: 44px; display: flex; align-items: center; }
+.cc-commit { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; color: var(--muted); }
+.cc-detail { font-size: 0.85rem; margin: 0.2rem 0 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .cc-table td:nth-child(2), .cc-table th:nth-child(2) { display: none; } }

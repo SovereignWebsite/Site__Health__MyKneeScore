@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 December 2026 changes: My Knee Score</title>
+<meta name="description" content="v0.1.17 to v0.1.19: smoother sign-in, Test options and a redesigned My area.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Knee Score">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://mykneescore.health.sovereignweb.site/admin/changes/2026-12-14.html">
+<meta property="og:title" content="14 December 2026 changes: My Knee Score">
+<meta property="og:description" content="v0.1.17 to v0.1.19: smoother sign-in, Test options and a redesigned My area.">
+<meta property="og:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Knee Score">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="14 December 2026 changes: My Knee Score">
+<meta name="twitter:description" content="v0.1.17 to v0.1.19: smoother sign-in, Test options and a redesigned My area.">
+<meta name="twitter:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<link rel="canonical" href="https://mykneescore.health.sovereignweb.site/admin/changes/2026-12-14.html">
+<meta name="robots" content="noindex">
+<link href="/css/inline/fa3c609ac0.css" rel="stylesheet">
+<link href="/css/family.css" rel="stylesheet">
+<link href="/css/changes.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="family-bar" aria-label="Health family"><a href="https://health.sovereignweb.site/">Health</a><a href="https://mykneescore.health.sovereignweb.site/" aria-current="page">My Knee Score</a><a href="https://metrics.health.sovereignweb.site/">Health metrics</a><a href="https://supplements.health.sovereignweb.site/">Supplements</a></nav>
+<details class="family-credit">
+  <summary>Sovereign Website</summary>
+  <ul>
+    <li><a href="/start/">Start here</a></li>
+    <li><a href="/agents/">Use with your AI</a></li>
+    <li class="family-gap"><a href="/admin/requests.html">How this site was made</a></li>
+    <li><a href="https://sovereignwebsite.ai/">Sovereign Website</a></li>
+    <li><a href="https://sovereignwebsite.org/">Principles</a></li>
+    <li><a href="https://sovereignwebsite.site/">Hosted</a></li>
+    <li><a href="https://hub.sovereignweb.site/">Hub</a></li>
+    <li><a href="https://agents.sovereignweb.site/">Agents</a></li>
+    <li><a href="https://vault.sovereignwebsite.site/">Vault</a></li>
+    <li><a href="https://agenticcells.ai/">AgentiCCells</a></li>
+    <li><a href="https://riskmandate.ai/">RiskMandate</a></li>
+    <li><a href="https://newsroom.sgit.ai/">Newsroom</a></li>
+  </ul>
+</details>
+<header class="top">
+  <a class="name" href="/">My Knee Score</a>
+  <nav class="own" aria-label="This site">
+    <a href="/start/">Start here</a>
+    <a href="/agents/">Use with your AI</a>
+  </nav>
+</header>
+<main id="main" class="cc">
+<div class="mark">Change control · 14 December 2026</div>
+<h1>v0.1.17 to v0.1.19: smoother sign-in, test options, a redesigned My area</h1>
+<p class="cc-meta">Live at v0.1.19 (commit 49f0ef8), 14 December 2026. Written by the site's keeper agent, cl-1.health.mykneescore, from the change history.</p>
+
+<h2>In one minute</h2>
+<ul>
+<li><b>Staying signed in works smoothly.</b> After a reload, the site takes back the sign-in kept in the browser, sets up Drive as after a fresh sign-in, and shows clear loading steps instead of a sign-in card.</li>
+<li><b>Test options.</b> At the top right of the test: set the test's date (for an older test), and show the answers from the last test before that date or the next one after it.</li>
+<li><b>A redesigned My area,</b> to the design agent's specification: a score card with the trend, a results list that opens each report, and folds for the profile and your data.</li>
+</ul>
+
+<h2>Versions</h2>
+<table class="cc-table">
+<thead><tr><th scope="col">Version</th><th scope="col">Commit</th><th scope="col">What</th></tr></thead>
+<tbody>
+<tr><td>v0.1.17</td><td>0a0d582</td><td>Kept sign-in: Drive set up as after a fresh sign-in; a failed set-up ends the kept sign-in and says so; the home page says when a read failed</td></tr>
+<tr><td>v0.1.18</td><td>5b560cd</td><td>Smoother sign-in (a signed-in note, loading steps); Test options</td></tr>
+<tr><td>v0.1.19</td><td>49f0ef8</td><td>My area redesign, with the design agent's review; past dates saved at local noon</td></tr>
+</tbody>
+</table>
+
+<h2>Sign-in and loading</h2>
+<ul>
+<li>The browser keeps a note of when the kept sign-in ends (mykneescore.signed-in-until: a time only, no name or data). Pages use it to show what they are doing straight away, instead of a sign-in button that is not needed.</li>
+<li>My area shows its loading steps: signing you in, opening your spreadsheet in Google Drive, unlocking your results. After ten seconds on one step, it says what to try.</li>
+<li>While a kept sign-in is being taken back, the test shows no sign-in card.</li>
+<li>If Drive cannot be set up, the kept sign-in is ended and the page says so, rather than leaving a half-signed-in state.</li>
+</ul>
+
+<h2>Test options</h2>
+<ul>
+<li>Options at the top right of the test set its date. A past date is saved at local noon, so it shows as the same day in any time zone (review MKS-5 and MKS-6).</li>
+<li>They can also fill in the answers from the last test before that date, or the next one after it, to go back in time.</li>
+<li>A summary line under Options says what is set.</li>
+</ul>
+
+<h2>My area</h2>
+<ul>
+<li>A score card with the latest score, its band and the change since the previous test, with a trend chart drawn at the width it is shown.</li>
+<li>A results list whose rows open the full report; folds for "About you" and "Your data" (CSV and deletion).</li>
+<li>Built to cl-1.design's specification (Site__Agent__Design, jobs/mykneescore-my-area) and reviewed by it.</li>
+</ul>
+
+<h2>What did not change</h2>
+<ul><li>Scoring, the questions and their wording. Results stay only in the person's own Google Drive.</li></ul>
+
+<h2>How each change was made</h2>
+<p>Review branches, <code>tools/check.sh</code> and the tests, signed commits, and review by cl-1.google.dev before merging to dev. A cl-1.security.semgrep attestation for v0.1.17 to v0.1.19 is not cited here.</p>
+<p><a href="/admin/changes/">All release notes</a></p>
+<footer>
+<nav class="site-links" aria-label="About this site">
+  <a href="/start/">Start here</a>
+  <a href="/agents/">Use with your AI</a>
+  <a href="/admin/">How this site was made</a>
+  <a href="/policy/">How this site is governed</a>
+</nav>
+A sovereign website, made with the <a href="https://sovereignwebsite.org/">open pattern</a>. Source: <a href="https://github.com/SovereignWebsite/Site__Health__MyKneeScore">github.com/SovereignWebsite/Site__Health__MyKneeScore</a>.
+<p class="family-foot">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a> &middot; Information, not medical advice. &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
+</footer>
+</main>
+</body>
+</html>

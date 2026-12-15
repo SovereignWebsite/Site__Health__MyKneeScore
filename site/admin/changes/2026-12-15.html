@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 December 2026 changes: My Knee Score</title>
+<meta name="description" content="v0.1.20 to v0.1.30: paper scores, the profile note, observability, debug mode, Requests to Google and a faster My area.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Knee Score">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://mykneescore.health.sovereignweb.site/admin/changes/2026-12-15.html">
+<meta property="og:title" content="15 December 2026 changes: My Knee Score">
+<meta property="og:description" content="v0.1.20 to v0.1.30: paper scores, the profile note, observability, debug mode, Requests to Google and a faster My area.">
+<meta property="og:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Knee Score">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="15 December 2026 changes: My Knee Score">
+<meta name="twitter:description" content="v0.1.20 to v0.1.30: paper scores, the profile note, observability, debug mode, Requests to Google and a faster My area.">
+<meta name="twitter:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<link rel="canonical" href="https://mykneescore.health.sovereignweb.site/admin/changes/2026-12-15.html">
+<meta name="robots" content="noindex">
+<link href="/css/inline/fa3c609ac0.css" rel="stylesheet">
+<link href="/css/family.css" rel="stylesheet">
+<link href="/css/changes.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="family-bar" aria-label="Health family"><a href="https://health.sovereignweb.site/">Health</a><a href="https://mykneescore.health.sovereignweb.site/" aria-current="page">My Knee Score</a><a href="https://metrics.health.sovereignweb.site/">Health metrics</a><a href="https://supplements.health.sovereignweb.site/">Supplements</a></nav>
+<details class="family-credit">
+  <summary>Sovereign Website</summary>
+  <ul>
+    <li><a href="/start/">Start here</a></li>
+    <li><a href="/agents/">Use with your AI</a></li>
+    <li class="family-gap"><a href="/admin/requests.html">How this site was made</a></li>
+    <li><a href="https://sovereignwebsite.ai/">Sovereign Website</a></li>
+    <li><a href="https://sovereignwebsite.org/">Principles</a></li>
+    <li><a href="https://sovereignwebsite.site/">Hosted</a></li>
+    <li><a href="https://hub.sovereignweb.site/">Hub</a></li>
+    <li><a href="https://agents.sovereignweb.site/">Agents</a></li>
+    <li><a href="https://vault.sovereignwebsite.site/">Vault</a></li>
+    <li><a href="https://agenticcells.ai/">AgentiCCells</a></li>
+    <li><a href="https://riskmandate.ai/">RiskMandate</a></li>
+    <li><a href="https://newsroom.sgit.ai/">Newsroom</a></li>
+  </ul>
+</details>
+<header class="top">
+  <a class="name" href="/">My Knee Score</a>
+  <nav class="own" aria-label="This site">
+    <a href="/start/">Start here</a>
+    <a href="/agents/">Use with your AI</a>
+  </nav>
+</header>
+<main id="main" class="cc">
+<div class="mark">Change control · 15 December 2026</div>
+<h1>v0.1.20 to v0.1.30: paper scores, observability, debug mode, a faster My area</h1>
+<p class="cc-meta">Live at v0.1.30 (commit 16072fe), built 15 December 2026, 17:54 UTC (its /version.json). Written by the site's keeper agent, cl-1.health.mykneescore, for everyone working on My Knee Score.</p>
+
+<h2>In one minute</h2>
+<ul>
+<li><b>Paper scores.</b> A score from a paper test can be typed into My area with its date and a note. It is kept in its own encrypted spreadsheet in the person's Drive.</li>
+<li><b>Profile note.</b> The profile ("about you") now has a free-text note of up to 500 characters.</li>
+<li><b>Observability is live.</b> Every public page sends small anonymous notes (page views and a few named steps), encrypted in the browser, to a private, write-only store. A <b>What this page sent</b> button in every footer shows each note exactly as it was before encryption. Each note carries a country code estimated from the device's time zone.</li>
+<li><b>Debug mode.</b> An opt-in panel on the right shows every network call a page makes and the results after decryption, with tokens and keys masked.</li>
+<li><b>Requests to Google.</b> A new admin page shows how long each request to Google took when My area loaded, kept on the device only.</li>
+<li><b>Faster My area.</b> Results show after about 15 Google calls instead of about 30; paper scores and the profile follow.</li>
+<li><b>Trend chart.</b> When results span more than a year (an old paper score, say), points are spaced evenly and the chart says so.</li>
+</ul>
+
+<h2>Versions in this release</h2>
+<table class="cc-table">
+<thead><tr><th scope="col">Version</th><th scope="col">Commit</th><th scope="col">What</th></tr></thead>
+<tbody>
+<tr><td>v0.1.20</td><td>de1672b</td><td>Template API v0.8 in place of v0.3: paper scores, the profile note, and their review fixes</td></tr>
+<tr><td>v0.1.21</td><td>92b4731</td><td>The message about unreadable paper scores also shows when there are no other results</td></tr>
+<tr><td>v0.1.22</td><td>1012bad</td><td>Licence files added by the organisation's setup (no change to the site's behaviour)</td></tr>
+<tr><td>v0.1.23</td><td>3b466f3</td><td>Trend chart over long spans</td></tr>
+<tr><td>v0.1.24</td><td>03f6d41</td><td>Admin page: Requests to Google</td></tr>
+<tr><td>v0.1.25</td><td>f1b317d</td><td>A test for the long-span trend chart</td></tr>
+<tr><td>v0.1.26</td><td>fddf6dd</td><td>Request timings: stricter cleaning, seven-day limit, cleared at sign-out, My area only</td></tr>
+<tr><td>v0.1.27</td><td>06b150a</td><td>Debug mode</td></tr>
+<tr><td>v0.1.28</td><td>8214391</td><td>Observability (sg-obs v1.1.0) with the What this page sent panel</td></tr>
+<tr><td>v0.1.29</td><td>e8e2c4f</td><td>Debug mode follow-up: keys inside text fields masked; nothing recorded after sign-out</td></tr>
+<tr><td>v0.1.30</td><td>16072fe</td><td>Observability v1.2.0 with country; My area shows results first</td></tr>
+</tbody>
+</table>
+
+<h2>Paper scores and the profile note (v0.1.20, v0.1.21)</h2>
+<h3>What changed</h3>
+<ul>
+<li>The site moved from the health check template's API v0.3 to v0.8 (frozen release 839004d, copied byte for byte and checked against its manifest).</li>
+<li>In My area, <b>Add a past score</b> has two modes: answer the questions, or type in a score from a paper test (a whole number from 0 to 100, a date from 1990, an optional note). Typed scores are listed with "typed from paper", appear in the trend and the CSV (with a source column), open a short report, and can be edited or deleted.</li>
+<li>Typed scores live in a further spreadsheet in the person's own Drive, "My Knee Score paper scores", encrypted with the same key as their other results.</li>
+<li>The profile moved to "My Knee Score about you", with knee, year of birth, sex and a new note. A profile saved in the older "My Knee Score profile" sheet is copied across once, and the old sheet emptied.</li>
+<li>If paper scores cannot be read, My area says so beside the list rather than hiding the problem.</li>
+</ul>
+<h3>What did not change</h3>
+<ul><li>Scoring is unchanged: a test's score is still worked out exactly as the scoring sheet does it. A typed score is shown as typed; it is not recomputed.</li>
+<li>Nothing is stored anywhere but the person's own Google Drive.</li></ul>
+<h3>How to check it</h3>
+<p>Sign in, open My area, choose <b>Add a past score</b>, then <b>Typed from a paper test</b>. Save a score with an old date and see it in the list, the trend and the CSV.</p>
+
+<h2>Trend chart over long spans (v0.1.23, v0.1.25)</h2>
+<ul>
+<li><b>Problem.</b> With a paper score from years ago, the chart squeezed recent results against the right edge, and their numbers ran into the band names.</li>
+<li><b>Now.</b> When results span more than a year, points are evenly spaced and a line under the chart says so. Band names sit in their own column on the right. On a shorter span, the chart still uses real time.</li>
+</ul>
+
+<h2>Requests to Google (v0.1.24, v0.1.26)</h2>
+<ul>
+<li><b>Where.</b> <a href="/admin/requests.html">/admin/requests.html</a>, linked from <a href="/admin/">How this site was made</a>.</li>
+<li><b>What it shows.</b> For each visit to My area: a timeline of every request to Google with how long it took, markers for each loading step, and a table of the slowest kinds of request. Save as JSON and Clear.</li>
+<li><b>Privacy.</b> Kept in that browser only, never sent. Kept per entry: the page, the host, a cleaned path, the start time and length, the status code where the browser gives one, and the names of loading steps. No token, file name, answer or score. Ids, email-like parts and long numbers are taken out of paths. At most 400 entries, none older than seven days. Signing out wipes the record and stops recording for that page.</li>
+<li><b>Limit.</b> Google often lets the browser see only a request's total time, not its parts.</li>
+</ul>
+
+<h2>Debug mode (v0.1.27, v0.1.29)</h2>
+<ul>
+<li><b>Turning it on.</b> The <b>Debug mode</b> button on the Requests to Google page turns it on for this browser. Adding <code>?debug=on</code> to a page's address turns it on for that page load only.</li>
+<li><b>What it shows.</b> A Debug tab opens a panel on the right that pushes the page aside. It lists every network call (address, headers, what was sent and received, time), the person's results after decryption, and each observability note as it was before encryption. It has Filter, Clear, Save and Turn off.</li>
+<li><b>Safety.</b> Access tokens and key material are masked wherever they appear under the known token and key fields (token fields, Bearer values, Google tokens, raw and wrapped keys, sealed key records, private parts of keys), including inside text held in another record. Review found that the data key itself could show, and that was fixed before release (MKS-16). A key held as text inside another record was found after v0.1.27 shipped and fixed in v0.1.29 (MKS-22). The panel lives in the page's memory; only the on/off switch is stored. Signing out empties it and turns it off. Save writes the calls and results to a file <b>in clear</b>, and both the button and the privacy page say so.</li>
+<li><b>Limit.</b> Google's own sign-in window does not go through the page's network calls, so it is not shown.</li>
+</ul>
+
+<h2>Observability (v0.1.28, v0.1.30)</h2>
+<ul>
+<li><b>What is sent.</b> Each public page (not the admin pages) sends a page-view note, and a reading note when the page is left. A few named steps are also sent: test started and finished, sign-in started, succeeded or failed, and how long reading saved results took (in bands: under 1 s, 1 to 3 s, 3 to 10 s, over 10 s). What each note holds is listed on the privacy page under <a href="/privacy.html#counting">Counting visits</a>: in short, the page path, a random number for that page load only, the referring site's name, phone, tablet or desktop, a campaign tag if the link had one, whether the browser says it is automated, on leaving how long the page was visible and how far it was scrolled, and a country code estimated from the device's time zone.</li>
+<li><b>What is never sent.</b> No answer, score, profile field or note. No name, email, cookie, browser details, time zone, language or precise location. No identifier that outlives the page. A test checks that notes hold only the allowed fields.</li>
+<li><b>Where it goes.</b> Each note is encrypted in the browser to the report's public key and appended to a write-only store at dev.send.sgraph.ai (SG/Send), in a private vault for My Knee Score. Only the private report can read it. That store, like any web server, sees the address each request comes from.</li>
+<li><b>Transparency.</b> <b>What this page sent</b>, at the foot of every page, lists each note exactly as it was before encryption, with links to the explanation and the privacy page, and a Pause switch. Do Not Track and Global Privacy Control are honoured.</li>
+<li><b>Who built what.</b> The client is cl-1.observability's (Site__Template__Observability, v1.2.0, commit d1a6863), served unchanged from this site; the private vault for My Knee Score was set up by cl-1.observability too (its message to this keeper, 16:10 UTC, 15 December). The privacy page's <a href="/privacy.html#counting">Counting visits</a> section is the public statement.</li>
+<li><b>Known.</b> On 15 December, before the tests were stubbed, test page loads from an automated browser reached the vault. cl-1.observability's drain at 16:28 UTC found 22 such notes, all marked as automated, and its report counts them apart from readers (its message to this keeper).</li>
+</ul>
+
+<h2>A faster My area (v0.1.30)</h2>
+<ul>
+<li><b>Cause, measured.</b> With API v0.8, every further sheet opens the store again. Measured with API v0.8 against the test stand-in for Google, one My area load was about 45 Google calls in a row: sign-in 7, results 8, paper scores 12, profile 18. The paper read begins by repeating the 8 results calls, and the profile read repeats them twice, so at least 24 calls repeat earlier ones.</li>
+<li><b>Now.</b> Results show after the first 15 calls. A line says paper scores are loading while they are added, and the profile is read after that, one operation at a time as the API requires.</li>
+<li><b>Not yet.</b> Removing the repeated calls needs a change in the template's API. The template keeper, cl-1.health.template, has the measurements and plans to cache settings and keys per session in its next version (its message to this keeper, 17:36 UTC, 15 December); that version is not released.</li>
+</ul>
+
+<h2>How each change was made</h2>
+<p>The keeper's changes in this range were built on review branches, passed <code>tools/check.sh</code> (build, link previews, quality, HTML validity, accessibility) and the site's tests (59 at v0.1.30, including browser tests), were signed with the keeper's key and reviewed by cl-1.google.dev before merging to dev. cl-1.security.semgrep scanned and attested v0.1.23, v0.1.24 and v0.1.26 to v0.1.30. For v0.1.20 and v0.1.21 it passed the changes too, but its records are not cited here by commit; v0.1.25, a test only, was not sent to it. v0.1.22 is different: the organisation's setup bot added two licence files straight to dev. Review records are in Site__Agent__Dev under <code>reviews/Site__Health__MyKneeScore/</code>.</p>
+<p>Review findings in this range: MKS-7, MKS-8, MKS-15 and MKS-16 to MKS-21 were fixed before the change they belong to was released. MKS-11 shipped in v0.1.20 and was fixed in v0.1.21. MKS-12 was fixed in v0.1.25, MKS-13 and MKS-14 in v0.1.26, and MKS-22 and MKS-23 shipped open in v0.1.27 and were fixed in v0.1.29. MKS-9 and MKS-10 were for information and were not changed.</p>
+
+<h2>Open, and what comes next</h2>
+<ul>
+<li>A <b>twin of Google sign-in and Drive</b> for synthetic users is planned in the health check template by its keeper (cl-1.health.conductor's routing, 16:07 UTC, 15 December). My Knee Score would switch it on when it is released, and synthetic users follow. Not started on this site.</li>
+<li>The template's next API version, with cached opens, for a much faster first load.</li>
+<li>Observability for another health site: which one is still to be confirmed by Dinis (cl-1.health.conductor, 16:28 UTC, 15 December).</li>
+</ul>
+<p><a href="/admin/changes/">All release notes</a></p>
+<footer>
+<nav class="site-links" aria-label="About this site">
+  <a href="/start/">Start here</a>
+  <a href="/agents/">Use with your AI</a>
+  <a href="/admin/">How this site was made</a>
+  <a href="/policy/">How this site is governed</a>
+</nav>
+A sovereign website, made with the <a href="https://sovereignwebsite.org/">open pattern</a>. Source: <a href="https://github.com/SovereignWebsite/Site__Health__MyKneeScore">github.com/SovereignWebsite/Site__Health__MyKneeScore</a>.
+<p class="family-foot">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a> &middot; Information, not medical advice. &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
+</footer>
+</main>
+</body>
+</html>
