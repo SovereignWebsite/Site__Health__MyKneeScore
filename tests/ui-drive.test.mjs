@@ -136,6 +136,19 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.match(items[0], /75 out of 100, Good/);
       assert.match(items[1], /50 out of 100, Pay attention/);
     });
+    await t.test('My scores: a trend over two years is evenly spaced, captioned, with band names right of the points (MKS-12)', async () => {
+      const old = { id: 'fictional0000', savedAt: '2024-11-01T10:00:00.000Z', label: 'Short Knee Score', answers: answersOf(6) };
+      const pg = await page(browser, { seed: [old, ...SEED] }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      assert.match(await pg.getAttribute('#msTrend svg', 'aria-label'), /\(evenly spaced\): 1 Nov 2024 60, 1 Nov 2026 50, 20 Nov 2026 75/);
+      assert.match(await pg.textContent('#msTrend .ms-trend-note'), /evenly spaced/);
+      const xs = await pg.$$eval('#msTrend .ms-tr-dot', (c) => c.map((d) => Number(d.getAttribute('cx'))));
+      assert.equal(xs.length, 3);
+      assert.ok(Math.abs((xs[1] - xs[0]) - (xs[2] - xs[1])) < 0.01, 'equal steps');
+      const names = await pg.$$eval('#msTrend .ms-tr-bandname', (t) => t.map((e) => e.getBBox().x));
+      assert.ok(names.length > 0 && names.every((x) => x > xs[2] + 10), 'band names right of the last point');
+    });
     await t.test('My scores: latest, change, trend, table and breakdown from Drive', async () => {
       const pg = await page(browser, { seed: SEED }, '/my-scores.html');
       await pg.click('#msGo');
