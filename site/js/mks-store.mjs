@@ -94,7 +94,7 @@ export async function resume(store, stage = () => {}) {
 
 // End the session here: forget the token and the sign-in this browser kept.
 export async function signOut(store) {
-  clearTimings(); // a shared computer keeps no trace of the visits (review MKS-13)
+  clearTimings({ stop: true }); // a shared computer keeps no trace of the visits (review MKS-13)
   signedHint.clear();
   try { await store.signOut(); } catch { /* nothing kept is left either way */ }
 }

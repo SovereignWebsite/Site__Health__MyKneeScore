@@ -10,7 +10,9 @@ const page = globalThis.location ? location.pathname : '';
 // Entries older than seven days are dropped at every read and write (review MKS-13).
 function load() { try { if (!globalThis.localStorage) return []; const now = Date.now(); return JSON.parse(localStorage.getItem(KEY) || '[]').filter((e) => now - e.run < AGE); } catch { return []; } }
 function keep(list) { try { if (globalThis.localStorage) localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX))); } catch { /* no storage: nothing is kept */ } }
-function add(e) { const list = load(); list.push({ run, page, ...e }); keep(list); }
+// After a clear (Sign out) nothing more is kept from this page, not even the revoke that follows (review MKS-15).
+let stopped = false, started = false;
+function add(e) { if (stopped) return; const list = load(); list.push({ run, page, ...e }); keep(list); }
 
 // A path keeps only the kind of call: a segment after files, spreadsheets, values, users or messages, a segment of
 // 20 or more characters, one with @ or ~, a token-like one (ya29) and any run of six or more digits become "…"
@@ -33,10 +35,13 @@ export function entryOf(r) {
 export function mark(name) { add({ kind: 'step', name, start: Math.round(performance.now()) }); }
 
 export function readTimings() { return load(); }
-export function clearTimings() { try { globalThis.localStorage?.removeItem(KEY); } catch { /* nothing to clear */ } }
+export function clearTimings({ stop = false } = {}) { if (stop) stopped = true; try { globalThis.localStorage?.removeItem(KEY); } catch { /* nothing to clear */ } }
 
-try {
-  new PerformanceObserver((l) => {
-    for (const r of l.getEntries()) { const e = entryOf(r); if (e) add(e); }
-  }).observe({ type: 'resource', buffered: true });
-} catch { /* an older browser: steps only */ }
+// Only My area calls this, so other pages keep nothing (review MKS-15).
+export function startTimings() {
+  if (started) return; started = true;
+  try {
+    new PerformanceObserver((l) => { for (const r of l.getEntries()) { const e = entryOf(r); if (e) add(e); } })
+      .observe({ type: 'resource', buffered: true });
+  } catch { /* an older browser: steps only */ }
+}

@@ -5,7 +5,8 @@
 // (a row opens its report); then, folded, how each area changed and the person's data (facts, CSV, raw table, sign out).
 // Heights and widths are set through element.style, which the page's CSP allows (no style attributes).
 import { questions } from './short-knee-score.mjs';
-import { mark } from './mks-timings.mjs';
+import { mark, startTimings } from './mks-timings.mjs';
+startTimings();
 import { scoreOf, bandOf, BANDS } from './score.mjs';
 import { openPaper, listPaper, savePaper, removePaper } from './paper.mjs';
 import { PROFILE_LABEL, openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';

@@ -35,3 +35,6 @@ test('entries older than seven days are dropped', () => {
   localStorage.setItem('mykneescore.timings', JSON.stringify([{ run: Date.now() - 8 * 86400000, kind: 'step', name: 'old', start: 1 }]));
   mark('new'); assert.deepEqual(readTimings().map((e) => e.name), ['new']); clearTimings();
 });
+test('nothing more is kept after a clear (review MKS-15)', () => {
+  clearTimings({ stop: true }); mark('after'); assert.equal(readTimings().length, 0);
+});
