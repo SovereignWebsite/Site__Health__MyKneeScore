@@ -133,9 +133,12 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.click('[data-open-quiz]');
       await pg.waitForFunction(() => window.SGObs && window.SGObs.sent().some((n) => n.note && n.note.name === 'quiz.started'));
       assert.ok((await pg.evaluate(() => window.SGObs.sent().map((n) => n.note.country))).every((c) => c === 'GB'), 'country from the time zone');
+      const vids = await pg.evaluate(() => window.SGObs.sent().map((n) => n.note.vid));
+      assert.ok(vids.every((v) => /^[0-9a-f]{16}$/.test(v) && v === vids[0]), 'one random visitor code on every note');
+      assert.equal(JSON.parse(await pg.evaluate(() => localStorage.getItem('sg.obs.vid'))).id, vids[0]);
       const notes = await pg.evaluate(() => window.SGObs.sent().map((n) => n.note));
       assert.ok(notes.some((n) => n.type === 'view'));
-      for (const n of notes) assert.deepEqual(Object.keys(n).filter((k) => !['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'agent', 'name', 'value', 'ver', 'via', 'country'].includes(k)), []);
+      for (const n of notes) assert.deepEqual(Object.keys(n).filter((k) => !['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'agent', 'name', 'value', 'ver', 'via', 'country', 'vid'].includes(k)), []);
       assert.equal(await pg.$$eval('[data-sg-obs-panel] button', (b) => b.length), 1);
     });
     await t.test('signed in at the start with earlier scores: the card lists them before question 1', async () => {
