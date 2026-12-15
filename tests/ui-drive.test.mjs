@@ -33,7 +33,7 @@ export function createDriveStore() {
       if (fail.sheetThrows) throw err('configuration');
       window.__drive.sheets = window.__drive.sheets || {}; const rows = window.__drive.sheets[name] = window.__drive.sheets[name] || [];
       return {
-        list: () => Promise.resolve(rows.slice()),
+        list: () => (fail.listDelay ? new Promise((r) => setTimeout(() => r(rows.slice()), fail.listDelay)) : Promise.resolve(rows.slice())),
         save: (item) => { rows.push(item); return Promise.resolve({ created: true }); },
         saveTyped: ({ id, label, date, score, note }) => {
           if (!Number.isInteger(score) || score < 0 || score > 100) return Promise.reject(err('invalid_response'));
@@ -393,6 +393,14 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.equal((await pg.evaluate(() => window.__drive.sheets.about)).length, 0);
       assert.match(await pg.textContent('#msProfileLine'), /Your profile: not filled in/);
       assert.equal((await pg.evaluate(() => window.__drive.saved)).length, 2, 'results untouched');
+    });
+    await t.test('My area shows the main results before the paper scores and the profile are read (speed, 15 Dec)', async () => {
+      const pg = await page(browser, { seed: SEED, resumed: true, listDelay: 1500 }, '/my-scores.html');
+      await pg.waitForSelector('#msHave:not([hidden])', { timeout: 1200 });
+      assert.match(await pg.textContent('#msPaperMsg'), /Loading your scores typed in from paper/);
+      assert.equal(await pg.$$eval('#msList li', (r) => r.length), 2);
+      await pg.waitForFunction(() => document.getElementById('msPaperMsg').hidden, null, { timeout: 5000 });
+      assert.equal(await pg.evaluate(() => window.__drive.calls.sheet), 2, 'paper, then the profile');
     });
     await t.test('a profile sheet that cannot open: tried once per person, the page carries on (MKS-2)', async () => {
       const pg = await page(browser, { seed: SEED, sheetThrows: true }, '/my-scores.html');
