@@ -22,11 +22,24 @@ export const openProfile = (store) => store.sheet(SHEET, profileQuestions(), { t
 const newest = (rows) => rows.slice().sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0] || null;
 
 // The newest row, or null. With none yet, a profile in the earlier sheet is copied here first.
+// The earlier sheet, or null if it cannot open. list() never creates it.
+const openLegacy = (store) => { try { return store.sheet(LEGACY, legacyQuestions()); } catch { return null; } };
+// Empty the earlier sheet if it still holds rows (a remove that failed after a copy, review MKS-7).
+async function emptyLegacy(store) {
+  const legacy = openLegacy(store);
+  if (!legacy) return;
+  const old = await legacy.list();
+  if (old.length) await legacy.remove(old.map((r) => r.id));
+}
 export async function readProfile(sheet, store) {
   let p = newest((await sheet.list()).filter((r) => r.label === PROFILE_LABEL));
-  if (p || !store) return p;
-  let legacy;
-  try { legacy = store.sheet(LEGACY, legacyQuestions()); } catch { return null; }
+  if (p || !store) {
+    // Copied earlier but the earlier sheet was not emptied: try again (once per read; a failure leaves it for later).
+    if (p && store) { try { await emptyLegacy(store); } catch { /* tried again at the next read */ } }
+    return p;
+  }
+  const legacy = openLegacy(store);
+  if (!legacy) return null;
   const old = await legacy.list();
   const last = newest(old.filter((r) => r.label === PROFILE_LABEL));
   if (!last) return null;
@@ -46,9 +59,11 @@ export async function writeProfile(sheet, answers) {
   return item;
 }
 
-export async function clearProfile(sheet) {
+// Remove my profile empties the earlier sheet too, so an old copy can never come back (review MKS-7).
+export async function clearProfile(sheet, store) {
   const before = await sheet.list();
   if (before.length) await sheet.remove(before.map((r) => r.id));
+  if (store) await emptyLegacy(store);
 }
 
 // "Right knee · born 1975 · Female", or '' when nothing is filled in (the note is shown on its own).

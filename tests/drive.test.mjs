@@ -106,6 +106,29 @@ test('the profile: "My Knee Score about you", encrypted, one row kept, with a no
   assert.deepEqual((await store.history()).map((r) => r.id), ['fictional0007'], 'results untouched');
 });
 
+test('a removed profile never comes back from the earlier sheet, even if emptying it failed once (review MKS-7)', async () => {
+  const { openProfile, readProfile, clearProfile } = await import('../site/js/profile.mjs');
+  const fake = fakeGoogle();
+  const store = open(fake.env);
+  await store.signIn(); await store.grantDrive();
+  await store.save(fictional('fictional0009', 5));
+  const qs = [
+    { id: 'knee', type: 'choice', optional: true, options: [{ value: 'left', label: 'L' }, { value: 'right', label: 'R' }, { value: 'both', label: 'B' }] },
+    { id: 'born', type: 'number', optional: true, min: 1900, max: new Date().getFullYear(), step: 1 },
+    { id: 'sex', type: 'choice', optional: true, options: [{ value: 'female', label: 'F' }, { value: 'male', label: 'M' }, { value: 'not-said', label: 'N' }] }];
+  await store.sheet('profile', qs).save({ id: 'fictionalold2', savedAt: '2026-12-14T13:00:00.000Z', label: 'My Knee Score profile', answers: { knee: 'left', born: null, sex: null } });
+  // The first remove on the earlier sheet fails (a network error), after the copy is saved.
+  const real = store.sheet.bind(store); let failed = false;
+  const flaky = { ...store, sheet: (name, q, o) => { const h = real(name, q, o); if (name !== 'profile') return h;
+    return { ...h, list: h.list, remove: (ids) => { if (!failed) { failed = true; return Promise.reject(Object.assign(new Error('network'), { code: 'request' })); } return h.remove(ids); } }; } };
+  const sheet = openProfile(store);
+  await assert.rejects(readProfile(sheet, flaky));
+  assert.equal((await real('profile', qs).list()).length, 1, 'the earlier row is still there');
+  await clearProfile(sheet, store);
+  assert.equal(await readProfile(sheet, store), null, 'removed stays removed');
+  assert.equal((await real('profile', qs).list()).length, 0);
+});
+
 test('paper scores: typed in, in "My Knee Score paper scores", whole numbers 0 to 100, date from 1990, optional note', async () => {
   const { openPaper, listPaper, savePaper, removePaper } = await import('../site/js/paper.mjs');
   const fake = fakeGoogle();

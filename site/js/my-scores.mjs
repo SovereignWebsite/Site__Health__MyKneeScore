@@ -14,18 +14,20 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const addDays = (iso, n) => new Date(new Date(iso).getTime() + n * 86400000).toISOString();
-let profileLoading = Promise.resolve(), paperSheet = null, paperFor = null;
+let profileLoading = Promise.resolve(), paperSheet = null, paperFor = null, paperProblem = '';
 // The score of a row: worked out from its answers, or typed in from a paper test (API v0.8 typed results).
 const scoreOfRow = (r) => (r.typed ? r.score : scoreOf(r.answers));
 // Every result: the main sheet's checks and the paper scores (a further sheet), read together.
 async function readAll(me) {
   const items = await storeNow.history();
   if (paperFor !== me) { paperFor = me; paperSheet = null; }
-  if (paperSheet === false) return items; // it could not open for this person: tried once (as the profile, MKS-2)
+  // A paper sheet that cannot be read is said beside the list, never hidden (review MKS-8).
+  paperProblem = '';
+  if (paperSheet === false) { paperProblem = 'Your scores typed in from paper could not be opened, so they are not shown. Reload the page to try again.'; return items; }
   try { if (!paperSheet) paperSheet = openPaper(storeNow); }
-  catch { paperSheet = false; return items; }
+  catch { paperSheet = false; paperProblem = 'Your scores typed in from paper could not be opened, so they are not shown. Reload the page to try again.'; return items; }
   try { return items.concat(await listPaper(paperSheet)); }
-  catch { return items; } // a read that fails leaves the checks showing
+  catch (err) { paperProblem = `Your scores typed in from paper could not be read, so they are not shown: ${errorText(err)}`; return items; }
 }
 let rowsNow = [], storeNow = null, meNow = null, profileSheet = null, profileNow = null, profileFor = null;
 
@@ -136,6 +138,7 @@ function render(me, items) {
   next(latest);
   $('msNext').hidden = rows.length < 2; // one result: the trend box already says when to retest
   list(rows);
+  $('msPaperMsg').textContent = paperProblem; $('msPaperMsg').hidden = !paperProblem;
   const answered = rows.filter((x) => !x.r.typed);
   $('msAreas').hidden = !answered.length; // typed scores have no areas
   if (answered.length) areas(answered[0], answered[1]);
@@ -486,7 +489,7 @@ async function removeProfile() {
   if (!window.confirm('Remove your profile from your Google Drive? Your results stay. The empty "My Knee Score profile" spreadsheet stays in your Drive; delete it there if you like.')) return;
   const msg = $('msProfileMsg');
   $('msProfileSave').disabled = true; $('msProfileClear').disabled = true; msg.textContent = 'Removing from your Google Drive...';
-  try { await clearProfile(profileSheet || (profileSheet = openProfile(storeNow))); profileNow = null; facts(meNow, rowsNow); $('msProfile').close(); }
+  try { await clearProfile(profileSheet || (profileSheet = openProfile(storeNow)), storeNow); profileNow = null; facts(meNow, rowsNow); $('msProfile').close(); }
   catch (err) { msg.textContent = errorText(err); $('msProfileSave').disabled = false; $('msProfileClear').disabled = false; }
 }
 

@@ -381,6 +381,7 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.click('#msEditSave');
       await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
       assert.equal(await pg.evaluate(() => window.__drive.calls.sheet), 2, 'the profile and the paper sheet, each tried once');
+      assert.match(await pg.textContent('#msPaperMsg'), /typed in from paper could not be opened/, 'said, not hidden (MKS-8)');
     });
     await t.test('kept sign-in: Drive is set up as after a fresh sign-in, then My area reads; a failed read is said', async () => {
       const pg = await page(browser, { resumed: true, seed: SEED }, '/my-scores.html');

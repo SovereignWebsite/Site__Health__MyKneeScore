@@ -194,3 +194,5 @@
 .ms-count { font-size: 0.85rem; color: #45564c; }
 .ms-report-typed { margin: 1rem 0 0; padding: 0.7rem 0.9rem; border: 1px dashed rgba(250, 247, 239, 0.4); border-radius: 10px; color: #f3efe3; text-align: left; }
 .ms-mode label { display: block; }
+.ms-paper-msg { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; border-left: 3px solid #7d6230; background: #f6f2e6; color: #22312a; }
+.ms-paper-msg[hidden] { display: none; }
