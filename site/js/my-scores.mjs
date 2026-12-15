@@ -5,6 +5,7 @@
 // (a row opens its report); then, folded, how each area changed and the person's data (facts, CSV, raw table, sign out).
 // Heights and widths are set through element.style, which the page's CSP allows (no style attributes).
 import { questions } from './short-knee-score.mjs';
+import { mark } from './mks-timings.mjs';
 import { scoreOf, bandOf, BANDS } from './score.mjs';
 import { openPaper, listPaper, savePaper, removePaper } from './paper.mjs';
 import { PROFILE_LABEL, openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';
@@ -42,6 +43,7 @@ const SIGNIN_STEPS = [["Waiting for Google's window", "Choose your account and a
 let slowTimer = null;
 function loading(steps, at) {
   clearTimeout(slowTimer);
+  mark(steps === null ? 'shown' : steps[at][0]);
   if (steps === null) { $('msLoading').hidden = true; return; }
   // After 10 s on one step, the hint says what to do (cl-1.design's spec, section 4).
   slowTimer = setTimeout(() => { $('msLoadHint').textContent = steps[at][2]; }, 10000);
