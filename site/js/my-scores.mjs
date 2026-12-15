@@ -21,11 +21,17 @@ const addDays = (iso, n) => new Date(new Date(iso).getTime() + n * 86400000).toI
 let profileLoading = Promise.resolve(), paperSheet = null, paperFor = null, paperProblem = '';
 // The score of a row: worked out from its answers, or typed in from a paper test (API v0.8 typed results).
 const scoreOfRow = (r) => (r.typed ? r.score : scoreOf(r.answers));
-// Every result: the main sheet's checks and the paper scores (a further sheet), read together.
-async function readAll(me) {
+// Every result: the main sheet's checks and the paper scores (a further sheet). API v0.8 runs one Google operation at
+// a time, and each further sheet opens the store again (about 12 calls for the paper sheet, 18 for the profile), so
+// on load My area shows the main results first, then adds the paper scores, then reads the profile (Dinis, 15 Dec
+// 2026: "it's taking quite a while to open").
+async function readMain() {
   const t0 = performance.now();
   const items = await storeNow.history();
   obs('drive.read', bucket(performance.now() - t0));
+  return items;
+}
+async function withPaper(me, items) {
   if (paperFor !== me) { paperFor = me; paperSheet = null; }
   // A paper sheet that cannot be read is said beside the list, never hidden (review MKS-8).
   paperProblem = '';
@@ -35,6 +41,9 @@ async function readAll(me) {
   try { return items.concat(await listPaper(paperSheet)); }
   catch (err) { paperProblem = `Your scores typed in from paper could not be read, so they are not shown: ${errorText(err)}`; return items; }
 }
+async function readAll(me) { return withPaper(me, await readMain()); }
+// The profile is read only once the paper scores are in, as the store takes one operation at a time.
+let paperDone = Promise.resolve();
 let rowsNow = [], storeNow = null, meNow = null, profileSheet = null, profileNow = null, profileFor = null;
 
 
@@ -77,7 +86,11 @@ async function start() {
     loading(steps, 2);
     showAccount(me);
     try {
-      render(me, await readAll(me)); loading(null);
+      const main = await readMain();
+      let finish; paperDone = new Promise((r) => { finish = r; });
+      paperProblem = 'Loading your scores typed in from paper...';
+      render(me, main); loading(null);
+      try { const all = await withPaper(me, main); if (meNow === me) render(me, all); } finally { finish(); }
       if (location.hash === '#profile') profileLoading.then(() => { if (meNow) openProfileDialog(); });
     }
     catch (err) { showSignin(`You are signed in, but your scores could not be read: ${errorText(err)} Continue with Google to try again.`); }
@@ -130,7 +143,7 @@ function render(me, items) {
   debugLog('My area: your results after decryption', items);
   if (me !== meNow) { profileSheet = null; profileNow = null; }
   meNow = me;
-  if (profileFor !== me) { profileFor = me; profileLoading = loadProfile(me); } // once per person (review MKS-2)
+  if (profileFor !== me) { profileFor = me; profileLoading = paperDone.then(() => loadProfile(me)); } // once per person (review MKS-2), after the paper scores
   $('msSignin').hidden = true; $('msView').hidden = false;
   const rows = newestFirst(items).map((r) => ({ r, score: scoreOfRow(r) }));
   rowsNow = rows;
