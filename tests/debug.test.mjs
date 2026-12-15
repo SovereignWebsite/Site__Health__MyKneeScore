@@ -27,3 +27,10 @@ test('JWK private parts and wrapped keys are masked; public parts stay', () => {
   assert.equal(JSON.parse(maskBody('{"wrappedKey":"abc","n":1}')).wrappedKey, '[masked]');
   assert.equal(JSON.parse(maskBody('{"kty":"oct","k":"sym"}')).k, '[masked]');
 });
+test('a key record inside a JSON string is masked too (review MKS-22)', async () => {
+  const { record } = await createDataKey();
+  const inner = JSON.stringify({ content: JSON.stringify(record) });
+  assert.ok(!maskBody(inner).includes(record.raw));
+  const escapedNonJson = 'x ' + JSON.stringify(JSON.stringify(record));
+  assert.ok(!maskBody(escapedNonJson).includes(record.raw));
+});

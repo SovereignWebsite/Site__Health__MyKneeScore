@@ -10,7 +10,7 @@ const opened = new Set(); // which items are open, kept across redraws
 
 // The lasting switch is the button on /admin/requests.html. ?debug=on turns it on for this page load only and is
 // taken out of the address; ?debug=off turns the lasting switch off (review MKS-17).
-let onceOn = false;
+let onceOn = false, stopped = false;
 export function debugOn() {
   try {
     const u = new URL(location.href), q = u.searchParams.get('debug');
@@ -34,6 +34,8 @@ export function mask(s) {
 const JWK_SECRET = ['d', 'p', 'q', 'dp', 'dq', 'qi', 'k'];
 function maskKeysIn(v) {
   if (Array.isArray(v)) return v.map(maskKeysIn);
+  // A JSON document held as a string inside JSON is opened and masked too (review MKS-22).
+  if (typeof v === 'string' && /^\s*[[{]/.test(v)) { try { return JSON.stringify(maskKeysIn(JSON.parse(v))); } catch { return v; } }
   if (!v || typeof v !== 'object') return v;
   const out = {}, isKey = typeof v.kind === 'string' && /-key$/.test(v.kind), isJwk = typeof v.kty === 'string';
   for (const [k, x] of Object.entries(v)) {
@@ -44,8 +46,9 @@ function maskKeysIn(v) {
 }
 export function maskBody(text) {
   let s = String(text);
-  try { return mask(JSON.stringify(maskKeysIn(JSON.parse(s)), null, 2)); } catch { /* not JSON */ }
+  try { s = JSON.stringify(maskKeysIn(JSON.parse(s)), null, 2); } catch { /* not JSON: masked by pattern below */ }
   s = s.replace(/("(?:raw|wrappedKey)"\s*:\s*)"[^"]*"/g, '$1"[masked]"');
+  s = s.replace(/(\\"(?:raw|wrappedKey)\\"\s*:\s*)\\"[^\\"]*\\"/g, '$1\\"[masked]\\"'); // escaped, inside a string
   if (/"kty"\s*:/.test(s)) s = s.replace(/("(?:d|p|q|dp|dq|qi|k)"\s*:\s*)"[^"]*"/g, '$1"[masked]"');
   return mask(s);
 }
@@ -61,6 +64,7 @@ function bodyText(b) {
 }
 
 function push(e) {
+  if (stopped) return; // after Sign out nothing more is recorded on this page (review MKS-23)
   entries.push(e); if (entries.length > MAX) entries.shift();
   if (panel) draw();
 }
@@ -150,6 +154,6 @@ export function debugEntries() { return entries.slice(); }
 
 // Sign out: the panel forgets everything and debug mode goes off, so the next person here sees nothing (MKS-17).
 export function debugReset() {
-  entries.length = 0; opened.clear(); onceOn = false; setDebug(false);
+  entries.length = 0; opened.clear(); onceOn = false; stopped = true; setDebug(false);
   if (panel) { draw(); }
 }
