@@ -1,0 +1,18 @@
+/* Debug mode (js/mks-debug.mjs): a panel on the right that pushes the page aside. */
+html.dbg-open body { margin-right: min(440px, 100vw); }
+.dbg-tab { position: fixed; right: 0; bottom: 5rem; z-index: 1001; padding: 0.6rem 0.8rem; min-height: 44px; border: 1px solid #1d1d1b; border-right: 0; border-radius: 8px 0 0 8px; background: #1d1d1b; color: #fbfaf7; font: 600 0.85rem/1 system-ui, sans-serif; cursor: pointer; }
+html.dbg-open .dbg-tab { right: min(440px, 100vw); }
+.dbg-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); z-index: 1000; display: flex; flex-direction: column; background: #141513; color: #ecebe6; border-left: 1px solid #3a3b37; font: 13px/1.45 system-ui, sans-serif; }
+.dbg-panel[hidden] { display: none; }
+.dbg-top { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.6rem; border-bottom: 1px solid #3a3b37; }
+.dbg-find { flex: 1 1 8rem; min-width: 0; min-height: 36px; padding: 0.3rem 0.5rem; border: 1px solid #5d5c57; border-radius: 6px; background: #1d1e1b; color: #ecebe6; font: inherit; }
+.dbg-btn { min-height: 36px; padding: 0.3rem 0.6rem; border: 1px solid #5d5c57; border-radius: 6px; background: #1d1e1b; color: #ecebe6; font: inherit; cursor: pointer; }
+.dbg-note { margin: 0; padding: 0.4rem 0.6rem; color: #c9c7bf; border-bottom: 1px solid #3a3b37; }
+.dbg-note a { color: #9fd8b8; }
+.dbg-list { flex: 1; overflow: auto; }
+.dbg-item { border-bottom: 1px solid #2c2d29; }
+.dbg-item summary { padding: 0.35rem 0.6rem; cursor: pointer; overflow-wrap: anywhere; }
+.dbg-app summary { color: #f0c987; }
+.dbg-block { padding: 0 0.6rem 0.4rem; }
+.dbg-h { color: #c9c7bf; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.3rem; }
+.dbg-pre { margin: 0.2rem 0 0; padding: 0.4rem; max-height: 18rem; overflow: auto; background: #0b0c0a; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.4 ui-monospace, Menlo, monospace; color: #ecebe6; }

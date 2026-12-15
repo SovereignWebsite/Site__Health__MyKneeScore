@@ -10,6 +10,7 @@ startTimings();
 import { scoreOf, bandOf, BANDS } from './score.mjs';
 import { openPaper, listPaper, savePaper, removePaper } from './paper.mjs';
 import { PROFILE_LABEL, openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';
+import { debugLog } from './mks-debug.mjs';
 import { signedHint, resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap, accountMenuClose } from './mks-store.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -123,6 +124,7 @@ const bandWords = (score) => bandOf(score).name.replace(/\s*\((\d+)–(\d+)\)/, 
 const bandShort = (score) => bandOf(score).name.replace(/\s*\(.*$/, '');
 
 function render(me, items) {
+  debugLog('My area: your results after decryption', items);
   if (me !== meNow) { profileSheet = null; profileNow = null; }
   meNow = me;
   if (profileFor !== me) { profileFor = me; profileLoading = loadProfile(me); } // once per person (review MKS-2)
