@@ -146,6 +146,7 @@
 .ms-who[hidden] { display: none; }
 .ms-trend { margin: 1rem 0 0.2rem; }
 .ms-trend-one { margin: 0; padding: 0.7rem 0.9rem; border: 1px dashed rgba(250, 247, 239, 0.35); border-radius: 10px; color: #f3efe3; }
+.ms-trend-note { margin: 0.35rem 0 0; font-size: 0.8rem; color: #f3efe3; opacity: 0.85; }
 .ms-tr { display: block; width: 100%; height: auto; }
 .ms-tr-band0 { fill: rgba(250, 247, 239, 0.07); } .ms-tr-band1 { fill: rgba(250, 247, 239, 0.13); }
 .ms-tr-bandname { fill: rgba(250, 247, 239, 0.8); font-size: 12px; font-family: 'Hanken Grotesk', sans-serif; }

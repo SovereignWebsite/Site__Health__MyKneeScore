@@ -176,32 +176,39 @@ function trend(rows) {
   // Drawn at the width it is shown, so its text stays 12 px on a phone (cl-1.design's review of deea224); a phone
   // drops the 0 and 100 labels.
   const W = Math.max(260, Math.round(box.clientWidth || 320)), narrow = W < 420;
-  const H = narrow ? 170 : 200, L = narrow ? 6 : 34, R = 8, T = 18, B = 26;
-  const t0 = new Date(series[0].r.savedAt).getTime(), tLast = new Date(series[series.length - 1].r.savedAt).getTime();
+  // Band names sit in their own gutter at the right, so they never meet a point or its value.
+  const H = narrow ? 170 : 200, L = narrow ? 6 : 34, G = narrow ? 92 : 100, R = 4, T = 18, B = 26;
+  const ts = series.map((p) => new Date(p.r.savedAt).getTime());
+  const t0 = ts[0], tLast = ts[ts.length - 1];
+  // Over a year apart (an old paper score, say), real time would crowd the recent points together, so the points
+  // are spaced evenly instead and the chart says so.
+  const even = tLast - t0 > 365 * 86400000;
+  const PW = W - L - G - R, step = PW / (series.length + 0.5);
   const t1 = tLast + 28 * 86400000;
-  const x = (t) => L + (t - t0) / (t1 - t0) * (W - L - R);
+  const xi = (i) => even ? L + step * (i + 0.25) : L + (ts[i] - t0) / (t1 - t0) * PW;
+  const nextX = even ? L + step * (series.length - 0.25) : L + (tLast + 14 * 86400000 - t0) / (t1 - t0) * PW;
   const y = (v) => T + (100 - v) / 100 * (H - T - B);
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ms-tr', role: 'img',
-    'aria-label': 'Your scores over time: ' + series.map((p) => `${day(p.r.savedAt)} ${p.score}`).join(', ') });
+    'aria-label': 'Your scores over time' + (even ? ' (evenly spaced)' : '') + ': ' + series.map((p) => `${day(p.r.savedAt)} ${p.score}`).join(', ') });
   BANDS.forEach((b, i) => {
     const top = i === 0 ? 100 : BANDS[i - 1].min - 1, bottom = b.min;
     svg.append(svgEl('rect', { x: L, y: y(top + (i === 0 ? 0 : 1)), width: W - L - R, height: y(bottom) - y(top + (i === 0 ? 0 : 1)), class: `ms-tr-band ms-tr-band${i % 2}` }));
-    // Band names at the right, clear of the points (which start at the left).
-    if (y(bottom) - y(top) > 11) svg.append(svgEl('text', { x: x(tLast + 14 * 86400000) - 4, y: y(top) + 10, class: 'ms-tr-bandname', 'text-anchor': 'end' }, b.name.replace(/\s*\(.*$/, '')));
+    if (y(bottom) - y(top) > 11) svg.append(svgEl('text', { x: W - R - 2, y: y(top) + 10, class: 'ms-tr-bandname', 'text-anchor': 'end' }, b.name.replace(/\s*\(.*$/, '')));
   });
-  svg.append(svgEl('rect', { x: x(tLast + 14 * 86400000), y: T, width: x(t1) - x(tLast + 14 * 86400000), height: H - T - B, class: 'ms-tr-next' }));
-  svg.append(svgEl('text', { x: x(tLast + 21 * 86400000), y: H - B - 4, class: 'ms-tr-nextname', 'text-anchor': 'middle' }, 'next'));
+  svg.append(svgEl('rect', { x: nextX, y: T, width: L + PW - nextX, height: H - T - B, class: 'ms-tr-next' }));
+  svg.append(svgEl('text', { x: (nextX + L + PW) / 2, y: H - B - 4, class: 'ms-tr-nextname', 'text-anchor': 'middle' }, 'next'));
   if (!narrow) for (const v of [0, 100]) svg.append(svgEl('text', { x: L - 4, y: y(v) + 3, class: 'ms-tr-axis', 'text-anchor': 'end' }, String(v)));
-  svg.append(svgEl('polyline', { points: series.map((p) => `${x(new Date(p.r.savedAt).getTime())},${y(p.score)}`).join(' '), class: 'ms-tr-line' }));
-  for (const p of series) {
-    const px = x(new Date(p.r.savedAt).getTime()), py = y(p.score);
+  svg.append(svgEl('polyline', { points: series.map((p, i) => `${xi(i)},${y(p.score)}`).join(' '), class: 'ms-tr-line' }));
+  series.forEach((p, i) => {
+    const px = xi(i), py = y(p.score);
     svg.append(svgEl('circle', { cx: px, cy: py, r: 3.5, class: 'ms-tr-dot' }));
     svg.append(svgEl('text', { x: px, y: py - 7, class: 'ms-tr-val', 'text-anchor': 'middle' }, String(p.score)));
-  }
-  const short = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  });
+  const short = (t) => new Date(t).toLocaleDateString('en-GB', even ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
   svg.append(svgEl('text', { x: L, y: H - 6, class: 'ms-tr-axis' }, short(t0)));
-  svg.append(svgEl('text', { x: x(tLast), y: H - 6, class: 'ms-tr-axis', 'text-anchor': 'middle' }, short(tLast)));
+  svg.append(svgEl('text', { x: xi(series.length - 1), y: H - 6, class: 'ms-tr-axis', 'text-anchor': 'middle' }, short(tLast)));
   box.replaceChildren(svg);
+  if (even) box.append(el('p', 'ms-trend-note', 'Points are evenly spaced: your scores span more than a year.'));
 }
 // Redrawn when the width changes (a phone turned, a window resized).
 let trendWidth = 0;
