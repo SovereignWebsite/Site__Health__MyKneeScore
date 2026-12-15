@@ -9,3 +9,21 @@ test('tokens are masked wherever they appear', () => {
   assert.equal(mask('no secrets'), 'no secrets');
 });
 test('debug mode is off outside a browser', () => { assert.equal(debugOn(), false); });
+const { maskBody } = await import('../site/js/mks-debug.mjs');
+const { createDataKey } = await import('../site/api/v0/v0.8/crypto.mjs');
+test('a data key record never shows its key, compact or pretty, alone or in a multipart upload (review MKS-16)', async () => {
+  const { record } = await createDataKey();
+  assert.ok(record.raw && record.raw.length > 20);
+  for (const text of [JSON.stringify(record), JSON.stringify(record, null, 2), `--b\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(record)}\r\n--b--`]) {
+    const out = maskBody(text);
+    assert.ok(!out.includes(record.raw), 'raw key hidden');
+    assert.match(out, /"raw":\s*"\[masked\]"/);
+  }
+  assert.ok(maskBody(JSON.stringify({ files: [record] })).includes('[masked]'));
+});
+test('JWK private parts and wrapped keys are masked; public parts stay', () => {
+  const out = JSON.parse(maskBody(JSON.stringify({ kty: 'EC', crv: 'P-256', x: 'pubx', y: 'puby', d: 'secret-d' })));
+  assert.equal(out.d, '[masked]'); assert.equal(out.x, 'pubx');
+  assert.equal(JSON.parse(maskBody('{"wrappedKey":"abc","n":1}')).wrappedKey, '[masked]');
+  assert.equal(JSON.parse(maskBody('{"kty":"oct","k":"sym"}')).k, '[masked]');
+});

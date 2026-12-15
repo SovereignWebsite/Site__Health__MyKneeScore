@@ -2,7 +2,7 @@
 // template's API (site/api/v0/v0.8/, an unchanged byte-for-byte copy of the frozen release, checked against its
 // manifest by tests/api-pin.test.mjs) with this site's settings, and this site's wording for its error codes.
 import { clearTimings } from './mks-timings.mjs';
-import { installDebug } from './mks-debug.mjs';
+import { installDebug, debugReset } from './mks-debug.mjs';
 import { config } from './config.js';
 import { questions } from './short-knee-score.mjs';
 
@@ -96,6 +96,7 @@ export async function resume(store, stage = () => {}) {
 
 // End the session here: forget the token and the sign-in this browser kept.
 export async function signOut(store) {
+  debugReset(); // review MKS-17
   clearTimings({ stop: true }); // a shared computer keeps no trace of the visits (review MKS-13)
   signedHint.clear();
   try { await store.signOut(); } catch { /* nothing kept is left either way */ }
