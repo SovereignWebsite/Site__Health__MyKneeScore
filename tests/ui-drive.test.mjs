@@ -549,5 +549,12 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.deepEqual(rows[0].answers, { knee: null, born: null, sex: null, note: 'Fictional: ACL repair, 2019' });
       assert.match(await pg.textContent('#msProfileLine'), /Note: Fictional: ACL repair, 2019/);
     });
+    await t.test('no checks and a paper sheet that cannot open: the empty card and the message both show (MKS-11)', async () => {
+      const pg = await page(browser, { sheetThrows: true }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msEmpty:not([hidden])');
+      assert.equal(await pg.isVisible('#msPaperMsg'), true);
+      assert.match(await pg.textContent('#msPaperMsg'), /typed in from paper could not be opened/);
+    });
   } finally { await browser.close(); }
 });

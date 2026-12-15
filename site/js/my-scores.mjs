@@ -126,6 +126,8 @@ function render(me, items) {
   $('msSignin').hidden = true; $('msView').hidden = false;
   const rows = newestFirst(items).map((r) => ({ r, score: scoreOfRow(r) }));
   rowsNow = rows;
+  // Set before the empty card, outside the results, so someone whose only results are paper scores sees it (MKS-11).
+  $('msPaperMsg').textContent = paperProblem; $('msPaperMsg').hidden = !paperProblem;
   facts(me, rows);
   if (!rows.length) { $('msEmpty').hidden = false; $('msHave').hidden = true; return; }
   $('msEmpty').hidden = true; $('msHave').hidden = false;
@@ -138,7 +140,6 @@ function render(me, items) {
   next(latest);
   $('msNext').hidden = rows.length < 2; // one result: the trend box already says when to retest
   list(rows);
-  $('msPaperMsg').textContent = paperProblem; $('msPaperMsg').hidden = !paperProblem;
   const answered = rows.filter((x) => !x.r.typed);
   $('msAreas').hidden = !answered.length; // typed scores have no areas
   if (answered.length) areas(answered[0], answered[1]);

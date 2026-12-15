@@ -196,3 +196,4 @@
 .ms-mode label { display: block; }
 .ms-paper-msg { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; border-left: 3px solid #7d6230; background: #f6f2e6; color: #22312a; }
 .ms-paper-msg[hidden] { display: none; }
+#msView > .ms-paper-msg { margin: 0 0 1rem; }
