@@ -129,12 +129,13 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.equal(await pg.textContent('#driveMsg'), 'Saved to your Google Drive.');
     });
     await t.test('observability: the page view and quiz.started are sealed to the stubbed vault and listed in the panel, with no answer or score', async () => {
-      const pg = await page(browser, { seed: SEED });
+      const pg = await page(browser, { seed: SEED, tz: 'Europe/London' });
       await pg.click('[data-open-quiz]');
       await pg.waitForFunction(() => window.SGObs && window.SGObs.sent().some((n) => n.note && n.note.name === 'quiz.started'));
+      assert.ok((await pg.evaluate(() => window.SGObs.sent().map((n) => n.note.country))).every((c) => c === 'GB'), 'country from the time zone');
       const notes = await pg.evaluate(() => window.SGObs.sent().map((n) => n.note));
       assert.ok(notes.some((n) => n.type === 'view'));
-      for (const n of notes) assert.deepEqual(Object.keys(n).filter((k) => !['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'agent', 'name', 'value', 'ver', 'via'].includes(k)), []);
+      for (const n of notes) assert.deepEqual(Object.keys(n).filter((k) => !['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'agent', 'name', 'value', 'ver', 'via', 'country'].includes(k)), []);
       assert.equal(await pg.$$eval('[data-sg-obs-panel] button', (b) => b.length), 1);
     });
     await t.test('signed in at the start with earlier scores: the card lists them before question 1', async () => {
