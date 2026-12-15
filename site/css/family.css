@@ -9,7 +9,7 @@
 /* The build's version strip (assets/sws-version.css, "vX: what changed  GitHub") sits at the very bottom of the
    page, below the footer, in the footer's colours (Dinis, 15 Dec 2026: "can you move that version and github link to
    the bottom of the page"). The build puts it first in the page, so it is placed at the bottom here. */
-body { position: relative; padding-bottom: 2.6rem; }
+body { position: relative; padding-bottom: 2.7rem; }
 body > .sws-top { position: absolute; top: auto; left: 0; right: 0; bottom: 0; z-index: auto; box-sizing: border-box; height: 2.7rem; margin: 0; background: #0d2a21; color: #e8d9b0; border: 0; padding: 0 1rem; display: flex; align-items: center; justify-content: center; gap: 1rem; text-align: center; }
 
 /* sg-obs's "What this page sent" button, shown as a link in the footer line, like the links beside it. */
