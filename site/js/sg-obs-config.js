@@ -1,4 +1,4 @@
-// sg-obs config (Site__Template__Observability sites/mykneescore.health.sovereignweb.site/site.json, 790227c).
+// sg-obs config (Site__Template__Observability sites/mykneescore.health.sovereignweb.site/site.json, 790227c; country from ab193bd).
 // Public on purpose: each lane token can only append, and the key can only encrypt.
 window.SG_OBS_CONFIG = {
  "about": "sg-obs public config for mykneescore.health.sovereignweb.site (cl-1.observability@dinis, 15 December 2026). Public on purpose: each append token can only write to its lane, and the key can only encrypt. Copied from Site__Template__Observability 790227c, with enabled set to true once privacy.html said so.",
@@ -27,5 +27,6 @@ window.SG_OBS_CONFIG = {
  "pause_key": "sg.obs.off",
  "about_url": "/privacy.html#counting",
  "privacy_url": "/privacy.html",
- "event_cap": 20
+ "event_cap": 20,
+ "country": true
 };

@@ -99,6 +99,8 @@ export function installDebug() {
       throw err;
     }
   };
+  // Each observability note, as it was before sealing (sg-obs's sg:obs.sent event).
+  document.addEventListener('sg:obs.sent', (ev) => debugLog(`Observability note (${ev.detail?.status})`, ev.detail?.note));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true }); else mount();
   return true;
 }
