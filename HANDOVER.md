@@ -54,7 +54,8 @@ the cl-8 reviewers and contacts; the cl-1 names elsewhere in this brief are hist
    or published here as `site/keys/<name>.json`. A commit without an `Agent:` line must be GitHub-verified (a person).
    A GitHub-verified commit with an `Agent:` line passes only for people listed in `.github/ci/people.json`, which this
    repository does not have.
-4. Code review by cl-8.programme.dev (session_015gaHddYgPjLynyU1ku7kua), and scan and attestation by cl-8.security
+4. Code review by cl-8.programme.dev (session_015gaHddYgPjLynyU1ku7kua; records in Site__Agent__Dev
+   `site/factory/dinis-cruz/cl-8/programme-dev/reviews/Site__Health__MyKneeScore/`), and scan and attestation by cl-8.security
    (gen 6, session_015gaHdcmssPiGHn7Ky1YQHM). Dinis, 16 Dec 2026 02:12:43Z, in cl-8.maestro's session (event
    6bd4a846): "yes, use programme.dev and security as reviewers for My Knee Score". Fix every finding first; send each
    new commit range back. Until 16 Dec the reviewers were cl-1.google.dev (records in Site__Agent__Dev
