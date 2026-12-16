@@ -6,15 +6,11 @@
 /* On the seed's pages (start, agents, admin, policy), the seed's "Sovereign Website" corner menu sits below the bar. */
 .family-bar ~ .family-credit { --family-top: 5.6rem; }
 @media (min-width: 900px) { .family-bar ~ .family-credit { --family-top: 2.4rem; } }
-/* Without the family bar (My Knee Score since v0.1.32), the corner menu sits below the build's version strip. */
-.sws-top ~ .family-credit { --family-top: 2.6rem; }
-/* The build's version strip (assets/sws-version.css, "vX: what changed  GitHub") joins the family bar's dark row
-   on wide screens, so there is no separate light row at the top (Dinis, 13 Dec 2026); on narrow screens it stays a
-   row of its own, in the bar's colours. */
-body > .sws-top { background: #0d2a21; color: #e8d9b0; border-bottom: 0; }
-@media (min-width: 900px) {
-  body > .sws-top { position: absolute; top: 0; right: 0; z-index: 50; padding: 0.3rem 1rem; }
-}
+/* The build's version strip (assets/sws-version.css, "vX: what changed  GitHub") sits at the very bottom of the
+   page, below the footer, in the footer's colours (Dinis, 15 Dec 2026: "can you move that version and github link to
+   the bottom of the page"). The build puts it first in the page, so it is placed at the bottom here. */
+body { position: relative; padding-bottom: 2.7rem; }
+body > .sws-top { position: absolute; top: auto; left: 0; right: 0; bottom: 0; z-index: auto; box-sizing: border-box; height: 2.7rem; margin: 0; background: #0d2a21; color: #e8d9b0; border: 0; padding: 0 1rem; display: flex; align-items: center; justify-content: center; gap: 1rem; text-align: center; }
 
 /* sg-obs's "What this page sent" button, shown as a link in the footer line, like the links beside it. */
 footer .sg-obs-panel-btn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
