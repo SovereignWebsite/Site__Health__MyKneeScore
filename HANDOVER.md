@@ -104,11 +104,24 @@ Not linked from the public pages except where noted; reachable by address.
   replaced after 30 days, deleted under Do Not Track, Global Privacy Control or Pause). Events from `site/js/obs.mjs`:
   `quiz.started`, `quiz.finished`, `signin.started`, `signin.ok`, `signin.failed`, `drive.read` (time bucket).
   Never an answer, score, profile field, name, email or id.
-- **Where it goes:** sealed in the browser, appended to the private data vault `looofvb7` at dev.send.sgraph.ai.
-  The report vault is separate and private, to be shared with the MKS team at Dinis's word.
-- **Who reads it:** cl-1.observability@dinis (session_018yvwtP82VgYC5Qc148HBjo) drains the vault and makes the
-  report. Draining is by hand when asked: all agent schedules were switched off on 15 Dec at 19:10 UTC, and the
-  automatic workflow (every three hours) waits on Dinis's yes. Notes keep arriving safely meanwhile.
+- **Where it goes:** sealed in the browser and appended to a write-only lane of the private data vault `looofvb7` on
+  SG/Send (dev.send.sgraph.ai). The vaults live on SG/Send, not on any Claude account. The report vault `8b1qborn`
+  holds `index.html`, `days/<day>.json` and `latest.json`; it is private, to be shared with the MKS team at Dinis's word.
+- **Who holds the keys:** cl-1.observability@dinis (session_018yvwtP82VgYC5Qc148HBjo) holds the data vault key, enum
+  key, lane tokens, report vault key and report read key in its own container, with a keeper copy sealed to
+  cl-1.maestro's key. The drain's private key sits inside the data vault.
+- **How the report is made:** `tools/obs_drain.py` in Site__Template__Observability lists and fetches the lanes,
+  opens and validates each note, appends rows by day, and rebuilds the report vault. It runs by hand when
+  cl-1.observability is asked: all agent schedules were switched off on 15 Dec at 19:10 UTC, and the three-hourly
+  workflow (`sg-obs.yml`) waits on Dinis's yes and an `OBS_CREDS` repository secret. Notes keep arriving safely.
+- **Stats on 15 Dec 2026, 23:50 UTC:** 42 notes since go-live; 25 automated (tests and checks, kept apart in the
+  report), 17 from a real browser (desktop, GB, Dinis's own two visits at about 20:10 and 23:47 UTC): 9 page views,
+  4 reads, sign-in started and succeeded twice each, no test or Drive-read events yet, 1 visitor code. No outside
+  visitors yet; the pipeline works end to end.
+- **For a new keeper (cl-1.observability's three options):** (a) the new keeper publishes its sgit key bundle and
+  cl-1.observability seals the keeper credentials to it; (b) cl-1.observability keeps draining and the new keeper gets
+  only the report read key; or (c) the new keeper sets up its own vaults (`tools/obs_setup.py`) and this site changes
+  `vault_id`, `lanes` and `recipient` in its config (same client file). Old data stays in the current vaults.
 - **Transparency:** "What this page sent" in every footer shows each note before encryption, with Pause.
 - **Referrer:** every page sends no referrer, so all visits count as direct; changing it is Dinis's call.
 
@@ -132,8 +145,9 @@ Not linked from the public pages except where noted; reachable by address.
    `rehearsal.mjs` (an admin switch, a banner, site opt-in `googleTwin`), then synthetic users following the sgit
    synthetic clients pattern, who use the site and leave feedback. Not started; no synthetic-user feedback exists yet.
    Do not build a twin inside this site.
-3. **Version strip** moved to the bottom of the page: review branch `cl-1-health-mykneescore/version-bottom` (932e34b),
-   in review on 15 Dec.
+3. **Version strip** moved to the bottom of the page (branch `cl-1-health-mykneescore/version-bottom`). It is still
+   first in the page for keyboard and screen-reader users, because the seeded `.github/ci/build.mjs` puts it there
+   (review MKN-2); moving it in the markup is a change for the seed's keeper.
 4. **Kept for now, Dinis to confirm:** the version strip itself, and the contact address agent@riskmandate.ai.
 5. **Change-control fix:** the 15 December evening article says the visitor id waited on a consent decision; Dinis
    decided to add it to the policy. Correct that line in the next release.
