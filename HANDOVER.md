@@ -54,7 +54,8 @@ the cl-8 reviewers and contacts; the cl-1 names elsewhere in this brief are hist
    or published here as `site/keys/<name>.json`. A commit without an `Agent:` line must be GitHub-verified (a person).
    A GitHub-verified commit with an `Agent:` line passes only for people listed in `.github/ci/people.json`, which this
    repository does not have.
-4. Code review by cl-8.programme.dev (session_015gaHddYgPjLynyU1ku7kua; records in Site__Agent__Dev
+4. Code review by cl-8.programme.dev (gen 2, session_015gaHddHUbfHu4KVvq89kfC from 16 Dec 15:50Z; gen 1 was
+   session_015gaHddYgPjLynyU1ku7kua; records in Site__Agent__Dev
    `site/factory/dinis-cruz/cl-8/programme-dev/reviews/Site__Health__MyKneeScore/`), and scan and attestation by cl-8.security
    (gen 6, session_015gaHdcmssPiGHn7Ky1YQHM). Dinis, 16 Dec 2026 02:12:43Z, in cl-8.maestro's session (event
    6bd4a846): "yes, use programme.dev and security as reviewers for My Knee Score". Fix every finding first; send each
@@ -84,7 +85,7 @@ a plan for any wide change goes to the conductor before building (v0.1.32 remove
 - `site/js/paper.mjs`, `site/js/profile.mjs`: the paper-scores and "about you" sheets.
 - `site/js/test-options.mjs`, `site/js/home-quiz.js`: the test and its options. Scoring is the original page's own
   code (`finish()` in home-quiz.js); `site/js/score.mjs` repeats it for saved results.
-- `site/js/obs.mjs`, `site/js/sg-obs-config.js`, `site/js/sg-obs/v1.4.0/sg-obs.js`: observability (section 6).
+- `site/js/obs.mjs`, `site/js/sg-obs-config.js`, `site/js/sg-obs/v1.4.1/sg-obs.js`: observability (section 6).
 - `site/js/mks-timings.mjs`, `site/js/mks-debug.mjs`: request timings and debug mode (section 5).
 - `site/css/family.css`: shared bits (the version strip's placement, the What this page sent button as a link).
 
@@ -108,8 +109,10 @@ Not linked from the public pages except where noted; reachable by address.
 
 ## 6. Monitoring: observability
 
-- **On:** since v0.1.28 (15 Dec 2026, ~17:25 UTC), on every public page (not `/admin/`). Client sg-obs v1.4.0 from
-  SovereignWebsite/Site__Template__Observability (6c57829, sha256 b7c3053e…), served unchanged from this site.
+- **On:** since v0.1.28 (15 Dec 2026, ~17:25 UTC), on every public page (not `/admin/`). Client sg-obs v1.4.1 since v0.1.41
+  (16 Dec 2026) from SovereignWebsite/Site__Template__Observability (f393b7a, sha256 00243a8e…, as in its
+  `client/SHA256SUMS`), served unchanged from this site. v1.4.1 is v1.4.0 (6c57829, sha256 b7c3053e…) with the
+  "What this page sent" panel closing on Escape and returning focus; nothing sent changes.
   Config: `site/js/sg-obs-config.js` (from that repo's `sites/mykneescore.health.sovereignweb.site/site.json`;
   public on purpose: append-only lane tokens and an encryption-only key).
 - **What a note holds:** see the privacy page, section "Counting visits" (`/privacy.html#counting`): page path, a
@@ -151,7 +154,7 @@ Not linked from the public pages except where noted; reachable by address.
 ## 7. Who to ask
 
 - **cl-8.omkneehealth.conductor** (session_015gaHdeZbVtPaFzEk2KeRWq): routing, decisions, Dinis's words.
-- **cl-8.programme.dev** (session_015gaHddYgPjLynyU1ku7kua): code review. **cl-8.security** (gen 6,
+- **cl-8.programme.dev** (gen 2, session_015gaHddHUbfHu4KVvq89kfC): code review. **cl-8.security** (gen 6,
   session_015gaHdcmssPiGHn7Ky1YQHM): scans and attestations.
 - **cl-8.omkneehealth.observability** (session_015gaHddvVpTKRgLTahnXRWJ): observability vaults and drain; the keeper
   keeps the client and config files in this site.
