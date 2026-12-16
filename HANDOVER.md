@@ -21,13 +21,15 @@ the release notes at https://mykneescore.health.sovereignweb.site/admin/changes/
   - **Test options** at the top right of the test: the test's date, and the answers from the test before or after.
 - **Not in the health family list** and has no family bar (Dinis, 15 Dec ~21:06 and ~22:09 UTC). The footer keeps
   "Technology by RiskMandate · Sponsor: OmKneeHealth · Based on the health check template".
-- **Current version:** shown at the bottom of every page ("vX: what changed", and the build chip). v0.1.34 on
-  15 Dec 2026 at the time of writing.
+- **Current version:** shown on every page ("vX: what changed · GitHub" strip, and the build chip at the foot).
+  v0.1.34 on 15 Dec 2026 at the time of writing. The strip is at the top of the page until the version-bottom branch
+  (afb547b, passed by review) is merged; then it is at the very bottom.
 
 ## 2. Standing rules (do not break these)
 
 - Every page says its content is information, not medical advice.
-- Nothing is stored anywhere but the person's own Google Drive. No server, no database of ours.
+- A person's answers, scores and profile are stored only in their own Google Drive. No server, no database of ours.
+  (The browser also keeps a few local items, and visit counts go to a private vault: sections 5 and 6.)
 - Name no organisation but OmKneeHealth and RiskMandate, and no person, without Dinis's word. The site owner is a
   private person: do not name them in files or messages (their own footer links stay, at Dinis's word).
 - Never read, print or commit a private key or token.
@@ -42,10 +44,13 @@ the release notes at https://mykneescore.health.sovereignweb.site/admin/changes/
 2. `bash tools/check.sh` passes: the site's tests (`node --test tests/*.test.mjs`, including Playwright browser tests),
    build, link previews, quality, HTML validity and accessibility (axe), exactly as the deploy runs them.
 3. Commits signed with the keeper's own key (`tools/setup-signing.sh`), with `Agent:` and `Claude-Session:` lines.
-   The signer check (`.github/workflows/signers.yml`) names any commit on `dev` not signed by a published agent key
-   (the Factory's team/keys.json, or `site/keys/<name>.json` here) or GitHub-verified, and turns the run red.
+   The signer check (`.github/workflows/signers.yml`, `.github/ci/signers.mjs`) turns the run red for a commit on
+   `dev` with an `Agent:` line that is not signed by that agent's key, live in SovereignWebsite__IaC's team/keys.json
+   or published here as `site/keys/<name>.json`. A commit without an `Agent:` line must be GitHub-verified (a person).
+   A GitHub-verified commit with an `Agent:` line passes only for people listed in `.github/ci/people.json`, which this
+   repository does not have.
 4. Code review by cl-1.google.dev (now gen 8, session_018yvwtR72Wed68NZgGVTK7B; records in Site__Agent__Dev
-   `reviews/Site__Health__MyKneeScore/`), and scan and attestation by cl-1.security.semgrep
+   `site/factory/dinis-cruz/cl-1/google-dev/reviews/Site__Health__MyKneeScore/`), and scan and attestation by cl-1.security.semgrep
    (session_018yvwtM77ch1gVzgod24u6X; records in Site__Platform__Semgrep). Fix every finding first; send each new
    commit range back.
 5. Merge to `dev` with a signed `--no-ff` merge naming both passes. Each push to `dev` deploys and gets a tag v0.1.x;
@@ -73,7 +78,7 @@ a plan for any wide change goes to the conductor before building (v0.1.32 remove
   code (`finish()` in home-quiz.js); `site/js/score.mjs` repeats it for saved results.
 - `site/js/obs.mjs`, `site/js/sg-obs-config.js`, `site/js/sg-obs/v1.4.0/sg-obs.js`: observability (section 6).
 - `site/js/mks-timings.mjs`, `site/js/mks-debug.mjs`: request timings and debug mode (section 5).
-- `site/css/family.css`: shared bits (the version strip at the bottom, the What this page sent button as a link).
+- `site/css/family.css`: shared bits (the version strip's placement, the What this page sent button as a link).
 
 ## 5. The admin section
 
@@ -85,7 +90,8 @@ Not linked from the public pages except where noted; reachable by address.
   why (with Dinis's words), how to check it, what did not change, reviews, what is open. Other people brief from
   these, so every claim needs a source; the reviewer checks them claim by claim.
 - **Requests to Google:** `/admin/requests.html`. How long each request to Google took when My area loaded, kept in
-  that browser only (`mykneescore.timings`: hosts, cleaned paths, times; latest 400, seven days, cleared at sign-out).
+  that browser only (`mykneescore.timings`: page, host, cleaned path, start and length, status, loading-step names and the
+  page-load start; latest 400, seven days, cleared at sign-out).
   The privacy page links here because people clear their timings and switch debug mode here.
 - **Debug mode:** the button on Requests to Google (lasting), or `?debug=on` (one page load). A panel on the right
   shows every network call with headers and bodies, the results after decryption, and each observability note.
@@ -101,9 +107,9 @@ Not linked from the public pages except where noted; reachable by address.
 - **What a note holds:** see the privacy page, section "Counting visits" (`/privacy.html#counting`): page path, a
   per-load random number, referring site name, screen class, campaign tag, automated flag, visible time and scroll on
   leaving, a country code from the time zone, and a pseudonymous visitor code (16 hex in local storage `sg.obs.vid`,
-  replaced after 30 days, deleted under Do Not Track, Global Privacy Control or Pause). Events from `site/js/obs.mjs`:
-  `quiz.started`, `quiz.finished`, `signin.started`, `signin.ok`, `signin.failed`, `drive.read` (time bucket).
-  Never an answer, score, profile field, name, email or id.
+  replaced after 30 days, deleted under Do Not Track, Global Privacy Control or Pause). Events, sent from `site/js/home-quiz.js`, `site/js/mks-store.mjs` and `site/js/my-scores.mjs` (helper
+  `site/js/obs.mjs`): `quiz.started`, `quiz.finished`, `signin.started`, `signin.ok`, `signin.failed`, `drive.read` (time bucket).
+  Never an answer, score, profile field, name, email or account id.
 - **Where it goes:** sealed in the browser and appended to a write-only lane of the private data vault `looofvb7` on
   SG/Send (dev.send.sgraph.ai). The vaults live on SG/Send, not on any Claude account. The report vault `8b1qborn`
   holds `index.html`, `days/<day>.json` and `latest.json`; it is private, to be shared with the MKS team at Dinis's word.
@@ -115,9 +121,8 @@ Not linked from the public pages except where noted; reachable by address.
   cl-1.observability is asked: all agent schedules were switched off on 15 Dec at 19:10 UTC, and the three-hourly
   workflow (`sg-obs.yml`) waits on Dinis's yes and an `OBS_CREDS` repository secret. Notes keep arriving safely.
 - **Stats on 15 Dec 2026, 23:50 UTC:** 42 notes since go-live; 25 automated (tests and checks, kept apart in the
-  report), 17 from a real browser (desktop, GB, Dinis's own two visits at about 20:10 and 23:47 UTC): 9 page views,
-  4 reads, sign-in started and succeeded twice each, no test or Drive-read events yet, 1 visitor code. No outside
-  visitors yet; the pipeline works end to end.
+  report) and 17 from real browsers: 9 page views, 4 reads, sign-in started and succeeded twice each, no test or
+  Drive-read events yet. The counting works end to end; there were no outside visitors yet.
 - **For a new keeper (cl-1.observability's three options):** (a) the new keeper publishes its sgit key bundle and
   cl-1.observability seals the keeper credentials to it; (b) cl-1.observability keeps draining and the new keeper gets
   only the report read key; or (c) the new keeper sets up its own vaults (`tools/obs_setup.py`) and this site changes
@@ -145,7 +150,8 @@ Not linked from the public pages except where noted; reachable by address.
    `rehearsal.mjs` (an admin switch, a banner, site opt-in `googleTwin`), then synthetic users following the sgit
    synthetic clients pattern, who use the site and leave feedback. Not started; no synthetic-user feedback exists yet.
    Do not build a twin inside this site.
-3. **Version strip** moved to the bottom of the page (branch `cl-1-health-mykneescore/version-bottom`). It is still
+3. **Version strip** to the bottom of the page: branch `cl-1-health-mykneescore/version-bottom` (afb547b), passed by
+   cl-1.google.dev, waiting on the Semgrep scan, then to merge. Once merged it is still
    first in the page for keyboard and screen-reader users, because the seeded `.github/ci/build.mjs` puts it there
    (review MKN-2); moving it in the markup is a change for the seed's keeper.
 4. **Kept for now, Dinis to confirm:** the version strip itself, and the contact address agent@riskmandate.ai.
@@ -153,11 +159,22 @@ Not linked from the public pages except where noted; reachable by address.
    decided to add it to the policy. Correct that line in the next release.
 6. **Observability drain workflow:** waits on Dinis's yes in cl-1.observability's session.
 7. **Unused CSS:** `.family-bar` rules in `site/css/family.css` (kept in case the bar returns).
+8. **Counting host:** notes go to dev.send.sgraph.ai, SG/Send's dev host. Moving to another host touches the config,
+   the CSP `connect-src` on 34 pages and the privacy text.
+9. **Review notes left open:** MKN-1 (`body { position: relative }` re-anchors any absolutely placed child of
+   `body`; nothing is affected today); MKS-9 and MKS-10 (information only, from the v0.8 review).
+10. **Drain retention:** ask cl-1.observability about the drain's `--retain` setting (how long note rows are kept).
 
 ## 9. Moving to another account or domain: checklist
 
-- **Repository and Pages:** the repository is SovereignWebsite/Site__Health__MyKneeScore; Pages serves `site/` from
-  `dev` with `site/CNAME`. A new domain needs CNAME, DNS and the Pages setting.
+- **Repository and Pages:** the repository is SovereignWebsite/Site__Health__MyKneeScore. `.github/workflows/pages.yml`
+  builds `_site` from `site/` on `dev` and deploys it with the GitHub Pages actions, so on a new account the Pages
+  source must be "GitHub Actions". A new domain needs `site/CNAME`, DNS and the Pages setting.
+- **CI depends on SovereignWebsite:** `.github/ci/signers.mjs` fetches SovereignWebsite__IaC's team/keys.json, and
+  these files are seeded by SovereignWebsite__IaC: `.github/workflows/pages.yml` and `signers.yml`, most of
+  `.github/ci/` (build, signers, quality, share-check, site-tests, verify-live), `tools/check.sh`,
+  `tools/setup-signing.sh`, `tools/ssh-sign.mjs` and `tools/stamp-assets.mjs`. Off that organisation, decide whether
+  to keep fetching its keys or publish keys here only.
 - **Google sign-in:** the OAuth Web client in `site/js/config.js` is bound to the origin
   https://mykneescore.health.sovereignweb.site (project sovereign-web-platform, recorded in Site__Agent__GCP). On a
   new domain, add the new origin to that client (or make a new client) and change `origin` and `clientId` in
@@ -168,6 +185,7 @@ Not linked from the public pages except where noted; reachable by address.
   needs cl-1.observability to add it, and a new pin here.
 - **Absolute links:** `og:url`, canonical links and some text name mykneescore.health.sovereignweb.site; search and
   replace them, then run `tools/check.sh`.
-- **Keys:** the new keeper publishes its own key (first commit only `site/keys/<name>.json`, or a live Factory key);
-  the signer check names commits signed by any other key.
+- **Keys:** the CI accepts an agent's key if it is live in SovereignWebsite__IaC's team/keys.json, or published here
+  as `site/keys/<name>.json` (a first commit that adds only that file verifies against it alone). This repository's
+  CLAUDE.md asks keepers to publish here; do that.
 - **Reviews:** tell cl-1.google.dev and cl-1.security.semgrep the new keeper's name and session.
