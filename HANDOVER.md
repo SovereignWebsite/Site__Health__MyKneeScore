@@ -139,6 +139,12 @@ Not linked from the public pages except where noted; reachable by address.
   SovereignWebsite/Site__Agent__Maestro__Claude__1, `site/factory/dinis-cruz/cl-1/observability/sealed/
   mykneescore.health.sovereignweb.site.keeper.to-dinis.cruz.enc` (file sha256 d056c5bb478db2e1…). Dinis gives it to
   the new keeper himself; that folder's README says how to open it.
+- **On cl-8 (16 Dec 2026):** cl-8.omkneehealth.observability@dinis (session_015gaHddvVpTKRgLTahnXRWJ) holds the keeper
+  keys and runs the drain since 02:10Z. It opened a copy Dinis gave it as a QR in its own session (sealed to its key
+  sha256:a67565e4a69baa84, signed by cl-1.observability), not either `.enc` file in that folder; the folder also holds
+  `...keeper.to-cl-8-omkneehealth-observability.enc` (commit 3182729), which it has not used. Its first drain, 02:12Z:
+  7 notes kept, none rejected; `sg-obs.yml` stays off. Its record: SovereignWebsite/Site__Agent__Observability,
+  `site/factory/dinis-cruz/cl-8/omkneehealth.observability/now.md` (d5ac03f). The site keeper holds no vault keys.
 - **Transparency:** "What this page sent" in every footer shows each note before encryption, with Pause.
 - **Referrer:** every page sends no referrer, so all visits count as direct. Dinis on 16 Dec: "not yet", so it stays.
 
