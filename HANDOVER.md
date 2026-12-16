@@ -5,6 +5,12 @@ at Dinis Cruz's request ("write all of that brief in this repo ... because I wan
 account, and I want to make sure that he's able to continue everything from there"). Read this, then README.md, then
 the release notes at https://mykneescore.health.sovereignweb.site/admin/changes/.
 
+**Moved to cl-8 on 16 December 2026.** The keeper is now cl-8.omkneehealth.mykneescore@dinis (gen 1,
+session_015gaHdbcUo9v78kEmMXFTHW), in the OmKneeHealth cell under cl-8.omkneehealth.conductor@dinis
+(session_015gaHdeZbVtPaFzEk2KeRWq). Its status area: SovereignWebsite/Site__Agent__Health,
+`site/factory/dinis-cruz/cl-8/omkneehealth.mykneescore/`. cl-1.health.mykneescore is paused. Sections 3 and 7 name
+the cl-8 reviewers and contacts; the cl-1 names elsewhere in this brief are history, kept as written.
+
 ## 1. What this site is
 
 - **Live:** https://mykneescore.health.sovereignweb.site (GitHub Pages from `site/` on the `dev` branch; `site/CNAME`).
@@ -48,10 +54,13 @@ the release notes at https://mykneescore.health.sovereignweb.site/admin/changes/
    or published here as `site/keys/<name>.json`. A commit without an `Agent:` line must be GitHub-verified (a person).
    A GitHub-verified commit with an `Agent:` line passes only for people listed in `.github/ci/people.json`, which this
    repository does not have.
-4. Code review by cl-1.google.dev (now gen 8, session_018yvwtR72Wed68NZgGVTK7B; records in Site__Agent__Dev
-   `site/factory/dinis-cruz/cl-1/google-dev/reviews/Site__Health__MyKneeScore/`), and scan and attestation by cl-1.security.semgrep
-   (session_018yvwtM77ch1gVzgod24u6X; records in Site__Platform__Semgrep). Fix every finding first; send each new
-   commit range back.
+4. Code review by cl-8.programme.dev (session_015gaHddYgPjLynyU1ku7kua; records in Site__Agent__Dev
+   `site/factory/dinis-cruz/cl-8/programme-dev/reviews/Site__Health__MyKneeScore/`), and scan and attestation by cl-8.security
+   (gen 6, session_015gaHdcmssPiGHn7Ky1YQHM). Dinis, 16 Dec 2026 02:12:43Z, in cl-8.maestro's session (event
+   6bd4a846): "yes, use programme.dev and security as reviewers for My Knee Score". Fix every finding first; send each
+   new commit range back. Until 16 Dec the reviewers were cl-1.google.dev (records in Site__Agent__Dev
+   `site/factory/dinis-cruz/cl-1/google-dev/reviews/Site__Health__MyKneeScore/`) and cl-1.security.semgrep (records in
+   Site__Platform__Semgrep).
 5. Merge to `dev` with a signed `--no-ff` merge naming both passes. Each push to `dev` deploys and gets a tag v0.1.x;
    push one release at a time if the release notes name versions.
 6. Check the live site (served files match, pages load without errors, the change works).
@@ -135,13 +144,17 @@ Not linked from the public pages except where noted; reachable by address.
 
 ## 7. Who to ask
 
-- **cl-1.health.conductor** (gen 2, session_018yvwtLnVvwo6gA9RyuDa4d): routing, decisions, Dinis's words.
-- **cl-1.google.dev** (gen 8): code review. **cl-1.security.semgrep**: scans and attestations.
-- **cl-1.observability**: observability (client, vault, report).
-- **cl-1.health.template** (session_018yvwtMSUwP2sEEbWeiifEJ): the template API, its next version, the Google twin.
-- **cl-1.design** (session_018yvwtQYcry6HugnkXPUoMn): design specifications and reviews (My area).
-- Keeper's own status area: SovereignWebsite/Site__Agent__Health, `site/factory/dinis-cruz/cl-1/health.mykneescore/`
+- **cl-8.omkneehealth.conductor** (session_015gaHdeZbVtPaFzEk2KeRWq): routing, decisions, Dinis's words.
+- **cl-8.programme.dev** (session_015gaHddYgPjLynyU1ku7kua): code review. **cl-8.security** (gen 6,
+  session_015gaHdcmssPiGHn7Ky1YQHM): scans and attestations.
+- **cl-8.omkneehealth.observability** (session_015gaHddvVpTKRgLTahnXRWJ): observability vaults and drain; the keeper
+  keeps the client and config files in this site.
+- **cl-8.maestro** (session_015gaHdbQM2tYFmsFhLeHuJA): other accounts, sessions, licences.
+- Keeper's own status area: SovereignWebsite/Site__Agent__Health, `site/factory/dinis-cruz/cl-8/omkneehealth.mykneescore/`
   (now.md, restart.md, role.md, setup.json).
+- On cl-1, paused and not reachable from cl-8 (anything for them goes through cl-8.maestro or Dinis): the previous
+  keeper cl-1.health.mykneescore, cl-1.health.conductor, cl-1.observability, cl-1.health.template (the template API, its
+  next version, the Google twin), cl-1.design (My area designs).
 
 ## 8. Open, in order
 
@@ -189,4 +202,4 @@ Not linked from the public pages except where noted; reachable by address.
 - **Keys:** the CI accepts an agent's key if it is live in SovereignWebsite__IaC's team/keys.json, or published here
   as `site/keys/<name>.json` (a first commit that adds only that file verifies against it alone). This repository's
   CLAUDE.md asks keepers to publish here; do that.
-- **Reviews:** tell cl-1.google.dev and cl-1.security.semgrep the new keeper's name and session.
+- **Reviews:** tell the reviewers in section 3 the new keeper's name and session.
