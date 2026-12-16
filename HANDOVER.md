@@ -122,12 +122,16 @@ Not linked from the public pages except where noted; reachable by address.
 - **Stats on 15 Dec 2026, 23:50 UTC:** 42 notes since go-live; 25 automated (tests and checks, kept apart in the
   report) and 17 from real browsers: 9 page views, 4 reads, sign-in started and succeeded twice each, no test or
   Drive-read events yet. The counting works end to end; there were no outside visitors yet.
-- **For a new keeper (cl-1.observability's three options):** (a) the new keeper publishes its sgit key bundle and
-  cl-1.observability seals the keeper credentials to it; (b) cl-1.observability keeps draining and the new keeper gets
-  only the report read key; or (c) the new keeper sets up its own vaults (`tools/obs_setup.py`) and this site changes
-  `vault_id`, `lanes` and `recipient` in its config (same client file). Old data stays in the current vaults.
+- **For a new keeper:** cl-1.observability offered three ways: (a) seal the keeper credentials to the new keeper;
+  (b) keep draining and give the new keeper only the report read key; (c) new vaults. Dinis chose (a) on 16 Dec 2026
+  (in cl-1.observability's session). The keeper set (data vault key, enum key, lane tokens, report vault key, report
+  read key) is sealed to Dinis's own public key from pki.sgit.ai (record sha256:db7f79fdd87e030a, encryption
+  sha256:d642edaf9176db9f), signed by cl-1.observability (signing sha256:f452aa9e0abea364), in
+  SovereignWebsite/Site__Agent__Maestro__Claude__1, `site/factory/dinis-cruz/cl-1/observability/sealed/
+  mykneescore.health.sovereignweb.site.keeper.to-dinis.cruz.enc` (file sha256 d056c5bb478db2e1…). Dinis gives it to
+  the new keeper himself; that folder's README says how to open it.
 - **Transparency:** "What this page sent" in every footer shows each note before encryption, with Pause.
-- **Referrer:** every page sends no referrer, so all visits count as direct; changing it is Dinis's call.
+- **Referrer:** every page sends no referrer, so all visits count as direct. Dinis on 16 Dec: "not yet", so it stays.
 
 ## 7. Who to ask
 
