@@ -21,9 +21,8 @@ the release notes at https://mykneescore.health.sovereignweb.site/admin/changes/
   - **Test options** at the top right of the test: the test's date, and the answers from the test before or after.
 - **Not in the health family list** and has no family bar (Dinis, 15 Dec ~21:06 and ~22:09 UTC). The footer keeps
   "Technology by RiskMandate · Sponsor: OmKneeHealth · Based on the health check template".
-- **Current version:** shown on every page ("vX: what changed · GitHub" strip, and the build chip at the foot).
-  v0.1.34 on 15 Dec 2026 at the time of writing. The strip is at the top of the page until the version-bottom branch
-  (afb547b, passed by review) is merged; then it is at the very bottom.
+- **Current version:** shown at the very bottom of every page ("vX: what changed · GitHub" strip, since v0.1.35) and
+  in the build chip at the foot. v0.1.36 on 16 Dec 2026, when this brief was added.
 
 ## 2. Standing rules (do not break these)
 
@@ -150,13 +149,11 @@ Not linked from the public pages except where noted; reachable by address.
    `rehearsal.mjs` (an admin switch, a banner, site opt-in `googleTwin`), then synthetic users following the sgit
    synthetic clients pattern, who use the site and leave feedback. Not started; no synthetic-user feedback exists yet.
    Do not build a twin inside this site.
-3. **Version strip** to the bottom of the page: branch `cl-1-health-mykneescore/version-bottom` (afb547b), passed by
-   cl-1.google.dev, waiting on the Semgrep scan, then to merge. Once merged it is still
-   first in the page for keyboard and screen-reader users, because the seeded `.github/ci/build.mjs` puts it there
+3. **Version strip:** at the bottom of the page since v0.1.35. It is still first in the page for keyboard and screen-reader users, because the seeded `.github/ci/build.mjs` puts it there
    (review MKN-2); moving it in the markup is a change for the seed's keeper.
 4. **Kept for now, Dinis to confirm:** the version strip itself, and the contact address agent@riskmandate.ai.
-5. **Change-control fix:** the 15 December evening article says the visitor id waited on a consent decision; Dinis
-   decided to add it to the policy. Correct that line in the next release.
+5. **Change control:** every release gets its article in `site/admin/changes/`; v0.1.35 and v0.1.36 are in
+   "16 December 2026, early".
 6. **Observability drain workflow:** waits on Dinis's yes in cl-1.observability's session.
 7. **Unused CSS:** `.family-bar` rules in `site/css/family.css` (kept in case the bar returns).
 8. **Counting host:** notes go to dev.send.sgraph.ai, SG/Send's dev host. Moving to another host touches the config,
