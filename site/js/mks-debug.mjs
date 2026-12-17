@@ -3,7 +3,7 @@
 // Off unless this browser turned it on (/admin/requests.html, or ?debug=on; ?debug=off turns it off). Only the
 // switch is kept (localStorage 'mykneescore.debug'); what the panel shows lives in this page's memory and is gone on
 // reload. Access tokens are masked wherever they appear. Nothing is sent anywhere.
-import { stepOf } from './mks-steps.mjs';
+import { stepOf, sameRequest } from './mks-steps.mjs';
 
 const KEY = 'mykneescore.debug', MAX = 300, CUT = 20000;
 const entries = [];
@@ -146,7 +146,10 @@ function draw() {
       d.append(el('summary', null, `${e.at} ms · ${e.label}`), block('Data (after decryption)', e.body));
     } else {
       let where = e.url, step = ''; try { const u = new URL(e.url, location.href); where = u.host + u.pathname; if (/(^|\.)(google\.com|googleapis\.com)$/.test(u.hostname)) step = `${stepOf(u.hostname, u.pathname, e.method, /^name = '([^']+)'/.exec(u.searchParams.get('q') || '')?.[1] || '')} · `; } catch { /* as is */ }
-      d.append(el('summary', null, `${e.at} ms · ${step}${e.method} ${where} · ${e.status ?? '…'} · ${e.ms ?? '…'} ms`),
+      // A repeat: the same method, host, path and step as an earlier call in this panel (query strings aside).
+      const key = (x) => { try { const u = new URL(x.url, location.href); return { method: x.method, host: u.host, path: u.pathname, step: u.search.replace(/access_token=[^&]*/, '') }; } catch { return { method: x.method, host: '', path: x.url, step: '' }; } };
+      const again = entries.filter((x) => x.kind === 'net' && x.id < e.id && sameRequest(key(x), key(e))).length;
+      d.append(el('summary', null, `${e.at} ms · ${step}${e.method} ${where} · ${e.status ?? '…'} · ${e.ms ?? '…'} ms${again ? ` · repeat ${again}` : ''}`),
         block('URL', e.url), block('Request headers', e.reqHeaders), block('Request body', e.reqBody),
         block('Response headers', e.resHeaders || ''), block('Response body', e.resBody ?? '(reading…)'));
     }

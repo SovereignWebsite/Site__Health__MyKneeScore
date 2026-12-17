@@ -19,3 +19,14 @@ test('with the method unknown (resource timings), a cleaned path is named withou
   assert.equal(stepOf('sheets.googleapis.com', '/v4/spreadsheets/…/values/…', ''), 'Read the rows (or write to the spreadsheet)');
   assert.equal(stepOf('www.googleapis.com', '/drive/v3/files', ''), 'Find a file in the app data folder');
 });
+const { kindOf, sameRequest } = await import('../site/js/mks-steps.mjs');
+test('kinds for colours, and repeats', () => {
+  assert.equal(kindOf('Check who is signed in'), 'sign');
+  assert.equal(kindOf('Find your data key'), 'find');
+  assert.equal(kindOf('Read your data key'), 'read');
+  assert.equal(kindOf('Read the rows'), 'rows');
+  assert.equal(kindOf('Write the new row'), 'write');
+  assert.equal(kindOf('Delete a row'), 'write');
+  const a = { method: 'GET', host: 'h', path: '/p', step: 'Read the rows' };
+  assert.ok(sameRequest(a, { ...a })); assert.ok(!sameRequest(a, { ...a, method: 'POST' }));
+});

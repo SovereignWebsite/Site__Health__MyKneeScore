@@ -33,11 +33,10 @@ async function emptyLegacy(store) {
 }
 export async function readProfile(sheet, store) {
   let p = newest((await sheet.list()).filter((r) => r.label === PROFILE_LABEL));
-  if (p || !store) {
-    // Copied earlier but the earlier sheet was not emptied: try again (once per read; a failure leaves it for later).
-    if (p && store) { try { await emptyLegacy(store); } catch { /* tried again at the next read */ } }
-    return p;
-  }
+  // With a profile here, the earlier sheet is not opened (9 requests to Google on every load; Dinis, 17 Dec 2026: "we
+  // really need to fix this"). Nothing can come back from it while this sheet holds a profile, as the copy below runs
+  // only when it holds none; and Remove my profile empties the earlier sheet first (clearProfile, review MKS-7).
+  if (p || !store) return p;
   const legacy = openLegacy(store);
   if (!legacy) return null;
   const old = await legacy.list();
@@ -49,6 +48,13 @@ export async function readProfile(sheet, store) {
 }
 
 // Save answers ({ knee, born, sex, note }, each a value or null) as the one profile row; returns the new row.
+// Saving a profile also tries once to empty the earlier sheet, should an old copy be left there (review MK-R5: the
+// read no longer opens it). A failure there does not stop the save.
+export async function saveProfileAndTidy(sheet, answers, store) {
+  const p = await writeProfile(sheet, answers);
+  if (store) { try { await emptyLegacy(store); } catch { /* tried again at the next save or at Remove my profile */ } }
+  return p;
+}
 export async function writeProfile(sheet, answers) {
   const before = await sheet.list();
   const note = typeof answers.note === 'string' && answers.note.trim() ? answers.note.trim() : null;
@@ -61,9 +67,10 @@ export async function writeProfile(sheet, answers) {
 
 // Remove my profile empties the earlier sheet too, so an old copy can never come back (review MKS-7).
 export async function clearProfile(sheet, store) {
+  // The earlier sheet first: if emptying it fails, this profile stays and nothing can be copied back (review MKS-7).
+  if (store) await emptyLegacy(store);
   const before = await sheet.list();
   if (before.length) await sheet.remove(before.map((r) => r.id));
-  if (store) await emptyLegacy(store);
 }
 
 // "Right knee · born 1975 · Female", or '' when nothing is filled in (the note is shown on its own).

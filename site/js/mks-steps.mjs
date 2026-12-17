@@ -37,3 +37,16 @@ export function stepOf(host, path, method = 'GET', name = '') {
   if (/gsi\/client/.test(p)) return "Load Google's sign-in script";
   return 'Other request to Google';
 }
+// The kind of a step, for colours on /admin/requests.html: sign-in, finding a file, reading a file, reading rows,
+// writing, or other.
+export function kindOf(step) {
+  const s = String(step || '');
+  if (/signed in|Sign out|sign-in script/.test(s)) return 'sign';
+  if (/^Find /.test(s)) return 'find';
+  if (/^Read the (rows|header|spreadsheet)/.test(s)) return 'rows';
+  if (/^Read /.test(s)) return 'read';
+  if (/^(Write|Delete|Create|Update)/.test(s)) return 'write';
+  return 'other';
+}
+// The same request made again in this page: method, host, path and step all equal to an earlier one.
+export const sameRequest = (a, b) => a.method === b.method && a.host === b.host && a.path === b.path && a.step === b.step;

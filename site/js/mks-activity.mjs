@@ -5,13 +5,13 @@
 // with debug mode on, the list of requests since that status line last changed shows too. No token, header, body
 // or cell is kept or shown; nothing leaves the browser; it is gone on reload. Paths are cleaned as in mks-timings.mjs.
 import { cleanPath } from './mks-timings.mjs';
-import { stepOf } from './mks-steps.mjs';
+import { stepOf, sameRequest } from './mks-steps.mjs';
 import { debugOn } from './mks-debug.mjs';
 
 const HOSTS = /(^|\.)(google\.com|googleapis\.com)$/, MAX = 300;
 // The status lines of My area and of the home page's Drive panel, each with what its requests are called.
 const STATUS_IDS = ['msLoadNow', 'msMsg', 'msEditMsg', 'msProfileMsg', 'driveMsg', 'driveGateMsg'];
-const log = [], names = new Map(); // file id -> app data file name, from Drive listings this page saw
+const log = [], names = new Map(), raws = new WeakMap(); // file id -> app data file name, from Drive listings this page saw
 let installed = false, seq = 0, current = null, timer = null, detail = false;
 const boxes = new Map(); // status element -> { box, now, list, group, observer, changed }
 
@@ -35,6 +35,10 @@ export function installActivity() {
     const searched = /^name = '([^']+)'/.exec(u.searchParams.get('q') || '')?.[1] || '';
     const e = { id: ++seq, group: current, method, host: u.hostname, path: cleanPath(u.pathname),
       step: stepOf(u.hostname, u.pathname, method, searched || names.get(id) || ''), start: performance.now(), end: null, status: null };
+    // How many times this exact request was made before: compared on the full path, which stays in memory and is never
+    // shown (two reads of different files are not a repeat; review MK-R4).
+    raws.set(e, u.pathname + u.search.replace(/access_token=[^&]*/, ''));
+    e.repeat = log.filter((x) => sameRequest(x, e) && raws.get(x) === raws.get(e)).length;
     log.push(e); if (log.length > MAX) log.shift();
     tick(); draw();
     try {
@@ -48,7 +52,8 @@ export function installActivity() {
   };
   const start = () => {
     for (const id of STATUS_IDS) { const s = document.getElementById(id); if (s) watch(s); }
-    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/css/activity.css' }));
+    // Beside this module, so it also loads under a base path (a fork at /Site__Health__MyKneeScore/; review MK-R1).
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../css/activity.css', import.meta.url).href }));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
   return true;
@@ -79,7 +84,8 @@ function line(e) {
   const done = e.end != null;
   li.className = done ? (typeof e.status === 'number' && e.status < 400 ? 'act-ok' : 'act-bad') : 'act-run';
   const t = done ? `${Math.round(e.end - e.start)} ms` : `running ${secs(performance.now() - e.start)}`;
-  li.textContent = `${e.step} · ${e.method} ${e.host}${e.path} · ${done ? e.status : '…'} · ${t}`;
+  li.textContent = `${e.step} · ${e.method} ${e.host}${e.path} · ${done ? e.status : '…'} · ${t}${e.repeat ? ` · repeat ${e.repeat}` : ''}`;
+  if (e.repeat) li.classList.add('act-again');
   return li;
 }
 export function draw() {

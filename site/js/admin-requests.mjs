@@ -1,7 +1,7 @@
 // /admin/requests.html: shows the request timings that mks-timings.mjs kept on this device, one visit at a time.
 import { readTimings, clearTimings } from './mks-timings.mjs';
 import { debugOn, setDebug } from './mks-debug.mjs';
-import { stepOf } from './mks-steps.mjs';
+import { stepOf, kindOf } from './mks-steps.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -27,7 +27,7 @@ function draw() {
   $('rqSummary').textContent = `${reqs.length} requests to Google. ` + (shown ? `Scores shown at ${shown.start} ms. ` : 'Scores were not shown in this visit. ')
     + (slow ? `Longest: ${slow.host}${slow.path}, ${slow.dur} ms.` : '');
   chart.replaceChildren(...es.map((e) => {
-    const row = el('div', `rq-row rq-${e.kind}`); row.setAttribute('role', 'listitem');
+    const row = el('div', `rq-row rq-${e.kind}` + (e.kind === 'request' ? ` rq-k-${kindOf(stepOf(e.host, e.path, ''))}` : '')); row.setAttribute('role', 'listitem');
     const name = e.kind === 'step' ? `Step: ${e.name}` : `${stepOf(e.host, e.path, '')} · ${e.host}${e.path}` + (e.status ? ` (${e.status})` : '');
     const label = el('span', 'rq-name', name); label.title = name;
     const track = el('span', 'rq-track'), bar = el('span', 'rq-bar');
