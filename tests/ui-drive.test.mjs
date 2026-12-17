@@ -27,7 +27,13 @@ export function createDriveStore() {
     signOut: () => { calls.signOut++; return Promise.resolve(); },
     grantDrive: () => { calls.grant++; return calls.grant <= (fail.grant || 0) ? Promise.reject(err('drive_declined')) : Promise.resolve({ exists: false }); },
     save: (item) => { calls.save++; if (calls.save <= (fail.save || 0)) return Promise.reject(err('request')); saved.push(item); return Promise.resolve({ created: true }); },
-    history: () => { calls.history = (calls.history || 0) + 1; return calls.history <= (fail.history || 0) ? Promise.reject(err('invalid_record')) : Promise.resolve(saved.slice()); },
+    history: async () => {
+      calls.history = (calls.history || 0) + 1;
+      // fail.net: the read makes one request to Google first, slowed or failed by the test's route (mks-activity.mjs).
+      if (fail.net) { try { await fetch('https://sheets.googleapis.com/v4/spreadsheets/fictional0000000000000000/values/data?valueRenderOption=UNFORMATTED_VALUE'); } catch { throw err('request'); } }
+      if (calls.history <= (fail.history || 0)) throw err('invalid_record');
+      return saved.slice();
+    },
     sheet: (name) => {
       calls.sheet = (calls.sheet || 0) + 1;
       if (fail.sheetThrows) throw err('configuration');
@@ -64,6 +70,9 @@ async function page(browser, fail, path = '/') {
   });
   // The observability client posts here; tests never reach the real vault.
   await ctx.route('https://dev.send.sgraph.ai/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+  // Requests to Google in the tests that ask for them (fail.net): slowed by fail.netDelay, or failed.
+  await ctx.route('https://sheets.googleapis.com/**', (route) => (fail.net === 'fail' ? route.abort('failed')
+    : new Promise((r) => setTimeout(r, fail.netDelay || 0)).then(() => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"values":[]}' }))));
   const pg = await ctx.newPage();
   if (fail.hint) await pg.addInitScript(() => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem('mykneescore.signed-in-until', String(Date.now() + 600000)); } });
   await pg.goto(ORIGIN + path);
@@ -591,6 +600,33 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.waitForSelector('#msEmpty:not([hidden])');
       assert.equal(await pg.isVisible('#msPaperMsg'), true);
       assert.match(await pg.textContent('#msPaperMsg'), /typed in from paper could not be opened/);
+    });
+    await t.test('the running request to Google is named under the status line, with its time ticking, then goes (Dinis, 17 Dec)', async () => {
+      const pg = await page(browser, { seed: SEED, net: 'slow', netDelay: 1500 }, '/my-scores.html');
+      await pg.click('#msGo');
+      const re = /^Now: Read the rows · request 1 for this step · (\d+\.\d) s so far$/;
+      await pg.waitForFunction((src) => new RegExp(src).test(document.querySelector('#msLoadNow + .act .act-now')?.textContent || ''), re.source);
+      const first = await pg.textContent('#msLoadNow + .act .act-now');
+      await pg.waitForTimeout(500);
+      const later = await pg.textContent('#msLoadNow + .act .act-now');
+      assert.ok(Number(re.exec(later)[1]) > Number(re.exec(first)[1]), 'the elapsed time ticks');
+      assert.equal(await pg.isVisible('#msLoadNow + .act .act-list'), false, 'no request list with debug mode off');
+      await pg.waitForSelector('#msView:not([hidden])');
+      await pg.waitForFunction(() => document.querySelectorAll('.act:not([hidden])').length === 0);
+    });
+    await t.test('debug mode: the requests for the step are listed with step, method, host, path, status and time; no token', async () => {
+      const pg = await page(browser, { seed: SEED, net: 'slow', netDelay: 600 }, '/my-scores.html?debug=on');
+      await pg.click('#msGo');
+      await pg.waitForFunction(() => [...document.querySelectorAll('.act-list li')].some((li) => /^Read the rows · GET sheets\.googleapis\.com\/v4\/spreadsheets\/…\/values\/… · 200 · \d+ ms$/.test(li.textContent)));
+      const all = await pg.evaluate(() => document.body.innerText);
+      assert.ok(!/Bearer|ya29|fictional0000000000000000/.test(all), 'no token and no spreadsheet id on screen');
+    });
+    await t.test('a failed request to Google ends the running line and is listed as failed; the page says the read failed', async () => {
+      const pg = await page(browser, { seed: SEED, net: 'fail' }, '/my-scores.html?debug=on');
+      await pg.click('#msGo');
+      await pg.waitForFunction(() => /could not be read/.test(document.getElementById('msMsg').textContent));
+      await pg.waitForFunction(() => [...document.querySelectorAll('.act-list li.act-bad')].some((li) => /· failed ·/.test(li.textContent)));
+      assert.equal(await pg.evaluate(() => [...document.querySelectorAll('.act-now')].some((n) => !n.hidden && n.offsetParent)), false, 'nothing is shown as running');
     });
   } finally { await browser.close(); }
 });

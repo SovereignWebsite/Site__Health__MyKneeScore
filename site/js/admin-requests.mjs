@@ -1,6 +1,7 @@
 // /admin/requests.html: shows the request timings that mks-timings.mjs kept on this device, one visit at a time.
 import { readTimings, clearTimings } from './mks-timings.mjs';
 import { debugOn, setDebug } from './mks-debug.mjs';
+import { stepOf } from './mks-steps.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -27,7 +28,7 @@ function draw() {
     + (slow ? `Longest: ${slow.host}${slow.path}, ${slow.dur} ms.` : '');
   chart.replaceChildren(...es.map((e) => {
     const row = el('div', `rq-row rq-${e.kind}`); row.setAttribute('role', 'listitem');
-    const name = e.kind === 'step' ? `Step: ${e.name}` : `${e.host}${e.path}` + (e.status ? ` (${e.status})` : '');
+    const name = e.kind === 'step' ? `Step: ${e.name}` : `${stepOf(e.host, e.path, '')} · ${e.host}${e.path}` + (e.status ? ` (${e.status})` : '');
     const label = el('span', 'rq-name', name); label.title = name;
     const track = el('span', 'rq-track'), bar = el('span', 'rq-bar');
     bar.style.left = `${(e.start / end) * 100}%`;
@@ -37,7 +38,7 @@ function draw() {
     return row;
   }));
   const by = new Map();
-  for (const e of reqs) { const k = `${e.host}${e.path}`, v = by.get(k) || { n: 0, t: 0, max: 0 }; v.n++; v.t += e.dur; v.max = Math.max(v.max, e.dur); by.set(k, v); }
+  for (const e of reqs) { const k = `${stepOf(e.host, e.path, '')} · ${e.host}${e.path}`, v = by.get(k) || { n: 0, t: 0, max: 0 }; v.n++; v.t += e.dur; v.max = Math.max(v.max, e.dur); by.set(k, v); }
   kinds.replaceChildren(...[...by.entries()].sort((a, b) => b[1].t - a[1].t).map(([k, v]) => {
     const tr = el('tr'); tr.append(el('td', null, k), el('td', null, String(v.n)), el('td', null, String(v.t)), el('td', null, String(v.max))); return tr;
   }));

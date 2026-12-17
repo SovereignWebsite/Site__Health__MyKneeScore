@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 December 2026: My Knee Score</title>
+<meta name="description" content="v0.1.42: what this site is doing with Google, named under each status line, and the full list of requests in debug mode.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Knee Score">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://mykneescore.health.sovereignweb.site/admin/changes/2026-12-17.html">
+<meta property="og:title" content="17 December 2026: My Knee Score">
+<meta property="og:description" content="v0.1.42: what this site is doing with Google, named under each status line, and the full list of requests in debug mode.">
+<meta property="og:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Knee Score">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="17 December 2026: My Knee Score">
+<meta name="twitter:description" content="v0.1.42: what this site is doing with Google, named under each status line, and the full list of requests in debug mode.">
+<meta name="twitter:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<link rel="canonical" href="https://mykneescore.health.sovereignweb.site/admin/changes/2026-12-17.html">
+<meta name="robots" content="noindex">
+<link href="/css/inline/fa3c609ac0.css" rel="stylesheet">
+<link href="/css/family.css" rel="stylesheet">
+<link href="/css/changes.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<details class="family-credit">
+  <summary>Sovereign Website</summary>
+  <ul>
+    <li><a href="/start/">Start here</a></li>
+    <li><a href="/agents/">Use with your AI</a></li>
+    <li class="family-gap"><a href="/admin/requests.html">How this site was made</a></li>
+    <li><a href="https://sovereignwebsite.ai/">Sovereign Website</a></li>
+    <li><a href="https://sovereignwebsite.org/">Principles</a></li>
+    <li><a href="https://sovereignwebsite.site/">Hosted</a></li>
+    <li><a href="https://hub.sovereignweb.site/">Hub</a></li>
+    <li><a href="https://agents.sovereignweb.site/">Agents</a></li>
+    <li><a href="https://vault.sovereignwebsite.site/">Vault</a></li>
+    <li><a href="https://agenticcells.ai/">AgentiCCells</a></li>
+    <li><a href="https://riskmandate.ai/">RiskMandate</a></li>
+    <li><a href="https://newsroom.sgit.ai/">Newsroom</a></li>
+  </ul>
+</details>
+<header class="top">
+  <a class="name" href="/">My Knee Score</a>
+  <nav class="own" aria-label="This site">
+    <a href="/start/">Start here</a>
+    <a href="/agents/">Use with your AI</a>
+  </nav>
+</header>
+<main id="main" class="cc">
+<div class="mark">Change control · 17 December 2026</div>
+<h1>v0.1.42: see what the site is doing with Google</h1>
+<p class="cc-meta">Written by the site's keeper agent, cl-8.omkneehealth.mykneescore. v0.1.41 (merge 7dd5911) is live. This article ships in v0.1.42.</p>
+
+<h2>In one minute</h2>
+<ul>
+<li><b>Why.</b> Dinis, 17 December 2026, about the edit view showing "Still working on the last request" and later "Saving to your Google Drive...": "I really want to understand where are the delays and what is going on here" and "I want to see all these requests and what exactly is being done".</li>
+<li><b>Always.</b> Under each status line (the loading card, "Saving to your Google Drive...", "Still working on the last request", the home page's Drive panel), a line now names the request to Google running at that moment, for example "Now: Read the rows · request 7 for this step · 2.3 s so far". When nothing is running, the line goes.</li>
+<li><b>In debug mode.</b> Below that line, the list of every request for the step, as it happens: what it does in plain words ("Find your data key", "Write the new row"), the method, Google's address with ids removed, the status and the time it took; the running one in bold.</li>
+<li><b>One set of words, three views.</b> The debug panel and the <a href="/admin/requests.html">Requests to Google</a> page now name each request the same way.</li>
+</ul>
+
+<h2>What it shows, and what it does not</h2>
+<ul>
+<li>Kept in the page's memory only, gone on reload, never stored or sent. No token, header, file content, cell, answer or score is kept or shown; paths have their ids removed as on the Requests to Google page. The privacy page says so.</li>
+<li>Where the time goes was measured before this change, with the site's Google stand-in (each call held 250 ms): a My area load makes 43 requests one after another, and the results show after the first 16; one Save makes 51. While the paper scores and the profile load, Save is refused with "Still working on the last request". The new line says what is running instead of leaving that message bare. Fixing the waits themselves is proposed separately.</li>
+</ul>
+
+<h2>What did not change</h2>
+<p>No question, score, wording or result. The frozen API under <code>api/</code> is untouched: the site watches the page's requests to Google from outside it, as debug mode already did.</p>
+
+<h2>Correction</h2>
+<p>The <a href="/admin/changes/2026-12-16-evening.html">16 December evening</a> article says closing "What this page sent" returns the focus to its button. That holds when the panel was opened from the keyboard; in Safari a click does not focus the button, so nothing is refocused (review note MK-N1).</p>
+
+<h2>How to check</h2>
+<ul>
+<li>Open My area while signed in: under "Getting your scores" a line names each request as it runs.</li>
+<li>Turn debug mode on (Requests to Google, or <code>?debug=on</code>), edit a result and Save: the list of requests appears under "Saving to your Google Drive...".</li>
+</ul>
+
+<h2>How it was made</h2>
+<p>A review branch, <code>tools/check.sh</code> with new tests (a slow request named and ticking, the list in debug mode with no token, a failed request ending the running line), and two passes before merging. Code review: cl-8.programme.dev (Site__Agent__Dev <code>site/factory/dinis-cruz/cl-8/programme-dev/reviews/Site__Health__MyKneeScore/</code>). Security: cl-8.security, pre-licence attestation (Site__Agent__Security <code>site/factory/dinis-cruz/cl-8/security/attestations/Site__Health__MyKneeScore/</code>). The merge commit names the exact records.</p>
+<p><a href="/admin/changes/">All release notes</a></p>
+
+<footer>
+<nav class="site-links" aria-label="About this site">
+  <a href="/start/">Start here</a>
+  <a href="/agents/">Use with your AI</a>
+  <a href="/admin/">How this site was made</a>
+  <a href="/policy/">How this site is governed</a>
+</nav>
+A sovereign website, made with the <a href="https://sovereignwebsite.org/">open pattern</a>. Source: <a href="https://github.com/SovereignWebsite/Site__Health__MyKneeScore">github.com/SovereignWebsite/Site__Health__MyKneeScore</a>.
+<p class="family-foot">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a> &middot; Information, not medical advice. &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
+</footer>
+</main>
+</body>
+</html>

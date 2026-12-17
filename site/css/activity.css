@@ -1,0 +1,7 @@
+/* What the page is doing with Google, under each status line (js/mks-activity.mjs). */
+.act { margin: .35rem 0 0; font-size: .85rem; line-height: 1.35; }
+.act-now { margin: 0; color: #3b4a42; font-variant-numeric: tabular-nums; }
+.act-list { margin: .35rem 0 0; padding: 0 0 0 1.4rem; max-height: 14rem; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .75rem; color: #2f3b35; }
+.act-list li { margin: .1rem 0; overflow-wrap: anywhere; }
+.act-run { font-weight: 700; }
+.act-bad { color: #8a1c1c; }
