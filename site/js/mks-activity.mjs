@@ -5,7 +5,7 @@
 // with debug mode on, the list of requests since that status line last changed shows too. No token, header, body
 // or cell is kept or shown; nothing leaves the browser; it is gone on reload. Paths are cleaned as in mks-timings.mjs.
 import { cleanPath } from './mks-timings.mjs';
-import { stepOf } from './mks-steps.mjs';
+import { stepOf, sameRequest } from './mks-steps.mjs';
 import { debugOn } from './mks-debug.mjs';
 
 const HOSTS = /(^|\.)(google\.com|googleapis\.com)$/, MAX = 300;
@@ -35,6 +35,7 @@ export function installActivity() {
     const searched = /^name = '([^']+)'/.exec(u.searchParams.get('q') || '')?.[1] || '';
     const e = { id: ++seq, group: current, method, host: u.hostname, path: cleanPath(u.pathname),
       step: stepOf(u.hostname, u.pathname, method, searched || names.get(id) || ''), start: performance.now(), end: null, status: null };
+    e.repeat = log.filter((x) => sameRequest(x, e)).length; // how many times this exact request was made before
     log.push(e); if (log.length > MAX) log.shift();
     tick(); draw();
     try {
@@ -79,7 +80,8 @@ function line(e) {
   const done = e.end != null;
   li.className = done ? (typeof e.status === 'number' && e.status < 400 ? 'act-ok' : 'act-bad') : 'act-run';
   const t = done ? `${Math.round(e.end - e.start)} ms` : `running ${secs(performance.now() - e.start)}`;
-  li.textContent = `${e.step} · ${e.method} ${e.host}${e.path} · ${done ? e.status : '…'} · ${t}`;
+  li.textContent = `${e.step} · ${e.method} ${e.host}${e.path} · ${done ? e.status : '…'} · ${t}${e.repeat ? ` · repeat ${e.repeat}` : ''}`;
+  if (e.repeat) li.classList.add('act-again');
   return li;
 }
 export function draw() {

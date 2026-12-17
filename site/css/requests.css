@@ -11,6 +11,16 @@ main.rq { max-width: 64rem; padding-top: 6vh; }
 .rq-track { position: relative; height: 0.9rem; }
 .rq-bar { position: absolute; top: 0; bottom: 0; background: var(--accent); border-radius: 2px; }
 .rq-step .rq-bar { top: -0.2rem; bottom: -0.2rem; background: var(--fg); }
+/* Colour by kind of request (js/mks-steps.mjs kindOf), named in the legend on the page. */
+.rq-k-sign .rq-bar { background: #6b4c9a; }
+.rq-k-find .rq-bar { background: #b0761a; }
+.rq-k-read .rq-bar { background: #2f6f8f; }
+.rq-k-rows .rq-bar { background: #2e7d4f; }
+.rq-k-write .rq-bar { background: #a2352f; }
+.rq-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.8rem; margin: 0 0 0.6rem; padding: 0; list-style: none; }
+.rq-legend span { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; margin-right: 0.3rem; vertical-align: -0.1rem; }
+.rq-legend .k-sign { background: #6b4c9a; } .rq-legend .k-find { background: #b0761a; } .rq-legend .k-read { background: #2f6f8f; }
+.rq-legend .k-rows { background: #2e7d4f; } .rq-legend .k-write { background: #a2352f; }
 .rq-ms { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rq-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .rq-table th, .rq-table td { text-align: left; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--line); word-break: break-all; }

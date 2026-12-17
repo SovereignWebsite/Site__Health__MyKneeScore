@@ -129,6 +129,21 @@ test('a removed profile never comes back from the earlier sheet, even if emptyin
   assert.equal((await real('profile', qs).list()).length, 0);
 });
 
+test('with a profile in "about you", the earlier sheet is not opened on a read (17 Dec 2026: 9 requests fewer per load)', async () => {
+  const { openProfile, readProfile, writeProfile } = await import('../site/js/profile.mjs');
+  const fake = fakeGoogle();
+  const store = open(fake.env);
+  await store.signIn(); await store.grantDrive();
+  await store.save(fictional('fictional0010', 5));
+  const sheet = openProfile(store);
+  await writeProfile(sheet, { knee: 'right', born: null, sex: null, note: null });
+  const opened = []; const spy = { ...store, sheet: (name, q, o) => { opened.push(name); return store.sheet(name, q, o); } };
+  const before = fake.log.fetches.length;
+  assert.equal((await readProfile(sheet, spy)).answers.knee, 'right');
+  assert.deepEqual(opened, [], 'the earlier "profile" sheet is not opened');
+  assert.ok(!fake.log.fetches.slice(before).some((f) => /sheet\.profile\.json/.test(decodeURIComponent(f.url))), 'its pointer is not looked up');
+});
+
 test('paper scores: typed in, in "My Knee Score paper scores", whole numbers 0 to 100, date from 1990, optional note', async () => {
   const { openPaper, listPaper, savePaper, removePaper } = await import('../site/js/paper.mjs');
   const fake = fakeGoogle();
