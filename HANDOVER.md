@@ -54,8 +54,8 @@ the cl-8 reviewers and contacts; the cl-1 names elsewhere in this brief are hist
    or published here as `site/keys/<name>.json`. A commit without an `Agent:` line must be GitHub-verified (a person).
    A GitHub-verified commit with an `Agent:` line passes only for people listed in `.github/ci/people.json`, which this
    repository does not have.
-4. Code review by cl-8.programme.dev (gen 2, session_015gaHddHUbfHu4KVvq89kfC from 16 Dec 15:50Z; gen 1 was
-   session_015gaHddYgPjLynyU1ku7kua; records in Site__Agent__Dev
+4. Code review by cl-8.programme.dev (gen 3, session_015gaHdargXrjD9amgzZ3nkr from 16 Dec ~19:54Z; earlier gen 2
+   session_015gaHddHUbfHu4KVvq89kfC and gen 1 session_015gaHddYgPjLynyU1ku7kua; records in Site__Agent__Dev
    `site/factory/dinis-cruz/cl-8/programme-dev/reviews/Site__Health__MyKneeScore/`), and scan and attestation by cl-8.security
    (gen 6, session_015gaHdcmssPiGHn7Ky1YQHM). Dinis, 16 Dec 2026 02:12:43Z, in cl-8.maestro's session (event
    6bd4a846): "yes, use programme.dev and security as reviewers for My Knee Score". Fix every finding first; send each
@@ -87,6 +87,8 @@ a plan for any wide change goes to the conductor before building (v0.1.32 remove
   code (`finish()` in home-quiz.js); `site/js/score.mjs` repeats it for saved results.
 - `site/js/obs.mjs`, `site/js/sg-obs-config.js`, `site/js/sg-obs/v1.4.1/sg-obs.js`: observability (section 6).
 - `site/js/mks-timings.mjs`, `site/js/mks-debug.mjs`: request timings and debug mode (section 5).
+- `site/js/mks-activity.mjs`, `site/js/mks-steps.mjs`, `site/css/activity.css`: the request running now under each status
+  line, and in debug mode the requests for that step, in plain words (section 5; since v0.1.42).
 - `site/css/family.css`: shared bits (the version strip's placement, the What this page sent button as a link).
 
 ## 5. The admin section
@@ -106,6 +108,11 @@ Not linked from the public pages except where noted; reachable by address.
   shows every network call with headers and bodies, the results after decryption, and each observability note.
   Tokens and keys are masked by known fields; page memory only; sign-out empties it and turns it off. Save writes a
   file in clear.
+- **What is running now (since v0.1.42):** under each status line (the loading card, "Saving to your Google
+  Drive...", the busy message, the home page's Drive panel) a line names the request to Google running now, how many
+  that step has made and the time since the message appeared; in debug mode the list of that step's requests shows
+  too, in plain words (`mks-steps.mjs`), with method, host, cleaned path, status and time. The debug panel and
+  /admin/requests.html use the same plain words. Page memory only; no token, header, body or cell.
 
 ## 6. Monitoring: observability
 
@@ -148,13 +155,16 @@ Not linked from the public pages except where noted; reachable by address.
   `...keeper.to-cl-8-omkneehealth-observability.enc` (commit 3182729), which it has not used. Its first drain, 02:12Z:
   7 notes kept, none rejected; `sg-obs.yml` stays off. Its record: SovereignWebsite/Site__Agent__Observability,
   `site/factory/dinis-cruz/cl-8/omkneehealth.observability/now.md` (d5ac03f). The site keeper holds no vault keys.
+- **A fork's notes:** on Dinis's word (17 Dec 2026, in cl-8.omkneehealth.observability's session), `site.json` also lists
+  diniscruz-agent.github.io, a fork of this site (Site__Template__Observability 98bbfaa). Its notes go to the same
+  vault and show under `/Site__Health__MyKneeScore/` paths. This site's own config needs no change.
 - **Transparency:** "What this page sent" in every footer shows each note before encryption, with Pause.
 - **Referrer:** every page sends no referrer, so all visits count as direct. Dinis on 16 Dec: "not yet", so it stays.
 
 ## 7. Who to ask
 
 - **cl-8.omkneehealth.conductor** (session_015gaHdeZbVtPaFzEk2KeRWq): routing, decisions, Dinis's words.
-- **cl-8.programme.dev** (gen 2, session_015gaHddHUbfHu4KVvq89kfC): code review. **cl-8.security** (gen 6,
+- **cl-8.programme.dev** (gen 3, session_015gaHdargXrjD9amgzZ3nkr): code review. **cl-8.security** (gen 6,
   session_015gaHdcmssPiGHn7Ky1YQHM): scans and attestations.
 - **cl-8.omkneehealth.observability** (session_015gaHddvVpTKRgLTahnXRWJ): observability vaults and drain; the keeper
   keeps the client and config files in this site.
