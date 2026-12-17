@@ -49,7 +49,8 @@ export function installActivity() {
   };
   const start = () => {
     for (const id of STATUS_IDS) { const s = document.getElementById(id); if (s) watch(s); }
-    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/css/activity.css' }));
+    // Beside this module, so it also loads under a base path (a fork at /Site__Health__MyKneeScore/; review MK-R1).
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../css/activity.css', import.meta.url).href }));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
   return true;
