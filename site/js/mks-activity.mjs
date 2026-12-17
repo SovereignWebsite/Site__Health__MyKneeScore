@@ -11,7 +11,7 @@ import { debugOn } from './mks-debug.mjs';
 const HOSTS = /(^|\.)(google\.com|googleapis\.com)$/, MAX = 300;
 // The status lines of My area and of the home page's Drive panel, each with what its requests are called.
 const STATUS_IDS = ['msLoadNow', 'msMsg', 'msEditMsg', 'msProfileMsg', 'driveMsg', 'driveGateMsg'];
-const log = [], names = new Map(); // file id -> app data file name, from Drive listings this page saw
+const log = [], names = new Map(), raws = new WeakMap(); // file id -> app data file name, from Drive listings this page saw
 let installed = false, seq = 0, current = null, timer = null, detail = false;
 const boxes = new Map(); // status element -> { box, now, list, group, observer, changed }
 
@@ -35,7 +35,10 @@ export function installActivity() {
     const searched = /^name = '([^']+)'/.exec(u.searchParams.get('q') || '')?.[1] || '';
     const e = { id: ++seq, group: current, method, host: u.hostname, path: cleanPath(u.pathname),
       step: stepOf(u.hostname, u.pathname, method, searched || names.get(id) || ''), start: performance.now(), end: null, status: null };
-    e.repeat = log.filter((x) => sameRequest(x, e)).length; // how many times this exact request was made before
+    // How many times this exact request was made before: compared on the full path, which stays in memory and is never
+    // shown (two reads of different files are not a repeat; review MK-R4).
+    raws.set(e, u.pathname + u.search.replace(/access_token=[^&]*/, ''));
+    e.repeat = log.filter((x) => sameRequest(x, e) && raws.get(x) === raws.get(e)).length;
     log.push(e); if (log.length > MAX) log.shift();
     tick(); draw();
     try {

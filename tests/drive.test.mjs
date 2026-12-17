@@ -144,6 +144,25 @@ test('with a profile in "about you", the earlier sheet is not opened on a read (
   assert.ok(!fake.log.fetches.slice(before).some((f) => /sheet\.profile\.json/.test(decodeURIComponent(f.url))), 'its pointer is not looked up');
 });
 
+test('saving a profile empties an old copy left in the earlier sheet (review MK-R5)', async () => {
+  const { openProfile, readProfile, saveProfileAndTidy } = await import('../site/js/profile.mjs');
+  const fake = fakeGoogle();
+  const store = open(fake.env);
+  await store.signIn(); await store.grantDrive();
+  await store.save(fictional('fictional0011', 5));
+  const qs = [
+    { id: 'knee', type: 'choice', optional: true, options: [{ value: 'left', label: 'L' }, { value: 'right', label: 'R' }, { value: 'both', label: 'B' }] },
+    { id: 'born', type: 'number', optional: true, min: 1900, max: new Date().getFullYear(), step: 1 },
+    { id: 'sex', type: 'choice', optional: true, options: [{ value: 'female', label: 'F' }, { value: 'male', label: 'M' }, { value: 'not-said', label: 'N' }] }];
+  const sheet = openProfile(store);
+  await saveProfileAndTidy(sheet, { knee: 'left', born: null, sex: null, note: null }, store);
+  await store.sheet('profile', qs).save({ id: 'fictionalleft', savedAt: '2026-12-14T13:00:00.000Z', label: 'My Knee Score profile', answers: { knee: 'right', born: 1970, sex: null } });
+  assert.equal((await store.sheet('profile', qs).list()).length, 1, 'an old copy left behind');
+  await saveProfileAndTidy(sheet, { knee: 'both', born: null, sex: null, note: null }, store);
+  assert.equal((await store.sheet('profile', qs).list()).length, 0, 'emptied by the save');
+  assert.equal((await readProfile(sheet, store)).answers.knee, 'both');
+});
+
 test('paper scores: typed in, in "My Knee Score paper scores", whole numbers 0 to 100, date from 1990, optional note', async () => {
   const { openPaper, listPaper, savePaper, removePaper } = await import('../site/js/paper.mjs');
   const fake = fakeGoogle();

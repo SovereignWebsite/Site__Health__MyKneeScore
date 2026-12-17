@@ -48,6 +48,13 @@ export async function readProfile(sheet, store) {
 }
 
 // Save answers ({ knee, born, sex, note }, each a value or null) as the one profile row; returns the new row.
+// Saving a profile also tries once to empty the earlier sheet, should an old copy be left there (review MK-R5: the
+// read no longer opens it). A failure there does not stop the save.
+export async function saveProfileAndTidy(sheet, answers, store) {
+  const p = await writeProfile(sheet, answers);
+  if (store) { try { await emptyLegacy(store); } catch { /* tried again at the next save or at Remove my profile */ } }
+  return p;
+}
 export async function writeProfile(sheet, answers) {
   const before = await sheet.list();
   const note = typeof answers.note === 'string' && answers.note.trim() ? answers.note.trim() : null;

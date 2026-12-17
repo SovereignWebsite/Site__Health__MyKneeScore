@@ -10,7 +10,7 @@ import { obs, bucket } from './obs.mjs';
 startTimings();
 import { scoreOf, bandOf, BANDS } from './score.mjs';
 import { openPaper, listPaper, savePaper, removePaper } from './paper.mjs';
-import { PROFILE_LABEL, openProfile, readProfile, writeProfile, clearProfile, profileText } from './profile.mjs';
+import { PROFILE_LABEL, openProfile, readProfile, saveProfileAndTidy, clearProfile, profileText } from './profile.mjs';
 import { debugLog } from './mks-debug.mjs';
 import { signedHint, resumeError, LABEL, errorText, enabled, openStore, connect, newestFirst, resume, signOut, showAccount, accountTap, accountMenuClose } from './mks-store.mjs';
 
@@ -540,7 +540,7 @@ async function saveProfile(e) {
   msg.textContent = 'Saving to your Google Drive...';
   try {
     if (!profileSheet) profileSheet = openProfile(storeNow);
-    profileNow = await whenNotBusy(() => writeProfile(profileSheet, answers));
+    profileNow = await whenNotBusy(() => saveProfileAndTidy(profileSheet, answers, storeNow));
     facts(meNow, rowsNow);
     $('msProfile').close();
   } catch (err) { msg.textContent = errorText(err); $('msProfileSave').disabled = false; $('msProfileClear').disabled = false; }
