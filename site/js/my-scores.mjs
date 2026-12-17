@@ -42,6 +42,27 @@ async function withPaper(me, items) {
   catch (err) { paperProblem = `Your scores typed in from paper could not be read, so they are not shown: ${errorText(err)}`; return items; }
 }
 async function readAll(me) { return withPaper(me, await readMain()); }
+// What is on screen now, split: the main sheet's results and the paper scores. After a save or a delete the list is
+// rebuilt from these and what was just written, not read from Drive again (about 25 Google calls fewer each time;
+// Dinis, 17 Dec 2026: "we really need to fix this"). A reload still reads everything.
+const mainOnScreen = () => rowsNow.filter((x) => !x.r.typed).map((x) => x.r);
+const paperOnScreen = () => rowsNow.filter((x) => x.r.typed).map((x) => x.r);
+// API v0.8 runs one Google operation at a time and refuses a second with code 'busy'. Before a save, a delete or a
+// profile change, wait for the paper and profile reads My area starts after showing the results, saying so, instead
+// of being refused (Dinis's picture, 17 Dec 2026: "Still working on the last request" with no end in sight).
+async function whenFree(msg) {
+  let done = false;
+  const reads = Promise.allSettled([paperDone, profileLoading]).then(() => { done = true; });
+  await Promise.resolve();
+  if (!done) { msg.textContent = 'Waiting for your paper scores and profile to finish loading from Google Drive...'; await reads; }
+}
+// Anything else still running (a kept sign-in being taken back): try again for up to 10 s before saying busy.
+async function whenNotBusy(fn) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); }
+    catch (err) { if (err?.code !== 'busy' || i >= 20) throw err; await new Promise((r) => setTimeout(r, 500)); }
+  }
+}
 // The profile is read only once the paper scores are in, as the store takes one operation at a time.
 let paperDone = Promise.resolve();
 let rowsNow = [], storeNow = null, meNow = null, profileSheet = null, profileNow = null, profileFor = null;
@@ -425,21 +446,23 @@ async function saveEdit(e) {
   const savedAt = savedAtFor(date);
   if (editing && savedAt === editing.savedAt && questions.every((q) => Number(editing.answers[q.id]) === a[q.id])) { $('msEdit').close(); return; }
   const item = { id: crypto.randomUUID().replace(/-/g, ''), savedAt, label: LABEL, answers: a };
-  $('msEditSave').disabled = true; $('msEditDelete').disabled = true; msg.textContent = 'Saving to your Google Drive...';
-  try { await storeNow.save(item); }
+  $('msEditSave').disabled = true; $('msEditDelete').disabled = true;
+  await whenFree(msg);
+  msg.textContent = 'Saving to your Google Drive...';
+  try { await whenNotBusy(() => storeNow.save(item)); }
   catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); return; }
+  let main = mainOnScreen().concat([item]);
   if (editing) {
-    try { await storeNow.removeChecks([editing.id]); }
+    try { main = (await whenNotBusy(() => storeNow.removeChecks([editing.id]))).rows || main.filter((r) => r.id !== editing.id); }
     catch (err) {
       // From here the dialog edits the new row, so another Save cannot write a third copy (review ES-1).
       editing = item; $('msEditDelete').hidden = true;
       msg.textContent = `The changed result is saved, but the old one could not be removed (${errorText(err)}). Delete it from Every result.`;
-      try { render(meNow, await readAll(meNow)); } catch { /* the view stays as it was */ }
+      render(meNow, main.concat(paperOnScreen())); // both are in Drive: both are listed
       $('msEditSave').disabled = false; return;
     }
   }
-  try { render(meNow, await readAll(meNow)); } // review ES-2: a failed read must not leave the dialog stuck
-  catch (err) { msg.textContent = `Saved to your Google Drive, but your scores could not be read back (${errorText(err)}). Reload the page.`; $('msEditSave').disabled = false; return; }
+  render(meNow, main.concat(paperOnScreen()));
   $('msEdit').close();
   $('msMsg').textContent = '';
 }
@@ -448,34 +471,40 @@ async function savePaperEdit(date) {
   const msg = $('msEditMsg'), raw = $('msEditTyped').value.trim(), score = Number(raw), note = $('msEditNote').value;
   if (!/^\d{1,3}$/.test(raw) || score > 100) { msg.textContent = 'Type the score as a whole number from 0 to 100.'; $('msEditTyped').focus(); return; }
   if (editing && editing.date === date && editing.score === score && (editing.note || '') === note.trim()) { $('msEdit').close(); return; }
-  $('msEditSave').disabled = true; $('msEditDelete').disabled = true; msg.textContent = 'Saving to your Google Drive...';
+  $('msEditSave').disabled = true; $('msEditDelete').disabled = true;
+  await whenFree(msg);
+  msg.textContent = 'Saving to your Google Drive...';
   try {
     if (!paperSheet) paperSheet = openPaper(storeNow);
-    await savePaper(paperSheet, { date, score, note });
+    await whenNotBusy(() => savePaper(paperSheet, { date, score, note }));
   } catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); return; }
   if (editing) {
-    try { await removePaper(paperSheet, [editing.id]); }
+    try { await whenNotBusy(() => removePaper(paperSheet, [editing.id])); }
     catch (err) {
       editing = null; $('msEditDelete').hidden = true; $('msEditMode').hidden = true;
       msg.textContent = `The changed score is saved, but the old one could not be removed (${errorText(err)}). Delete it from Your results.`;
-      try { render(meNow, await readAll(meNow)); } catch { /* the view stays as it was */ }
+      try { render(meNow, await withPaper(meNow, mainOnScreen())); } catch { /* the view stays as it was */ }
       $('msEditSave').disabled = false; return;
     }
   }
-  try { render(meNow, await readAll(meNow)); }
+  // Only the paper sheet is read again (its rows are made by the API, so they are not built here); not the results.
+  try { render(meNow, await withPaper(meNow, mainOnScreen())); }
   catch (err) { msg.textContent = `Saved to your Google Drive, but your scores could not be read back (${errorText(err)}). Reload the page.`; $('msEditSave').disabled = false; return; }
   $('msEdit').close();
 }
 async function deleteEdit() {
   if (!editing || !window.confirm(`Delete your result of ${day(editing.savedAt)} from your Google Drive? This cannot be undone.`)) return;
   const msg = $('msEditMsg');
-  $('msEditSave').disabled = true; $('msEditDelete').disabled = true; msg.textContent = 'Deleting from your Google Drive...';
+  $('msEditSave').disabled = true; $('msEditDelete').disabled = true;
+  await whenFree(msg);
+  msg.textContent = 'Deleting from your Google Drive...';
   if (editing.typed) {
-    try { await removePaper(paperSheet || (paperSheet = openPaper(storeNow)), [editing.id]); render(meNow, await readAll(meNow)); $('msEdit').close(); }
+    const gone = editing.id;
+    try { await whenNotBusy(() => removePaper(paperSheet || (paperSheet = openPaper(storeNow)), [gone])); render(meNow, mainOnScreen().concat(paperOnScreen().filter((r) => r.id !== gone))); $('msEdit').close(); }
     catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); }
     return;
   }
-  try { await storeNow.removeChecks([editing.id]); render(meNow, await readAll(meNow)); $('msEdit').close(); }
+  try { const { rows } = await whenNotBusy(() => storeNow.removeChecks([editing.id])); render(meNow, (rows || mainOnScreen().filter((r) => r.id !== editing.id)).concat(paperOnScreen())); $('msEdit').close(); }
   catch (err) { $('msEditSave').disabled = false; $('msEditDelete').disabled = false; msg.textContent = errorText(err); }
 }
 // The profile (js/profile.mjs): read once per sign-in; the facts list shows it.
@@ -506,10 +535,12 @@ async function saveProfile(e) {
   if (born !== null && (!Number.isInteger(born) || born < 1900 || born > new Date().getFullYear())) { msg.textContent = `Enter a year of birth from 1900 to ${new Date().getFullYear()}, or leave it empty.`; $('msProfileBorn').focus(); return; }
   const answers = { knee: pick('p-knee'), born, sex: pick('p-sex'), note: $('msProfileNote').value };
   if (!answers.knee && answers.born === null && !answers.sex && !answers.note.trim()) { msg.textContent = 'Fill in at least one field, or choose Cancel.'; return; }
-  $('msProfileSave').disabled = true; $('msProfileClear').disabled = true; msg.textContent = 'Saving to your Google Drive...';
+  $('msProfileSave').disabled = true; $('msProfileClear').disabled = true;
+  await whenFree(msg);
+  msg.textContent = 'Saving to your Google Drive...';
   try {
     if (!profileSheet) profileSheet = openProfile(storeNow);
-    profileNow = await writeProfile(profileSheet, answers);
+    profileNow = await whenNotBusy(() => writeProfile(profileSheet, answers));
     facts(meNow, rowsNow);
     $('msProfile').close();
   } catch (err) { msg.textContent = errorText(err); $('msProfileSave').disabled = false; $('msProfileClear').disabled = false; }
@@ -517,8 +548,10 @@ async function saveProfile(e) {
 async function removeProfile() {
   if (!window.confirm('Remove your profile from your Google Drive? Your results stay. The empty "My Knee Score profile" spreadsheet stays in your Drive; delete it there if you like.')) return;
   const msg = $('msProfileMsg');
-  $('msProfileSave').disabled = true; $('msProfileClear').disabled = true; msg.textContent = 'Removing from your Google Drive...';
-  try { await clearProfile(profileSheet || (profileSheet = openProfile(storeNow)), storeNow); profileNow = null; facts(meNow, rowsNow); $('msProfile').close(); }
+  $('msProfileSave').disabled = true; $('msProfileClear').disabled = true;
+  await whenFree(msg);
+  msg.textContent = 'Removing from your Google Drive...';
+  try { await whenNotBusy(() => clearProfile(profileSheet || (profileSheet = openProfile(storeNow)), storeNow)); profileNow = null; facts(meNow, rowsNow); $('msProfile').close(); }
   catch (err) { msg.textContent = errorText(err); $('msProfileSave').disabled = false; $('msProfileClear').disabled = false; }
 }
 
@@ -541,7 +574,12 @@ function dialogs() {
     window.print();
   });
   window.addEventListener('afterprint', () => document.body.classList.remove('ms-print-report'));
-  $('msEditForm').addEventListener('change', (e) => { if (e.target.name === 'e-mode') showMode(); else editScoreLine(); });
+  // A change clears what the last Save said (a refusal or an error), unless a save is running (Dinis, 17 Dec 2026:
+  // "that looks stuck (I was changing the data)").
+  $('msEditForm').addEventListener('change', (e) => {
+    if (!$('msEditSave').disabled) $('msEditMsg').textContent = '';
+    if (e.target.name === 'e-mode') showMode(); else editScoreLine();
+  });
   $('msEditNote').addEventListener('input', () => noteCount($('msEditNote'), $('msEditNoteCount')));
   $('msProfileNote').addEventListener('input', () => noteCount($('msProfileNote'), $('msProfileNoteCount')));
   $('msEditForm').addEventListener('submit', saveEdit);

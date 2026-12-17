@@ -628,5 +628,46 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       await pg.waitForFunction(() => [...document.querySelectorAll('.act-list li.act-bad')].some((li) => /· failed ·/.test(li.textContent)));
       assert.equal(await pg.evaluate(() => [...document.querySelectorAll('.act-now')].some((n) => !n.hidden && n.offsetParent)), false, 'nothing is shown as running');
     });
+    await t.test('Save while the paper scores still load: it waits and says so, then saves; no busy refusal (Dinis, 17 Dec)', async () => {
+      const pg = await page(browser, { seed: SEED, listDelay: 2500 }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      await pg.click('#msLatestReport'); await pg.waitForSelector('#msReport[open]');
+      await pg.click('#msReportEdit'); await pg.waitForSelector('#msEdit[open]');
+      await pg.check('input[name="e-q1"][value="10"]');
+      await pg.click('#msEditSave');
+      await pg.waitForFunction(() => /Waiting for your paper scores and profile/.test(document.getElementById('msEditMsg').textContent));
+      assert.equal(await pg.evaluate(() => window.__drive.calls.save), 0, 'nothing is sent while the reads run');
+      await pg.waitForSelector('#msEdit:not([open])', { state: 'attached', timeout: 15000 });
+      assert.equal(await pg.evaluate(() => window.__drive.calls.save), 1);
+      assert.equal(await pg.textContent('#msScore'), '79');
+    });
+    await t.test('after a Save the list is rebuilt from what was written, without reading Drive again (D2)', async () => {
+      const pg = await page(browser, { seed: SEED }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      await pg.waitForFunction(() => window.__drive.calls.sheet >= 2); // the paper and profile reads have run
+      const reads = await pg.evaluate(() => window.__drive.calls.history);
+      await pg.click('#msLatestReport'); await pg.waitForSelector('#msReport[open]');
+      await pg.click('#msReportEdit'); await pg.waitForSelector('#msEdit[open]');
+      await pg.check('input[name="e-q1"][value="10"]');
+      await pg.click('#msEditSave');
+      await pg.waitForSelector('#msEdit:not([open])', { state: 'attached' });
+      assert.equal(await pg.evaluate(() => window.__drive.calls.history), reads, 'no second read of the results');
+      assert.equal(await pg.textContent('#msScore'), '79');
+      assert.equal(await pg.$$eval('#msRawBody tr, #msList li, .ms-row', (r) => r.length) >= 2, true);
+    });
+    await t.test('a message from a failed Save is cleared when an answer changes (D1, "that looks stuck")', async () => {
+      const pg = await page(browser, { seed: SEED, save: 1 }, '/my-scores.html');
+      await pg.click('#msGo');
+      await pg.waitForSelector('#msHave:not([hidden])');
+      await pg.click('#msLatestReport'); await pg.waitForSelector('#msReport[open]');
+      await pg.click('#msReportEdit'); await pg.waitForSelector('#msEdit[open]');
+      await pg.check('input[name="e-q1"][value="10"]');
+      await pg.click('#msEditSave');
+      await pg.waitForFunction(() => /could not/i.test(document.getElementById('msEditMsg').textContent));
+      await pg.check('input[name="e-q2"][value="10"]');
+      assert.equal(await pg.textContent('#msEditMsg'), '');
+    });
   } finally { await browser.close(); }
 });
