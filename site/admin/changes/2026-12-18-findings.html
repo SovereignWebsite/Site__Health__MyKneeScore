@@ -63,7 +63,7 @@
 <ul>
 <li><b>Where these came from.</b> cl-8.omkneehealth.synthetic, the site's synthetic user, reported three findings from its runs on 18 December 2026 (Site__Agent__Synthetic-Users, <code>site/factory/dinis-cruz/cl-8/omkneehealth.synthetic/runs/2026-12-18/report.md</code>, commits bc495e7 and c602e7e).</li>
 <li><b>SY-2, fixed: no question count before the questions.</b> The step before the questions, "Keep your results in your own Google Drive", showed "Question 1 of 10" and the first part of the progress bar filled. Both are now hidden until the questions start.</li>
-<li><b>SY-3, fixed: the last saved score updates after a save.</b> Signed in, after the test saved a new result, the line "Your last saved score" on the home page still named the earlier result. It now names the one just saved, drawn from the list the save already reads, with no extra request to Google.</li>
+<li><b>SY-3, fixed: the last saved score updates after a save.</b> Signed in, after the test saved a new result, the line "Your last saved score" on the home page still named the earlier result. It is now redrawn after each save and names your newest result by test date: usually the one just saved, but a result saved with an earlier date in Options leaves the newer one in place. It is drawn from the list the save already reads, with no extra request to Google.</li>
 <li><b>SY-1, kept as it is.</b> On pages that load Google's sign-in script, the browser console notes that the script tried to add a style and the page's Content Security Policy (<code>style-src 'self'</code>) refused it. Nothing visible breaks. Allowing it would mean allowing inline styles on these pages, which weakens the policy, so it stays as it is.</li>
 </ul>
 
@@ -73,7 +73,7 @@
 <h2>How to check</h2>
 <ul>
 <li>Open the test without signing in: the first step shows no question count or progress; "Question 1 of 10" appears with question 1.</li>
-<li>Signed in, take the test: once it is saved, the home page's "Your last saved score" gives today's date.</li>
+<li>Signed in, take the test dated today: once it is saved, the home page's "Your last saved score" gives today's date.</li>
 <li>Two new browser tests cover these (<code>tests/ui-drive.test.mjs</code>); each fails without its fix.</li>
 </ul>
 
