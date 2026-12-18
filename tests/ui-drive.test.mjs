@@ -130,7 +130,13 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
     await t.test('without signing in, nothing is saved until the result screen button is used', async () => {
       const pg = await page(browser, {});
       await pg.click('[data-open-quiz]');
+      await pg.waitForSelector('#driveGate:not([hidden])');
+      // The step before the questions shows no question count or progress (SY-2); they appear with question 1.
+      assert.equal(await pg.isVisible('#progressMeta'), false);
+      assert.equal(await pg.isVisible('.progress-track'), false);
       await pg.click('#driveGateSkip');
+      await pg.waitForSelector('#progressMeta', { state: 'visible' });
+      assert.equal(await pg.textContent('#progressMeta'), 'Question 1 of 10');
       await answerAll(pg);
       assert.equal(await pg.evaluate(() => window.__drive.calls.signIn), 0);
       await pg.click('#driveSave');
@@ -226,6 +232,19 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.match(await pg.textContent('#heroMine'), /Your last saved score: 75 out of 100, Good/);
       assert.equal(await pg.getAttribute('#heroMine a', 'href'), 'my-scores.html');
       assert.equal(pg.url().endsWith('/'), true, 'stayed on the page');
+    });
+    await t.test('after a save, the hero line names the result just saved, not the earlier one (SY-3), with no extra read', async () => {
+      const pg = await page(browser, { seed: SEED });
+      await pg.click('#account');
+      await pg.waitForSelector('#heroMine:not([hidden])');
+      assert.match(await pg.textContent('#heroMine'), /on 20 Nov 2026\./);
+      await pg.click('[data-open-quiz]');
+      await answerAll(pg);
+      await pg.waitForFunction(() => window.__drive.saved.length === 3);
+      const today = await pg.evaluate(() => new Date(window.__drive.saved.at(-1).savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
+      await pg.waitForFunction((d) => document.getElementById('heroMine').textContent.includes(`on ${d}.`), today);
+      assert.doesNotMatch(await pg.textContent('#heroMine'), /20 Nov 2026/);
+      assert.equal(await pg.evaluate(() => window.__drive.calls.history), 2, 'one read at sign-in, one after the save: none extra');
     });
     await t.test('My area: your data folded (facts, raw table, CSV, sign out), one result shows no trend yet', async () => {
       const pg = await page(browser, { seed: SEED }, '/my-scores.html');

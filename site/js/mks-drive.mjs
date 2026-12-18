@@ -48,15 +48,19 @@ async function start() {
   }
   function show(items) { fill(list, items, 5); list.hidden = items.length === 0; all.hidden = items.length === 0; }
   // The hero line for a signed-in person: their last saved score, with links to My area and its report.
+  // Drawn from items already read (newest first), so a save can redraw it without reading again (synthetic user, SY-3).
+  function drawHero(items) {
+    if (!items.length || !user) { mine.hidden = true; return; }
+    const s = scoreOf(items[0].answers);
+    mine.replaceChildren(document.createTextNode(`Your last saved score: ${s} out of 100, ${bandOf(s).name}, on ${new Date(items[0].savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. `),
+      Object.assign(document.createElement('a'), { href: 'my-scores.html', textContent: 'Open My area and your report' }));
+    mine.hidden = false;
+  }
   async function heroLine() {
     try {
       const items = newestFirst(await store.history());
       if (user) opts.setItems(items);
-      if (!items.length || !user) { mine.hidden = true; return; }
-      const s = scoreOf(items[0].answers);
-      mine.replaceChildren(document.createTextNode(`Your last saved score: ${s} out of 100, ${bandOf(s).name}, on ${new Date(items[0].savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. `),
-        Object.assign(document.createElement('a'), { href: 'my-scores.html', textContent: 'Open My area and your report' }));
-      mine.hidden = false;
+      drawHero(items);
     } catch (err) {
       // Said, not hidden (review of 8d5a2f6): the code tells which failure it was.
       mine.replaceChildren(document.createTextNode(`Your saved scores could not be read: ${errorText(err)} `),
@@ -126,7 +130,7 @@ async function start() {
       say(dated ? `Saved to your Google Drive, dated ${dated}.` : 'Saved to your Google Drive.');
       if (user) btn.hidden = true;
       const items = await store.history();
-      show(items); opts.refresh(newestFirst(items));
+      show(items); opts.refresh(newestFirst(items)); drawHero(newestFirst(items));
     } catch (err) {
       savedFor = null;
       btn.hidden = false; btn.disabled = false; btn.textContent = label;

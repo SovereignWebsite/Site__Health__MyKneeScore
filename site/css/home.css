@@ -597,6 +597,8 @@
   /* Sign in with Google at the start of the test (js/mks-drive.mjs): shown in front of question 1. */
   .drive-gate { padding: clamp(2rem, 6vh, 4rem) 0; overflow-y: auto; flex: 1; }
   .quiz-app.gating .q-stage { display: none; }
+  /* The step before the questions is not question 1: no count or progress until the questions start (synthetic user, SY-2). */
+  .quiz-app.gating .progress-track, .quiz-app.gating .progress-meta { visibility: hidden; }
   .drive-gate-text { margin: 0.4rem 0 1.4rem; color: var(--text-muted); line-height: 1.6; }
   .drive-gate-text a { color: var(--green-ink); }
   .drive-gate-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
