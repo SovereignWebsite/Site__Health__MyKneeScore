@@ -5,8 +5,8 @@ at Dinis Cruz's request ("write all of that brief in this repo ... because I wan
 account, and I want to make sure that he's able to continue everything from there"). Read this, then README.md, then
 the release notes at https://mykneescore.health.sovereignweb.site/admin/changes/.
 
-**Moved to cl-8 on 16 December 2026.** The keeper is now cl-8.omkneehealth.mykneescore@dinis (gen 1,
-session_015gaHdbcUo9v78kEmMXFTHW), in the OmKneeHealth cell under cl-8.omkneehealth.conductor@dinis
+**Moved to cl-8 on 16 December 2026.** The keeper is now cl-8.omkneehealth.mykneescore@dinis (gen 2,
+session_015gaHdbXacqs4ofNBK7oEiA, from 18 December 2026; gen 1 was session_015gaHdbcUo9v78kEmMXFTHW), in the OmKneeHealth cell under cl-8.omkneehealth.conductor@dinis
 (session_015gaHdeZbVtPaFzEk2KeRWq). Its status area: SovereignWebsite/Site__Agent__Health,
 `site/factory/dinis-cruz/cl-8/omkneehealth.mykneescore/`. cl-1.health.mykneescore is paused. Sections 3 and 7 name
 the cl-8 reviewers and contacts; the cl-1 names elsewhere in this brief are history, kept as written.
