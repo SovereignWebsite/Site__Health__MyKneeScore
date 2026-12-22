@@ -68,10 +68,11 @@
 <li><b>Each copy names its own address.</b> When the site is built, the address in its <code>CNAME</code> file goes into every page's canonical and link-preview tags, the sitemap, <code>robots.txt</code>, <code>llms.txt</code> and the prompts on <a href="/agents/">Use with your AI</a>. On this site nothing changes. A fork, a test address or a move to a new domain changes one file. The rest of the pages stay the same in every copy, so a release merges into a fork cleanly.</li>
 <li><b>One wrong address fixed.</b> <code>robots.txt</code> pointed search engines at a sitemap on mykneescore.com, which this site is not yet served from. It now names this site's sitemap (rewritten per copy as above).</li>
 <li><b>One sentence made address-neutral.</b> On My scores, the note shown before sign-in loads no longer names this site's address.</li>
+<li><b>The privacy page names the addresses.</b> It now says that the Drive folder and files this site uses are shared by all four addresses, so signing in on any of them shows the same results (a note from code review).</li>
 </ul>
 
 <h2>What did not change</h2>
-<p>No question, score or result, and no wording other than that one note. The Google client, what it may reach, and where results are kept are the same: every address uses the one client, so a person signed in on any of them sees the same results in their own Drive. What is kept only in the browser stays separate for each address, as browsers keep it. Counting of visits is unchanged; it still counts this address only. The frozen API under <code>api/</code> is untouched.</p>
+<p>No question, score or result, and no wording other than that note and the privacy sentence. The Google client, what it may reach, and where results are kept are the same: every address uses the one client, so a person signed in on any of them sees the same results in their own Drive. What is kept only in the browser stays separate for each address, as browsers keep it. The build stops if the <code>CNAME</code> file holds anything but a host name (a note from the security scan). Counting of visits is unchanged; it still counts this address only. The frozen API under <code>api/</code> is untouched.</p>
 
 <h2>How to check</h2>
 <ul>

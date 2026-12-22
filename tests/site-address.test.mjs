@@ -92,3 +92,10 @@ test('the build still calls tools/site-address.mjs (build.mjs is a seeded file)'
   assert.match(b, /\.siteAddress\('_site'\)/);
   assert.ok(b.indexOf("siteAddress('_site')") > b.indexOf("cpSync('site', '_site'"), 'the hook runs after site/ is copied');
 });
+
+test('CNAME must be a host name: anything else stops the build (security, 22 Dec 2026)', () => {
+  for (const bad of ['test.mykneescore.com"><script>', 'Test.Example.com', 'host name.com', 'localhost', 'a.com/../x']) {
+    const d = site(bad);
+    try { assert.throws(() => siteAddress(d), /must be a host name/, bad); } finally { rmSync(d, { recursive: true, force: true }); }
+  }
+});

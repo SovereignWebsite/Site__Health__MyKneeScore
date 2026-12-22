@@ -23,7 +23,10 @@ const WHOLE = ['sitemap.xml', 'robots.txt', 'llms.txt'];
 export function addressOf(dir) {
   const f = join(dir, 'CNAME');
   const cname = existsSync(f) ? readFileSync(f, 'utf8').trim().split('\n')[0].trim().replace(/\/+$/, '') : '';
-  return cname ? `https://${cname}` : '';
+  if (!cname) return '';
+  // A host name, optionally with a path of plain segments (a github.io fork): nothing else is written into the pages.
+  if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$/.test(cname)) throw new Error(`site/CNAME must be a host name (and optional path), not: ${cname.slice(0, 80)}`);
+  return `https://${cname}`;
 }
 
 export function siteAddress(dir = '_site') {
