@@ -83,3 +83,12 @@ test('config.js: the page\'s own address when it is on the list, otherwise the o
   assert.equal((await at('https://elsewhere.example', 9)).config.origin, UPSTREAM);
   for (const o of ['https://test.mykneescore.com', 'https://mykneescore.com', UPSTREAM]) assert.ok(none.origins.includes(o), o);
 });
+
+// .github/ci/build.mjs is seeded by SovereignWebsite__IaC; an org apply could overwrite it and drop the hook silently.
+// Then a fork's pages would name this site's address again. This test turns that into a red build (conductor, 22 Dec 2026).
+test('the build still calls tools/site-address.mjs (build.mjs is a seeded file)', () => {
+  const b = readFileSync(new URL('../.github/ci/build.mjs', import.meta.url), 'utf8');
+  assert.match(b, /resolve\('tools\/site-address\.mjs'\)/);
+  assert.match(b, /\.siteAddress\('_site'\)/);
+  assert.ok(b.indexOf("siteAddress('_site')") > b.indexOf("cpSync('site', '_site'"), 'the hook runs after site/ is copied');
+});

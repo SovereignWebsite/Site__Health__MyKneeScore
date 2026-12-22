@@ -244,6 +244,10 @@ don't get major conflicts)". Since v0.1.50 a fork differs from this repository i
 - **Taking a release:** in the fork, `git fetch upstream && git merge upstream/dev`. Only CNAME and robots.txt can
   conflict; keep the fork's. A fork that changed page addresses by hand before v0.1.50 takes upstream's copy of those
   files once (`git checkout upstream/dev -- site` then restore its CNAME and robots.txt) and from then on merges cleanly.
+- **The hook lives in a seeded file:** `.github/ci/build.mjs` is seeded by SovereignWebsite__IaC and has four lines of
+  this site's own that call `tools/site-address.mjs`. No step this site owns runs after the build, so it stays there.
+  An org apply that overwrites build.mjs would drop it; `tests/site-address.test.mjs` then fails, so put the lines
+  back. The conductor is passing the hook to the seed's keeper so it can go upstream.
 - **Check before a push:** `bash tools/check.sh` in the fork builds with the fork's CNAME, so the link checks run on
   the fork's own address.
 
