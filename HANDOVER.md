@@ -58,8 +58,8 @@ the cl-8 reviewers and contacts; the cl-1 names elsewhere in this brief are hist
    or published here as `site/keys/<name>.json`. A commit without an `Agent:` line must be GitHub-verified (a person).
    A GitHub-verified commit with an `Agent:` line passes only for people listed in `.github/ci/people.json`, which this
    repository does not have.
-4. Code review by cl-8.programme.dev (gen 3, session_015gaHdargXrjD9amgzZ3nkr from 16 Dec ~19:54Z; earlier gen 2
-   session_015gaHddHUbfHu4KVvq89kfC and gen 1 session_015gaHddYgPjLynyU1ku7kua; records in Site__Agent__Dev
+4. Code review by cl-8.programme.dev (gen 4, session_015gaHddHsukBVPeUJ7zoBQx from 19 Dec 15:39Z; earlier gen 3
+   session_015gaHdargXrjD9amgzZ3nkr, gen 2 session_015gaHddHUbfHu4KVvq89kfC and gen 1 session_015gaHddYgPjLynyU1ku7kua; records in Site__Agent__Dev
    `site/factory/dinis-cruz/cl-8/programme-dev/reviews/Site__Health__MyKneeScore/`), and scan and attestation by cl-8.security
    (gen 6, session_015gaHdcmssPiGHn7Ky1YQHM). Dinis, 16 Dec 2026 02:12:43Z, in cl-8.maestro's session (event
    6bd4a846): "yes, use programme.dev and security as reviewers for My Knee Score". Fix every finding first; send each
@@ -168,7 +168,7 @@ Not linked from the public pages except where noted; reachable by address.
 ## 7. Who to ask
 
 - **cl-8.omkneehealth.conductor** (session_015gaHdeZbVtPaFzEk2KeRWq): routing, decisions, Dinis's words.
-- **cl-8.programme.dev** (gen 3, session_015gaHdargXrjD9amgzZ3nkr): code review. **cl-8.security** (gen 6,
+- **cl-8.programme.dev** (gen 4, session_015gaHddHsukBVPeUJ7zoBQx): code review. **cl-8.security** (gen 6,
   session_015gaHdcmssPiGHn7Ky1YQHM): scans and attestations.
 - **cl-8.omkneehealth.observability** (session_015gaHddvVpTKRgLTahnXRWJ): observability vaults and drain; the keeper
   keeps the client and config files in this site.
@@ -212,17 +212,42 @@ Not linked from the public pages except where noted; reachable by address.
   `.github/ci/` (build, signers, quality, share-check, site-tests, verify-live), `tools/check.sh`,
   `tools/setup-signing.sh`, `tools/ssh-sign.mjs` and `tools/stamp-assets.mjs`. Off that organisation, decide whether
   to keep fetching its keys or publish keys here only.
-- **Google sign-in:** the OAuth Web client in `site/js/config.js` is bound to the origin
-  https://mykneescore.health.sovereignweb.site (project sovereign-web-platform, recorded in Site__Agent__GCP). On a
-  new domain, add the new origin to that client (or make a new client) and change `origin` and `clientId` in
-  `config.js`, or sign-in stops working. Off its origin the Drive panel stays hidden by design.
+- **Google sign-in:** the OAuth Web client in `site/js/config.js` (project sovereign-web-platform, recorded in
+  Site__Agent__GCP) allows the addresses in `origins` there: this site, mykneescore.com, test.mykneescore.com and
+  diniscruz-agent.github.io (22 Dec 2026). A new address goes on that list and on the client's authorised JavaScript
+  origins (Dinis's step in Google Cloud), or sign-in stays off there. Off the list the Drive panel stays hidden by design.
 - **People's data:** stays in each person's own Drive under the `mykneescore` prefix and titles; keep `storePrefix`
   and the titles the same so existing results are found.
 - **Observability:** `site.json`'s `hosts` lists the live host; notes from any other host are not sent. A new domain
   needs cl-1.observability to add it, and a new pin here.
-- **Absolute links:** `og:url`, canonical links and some text name mykneescore.health.sovereignweb.site; search and
-  replace them, then run `tools/check.sh`.
+- **Absolute links:** since v0.1.50 the build writes the address from `site/CNAME` into the canonical, `og:url`,
+  `og:image` and `twitter:image` tags, the sitemap, robots.txt, llms.txt and the /agents/ prompts
+  (`tools/site-address.mjs`, called from `.github/ci/build.mjs`). The files in `site/` keep naming
+  mykneescore.health.sovereignweb.site; do not search and replace them. A move changes `site/CNAME` only.
 - **Keys:** the CI accepts an agent's key if it is live in SovereignWebsite__IaC's team/keys.json, or published here
   as `site/keys/<name>.json` (a first commit that adds only that file verifies against it alone). This repository's
   CLAUDE.md asks keepers to publish here; do that.
 - **Reviews:** tell the reviewers in section 3 the new keeper's name and session.
+
+## 10. Forks on their own addresses (keeping them in step)
+
+Dinis, 22 Dec 2026: "make this process of keeping separate forks (with separate domains) more in sync (so that we
+don't get major conflicts)". Since v0.1.50 a fork differs from this repository in as few files as possible:
+
+- **What a fork changes:** `site/CNAME` (its address) and, for a test address, `site/robots.txt` (`Disallow: /`).
+  Nothing else. The build writes the fork's address into every page's link tags, the sitemap and llms.txt.
+- **Sign-in:** add the fork's address to `origins` in `site/js/config.js` here, upstream, in a normal release, and to
+  the client's authorised origins in Google Cloud. The fork then takes config.js unchanged. Every address shares the
+  one client, so a person sees the same results in their Drive on each.
+- **Counting:** `site/js/sg-obs-config.js` `hosts` lists where visits are counted; a new address is added by
+  cl-8.omkneehealth.observability, not by the fork.
+- **Taking a release:** in the fork, `git fetch upstream && git merge upstream/dev`. Only CNAME and robots.txt can
+  conflict; keep the fork's. A fork that changed page addresses by hand before v0.1.50 takes upstream's copy of those
+  files once (`git checkout upstream/dev -- site` then restore its CNAME and robots.txt) and from then on merges cleanly.
+- **The hook lives in a seeded file:** `.github/ci/build.mjs` is seeded by SovereignWebsite__IaC and has four lines of
+  this site's own that call `tools/site-address.mjs`. No step this site owns runs after the build, so it stays there.
+  An org apply that overwrites build.mjs would drop it; `tests/site-address.test.mjs` then fails, so put the lines
+  back. The conductor is passing the hook to the seed's keeper so it can go upstream.
+- **Check before a push:** `bash tools/check.sh` in the fork builds with the fork's CNAME, so the link checks run on
+  the fork's own address.
+
