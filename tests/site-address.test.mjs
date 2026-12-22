@@ -90,7 +90,9 @@ test('the build still calls tools/site-address.mjs (build.mjs is a seeded file)'
   const b = readFileSync(new URL('../.github/ci/build.mjs', import.meta.url), 'utf8');
   assert.match(b, /resolve\('tools\/site-address\.mjs'\)/);
   assert.match(b, /\.siteAddress\('_site'\)/);
-  assert.ok(b.indexOf("siteAddress('_site')") > b.indexOf("cpSync('site', '_site'"), 'the hook runs after site/ is copied');
+  const copy = b.indexOf("cpSync('site', '_site'");
+  assert.ok(copy >= 0, 'the copy of site/ into _site is found (reworded in the seed? check the hook still runs after it)');
+  assert.ok(b.indexOf("siteAddress('_site')") > copy, 'the hook runs after site/ is copied');
 });
 
 test('CNAME must be a host name: anything else stops the build (security, 22 Dec 2026)', () => {
