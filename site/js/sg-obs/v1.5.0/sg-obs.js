@@ -1,4 +1,13 @@
-/* sg-obs v1.4.1: as v1.4.0, with the "What this page sent" panel made keyboard friendly. Nothing sent changes.
+/* sg-obs v1.5.0: as v1.4.1, and every note now says which site address it came from (host), so one report can tell a
+ * site and its copies apart (Dinis Cruz, 22 Dec 2026: "we are able to see on the stats which site has what"; 23 Dec:
+ * "can you do the fixes so that we get the logs from test.mykneescore.com and mykneescore.com").
+ *
+ * Change from v1.4.1 (cl-8.omkneehealth.observability@dinis): each note carries host: location.host, which is always one
+ * of the config's hosts (the client sends nothing elsewhere). No new data about the reader. Everything else is v1.4.1.
+ *
+ * v1.4.1's header follows.
+ *
+ * sg-obs v1.4.1: as v1.4.0, with the "What this page sent" panel made keyboard friendly. Nothing sent changes.
  *
  * From SovereignWebsite/Site__Template__Observability (cl-8.health.observability@dinis). Changes from v1.4.0, found
  * by cl-8.programme.dev on the Elbow and Shoulder sites:
@@ -53,7 +62,7 @@
       } catch (e) { return '' }
     }
     var common = function (type) {
-      var e = { v: 1, type: type, site: c.site, path: path, pv: pv, ref: ref, screen: w < 600 ? 'phone' : w < 1000 ? 'tablet' : 'desktop' }
+      var e = { v: 1, type: type, site: c.site, host: String(location.host).slice(0, 100), path: path, pv: pv, ref: ref, screen: w < 600 ? 'phone' : w < 1000 ? 'tablet' : 'desktop' }
       if (country) e.country = country
       var vid = visitor(); if (vid) e.vid = vid
       if (c.version) e.ver = String(c.version).slice(0, 20)

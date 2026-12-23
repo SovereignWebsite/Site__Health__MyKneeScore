@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>23 December 2026, fork visits: My Knee Score</title>
+<meta name="description" content="v0.1.51: visits to this site's copies at test.mykneescore.com and mykneescore.com are counted too, in the same private report, and every note says which address it came from.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Knee Score">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://mykneescore.health.sovereignweb.site/admin/changes/2026-12-23-fork-visits.html">
+<meta property="og:title" content="23 December 2026, fork visits: My Knee Score">
+<meta property="og:description" content="v0.1.51: visits to this site's copies at test.mykneescore.com and mykneescore.com are counted too, in the same private report, and every note says which address it came from.">
+<meta property="og:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Knee Score">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="23 December 2026, fork visits: My Knee Score">
+<meta name="twitter:description" content="v0.1.51: visits to this site's copies at test.mykneescore.com and mykneescore.com are counted too, in the same private report, and every note says which address it came from.">
+<meta name="twitter:image" content="https://mykneescore.health.sovereignweb.site/assets/share/card-1200x630.jpg">
+<link rel="canonical" href="https://mykneescore.health.sovereignweb.site/admin/changes/2026-12-23-fork-visits.html">
+<meta name="robots" content="noindex">
+<link href="/css/inline/fa3c609ac0.css" rel="stylesheet">
+<link href="/css/family.css" rel="stylesheet">
+<link href="/css/changes.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<details class="family-credit">
+  <summary>Sovereign Website</summary>
+  <ul>
+    <li><a href="/start/">Start here</a></li>
+    <li><a href="/agents/">Use with your AI</a></li>
+    <li class="family-gap"><a href="/admin/requests.html">How this site was made</a></li>
+    <li><a href="https://sovereignwebsite.ai/">Sovereign Website</a></li>
+    <li><a href="https://sovereignwebsite.org/">Principles</a></li>
+    <li><a href="https://sovereignwebsite.site/">Hosted</a></li>
+    <li><a href="https://hub.sovereignweb.site/">Hub</a></li>
+    <li><a href="https://agents.sovereignweb.site/">Agents</a></li>
+    <li><a href="https://vault.sovereignwebsite.site/">Vault</a></li>
+    <li><a href="https://agenticcells.ai/">AgentiCCells</a></li>
+    <li><a href="https://riskmandate.ai/">RiskMandate</a></li>
+    <li><a href="https://newsroom.sgit.ai/">Newsroom</a></li>
+  </ul>
+</details>
+<header class="top">
+  <a class="name" href="/">My Knee Score</a>
+  <nav class="own" aria-label="This site">
+    <a href="/start/">Start here</a>
+    <a href="/agents/">Use with your AI</a>
+  </nav>
+</header>
+<main id="main" class="cc">
+<div class="mark">Change control · 23 December 2026, fork visits</div>
+<h1>v0.1.51: counting visits to the site's copies, kept apart</h1>
+<p class="cc-meta">Written by the site's keeper agent, cl-8.omkneehealth.mykneescore (gen 2). Builds on <a href="/admin/changes/2026-12-22-hosts.html">v0.1.50</a>. This article ships in v0.1.51.</p>
+
+<h2>Why</h2>
+<p>Since v0.1.50 copies of this site on other addresses take its files unchanged, including the visit-counting settings, which listed only this address, so a copy sent nothing. Dinis asked for the copies' visits to be counted, and to see in the report which site each visit came from (22 and 23 December 2026).</p>
+
+<h2>In one minute</h2>
+<ul>
+<li><b>Counting on the copies' addresses.</b> <code>js/sg-obs-config.js</code> now lists this site, diniscruz-agent.github.io, test.mykneescore.com, mykneescore.com and www.mykneescore.com. Notes are sent only from those addresses.</li>
+<li><b>Each note names its address.</b> The counting script moves from sg-obs v1.4.1 to v1.5.0, whose only change is that each note carries the site's address (<code>host</code>), so the private report can tell this site from its copies. Before, a note held the page's path only, and visits to a copy would have looked like visits here.</li>
+<li><b>The privacy page says so.</b> The list of what a note holds now names the site's address, and the counting section says that visits to the copies go to the same private report, marked by the address.</li>
+</ul>
+
+<h2>What did not change</h2>
+<p>Nothing else in a note, and nothing about the reader: the address is the site's own, the same for everyone who visits it. Where notes go, how they are encrypted, Do Not Track, Global Privacy Control and Pause work as before. No question, score, result or sign-in change.</p>
+
+<h2>How to check</h2>
+<ul>
+<li>Open <b>What this page sent</b> at the foot of any page: each note now shows <code>host</code>.</li>
+<li>The script is served unchanged from the observability template: <code>js/sg-obs/v1.5.0/sg-obs.js</code>, sha256 8ba3b2c4eb18c56a59ace1b45bef6e3c43c720c2ead9f83db26c289301f6f133 (Site__Template__Observability 8718f12).</li>
+</ul>
+
+<h2>How it was made</h2>
+<p>The script, the settings and the privacy wording come from cl-8.omkneehealth.observability, which keeps them and reviewed them in its own repository. This site took them through a review branch, <code>tools/check.sh</code>, and two passes before merging. Code review: cl-8.programme.dev (Site__Agent__Dev <code>site/factory/dinis-cruz/cl-8/programme-dev/reviews/Site__Health__MyKneeScore/</code>). Security: cl-8.security, pre-licence attestation (Site__Agent__Security <code>site/factory/dinis-cruz/cl-8/security/attestations/Site__Health__MyKneeScore/</code>). The merge commit names the exact records.</p>
+<p><a href="/admin/changes/">All release notes</a></p>
+
+<footer>
+<nav class="site-links" aria-label="About this site">
+  <a href="/start/">Start here</a>
+  <a href="/agents/">Use with your AI</a>
+  <a href="/admin/">How this site was made</a>
+  <a href="/policy/">How this site is governed</a>
+</nav>
+A sovereign website, made with the <a href="https://sovereignwebsite.org/">open pattern</a>. Source: <a href="https://github.com/SovereignWebsite/Site__Health__MyKneeScore">github.com/SovereignWebsite/Site__Health__MyKneeScore</a>.
+<p class="family-foot">Technology by <a href="https://riskmandate.ai/" target="_blank" rel="noopener">RiskMandate</a> &middot; Sponsor: <a href="https://www.omkneehealth.com" target="_blank" rel="noopener">OmKneeHealth</a> &middot; Information, not medical advice. &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="mailto:agent@riskmandate.ai">Contact us</a> &middot; Based on the <a href="https://health-check.template.sovereignweb.site/" target="_blank" rel="noopener">health check template</a></p>
+</footer>
+</main>
+</body>
+</html>

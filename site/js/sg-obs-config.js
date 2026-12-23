@@ -1,11 +1,15 @@
-// sg-obs config (Site__Template__Observability sites/mykneescore.health.sovereignweb.site/site.json, 790227c; country from ab193bd; visitor from 6c57829).
+// sg-obs config, hosts from site.json at client v1.5.0 (test.mykneescore.com, mykneescore.com, www.mykneescore.com added 23 Dec 2026). From (Site__Template__Observability sites/mykneescore.health.sovereignweb.site/site.json, 790227c; country from ab193bd; visitor from 6c57829).
 // Public on purpose: each lane token can only append, and the key can only encrypt.
 window.SG_OBS_CONFIG = {
  "about": "sg-obs public config for mykneescore.health.sovereignweb.site (cl-1.observability@dinis, 15 December 2026). Public on purpose: each append token can only write to its lane, and the key can only encrypt. Copied from Site__Template__Observability 790227c, with enabled set to true once privacy.html said so.",
  "enabled": true,
  "site": "mykneescore.health.sovereignweb.site",
  "hosts": [
-  "mykneescore.health.sovereignweb.site"
+  "mykneescore.health.sovereignweb.site",
+  "diniscruz-agent.github.io",
+  "test.mykneescore.com",
+  "mykneescore.com",
+  "www.mykneescore.com"
  ],
  "endpoint": "https://dev.send.sgraph.ai",
  "vault_id": "looofvb7",

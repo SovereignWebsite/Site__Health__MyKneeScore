@@ -89,7 +89,7 @@ a plan for any wide change goes to the conductor before building (v0.1.32 remove
 - `site/js/paper.mjs`, `site/js/profile.mjs`: the paper-scores and "about you" sheets.
 - `site/js/test-options.mjs`, `site/js/home-quiz.js`: the test and its options. Scoring is the original page's own
   code (`finish()` in home-quiz.js); `site/js/score.mjs` repeats it for saved results.
-- `site/js/obs.mjs`, `site/js/sg-obs-config.js`, `site/js/sg-obs/v1.4.1/sg-obs.js`: observability (section 6).
+- `site/js/obs.mjs`, `site/js/sg-obs-config.js`, `site/js/sg-obs/v1.5.0/sg-obs.js`: observability (section 6).
 - `site/js/mks-timings.mjs`, `site/js/mks-debug.mjs`: request timings and debug mode (section 5).
 - `site/js/mks-activity.mjs`, `site/js/mks-steps.mjs`, `site/css/activity.css`: the request running now under each status
   line, and in debug mode the requests for that step, in plain words (section 5; since v0.1.42).
@@ -120,7 +120,8 @@ Not linked from the public pages except where noted; reachable by address.
 
 ## 6. Monitoring: observability
 
-- **On:** since v0.1.28 (15 Dec 2026, ~17:25 UTC), on every public page (not `/admin/`). Client sg-obs v1.4.1 since v0.1.41
+- **On:** since v0.1.28 (15 Dec 2026, ~17:25 UTC), on every public page (not `/admin/`). Client sg-obs v1.5.0 since v0.1.51
+  (23 Dec 2026; each note carries the site's address, `host`, so the report splits this site from its copies), before that v1.4.1 since v0.1.41
   (16 Dec 2026) from SovereignWebsite/Site__Template__Observability (f393b7a, sha256 00243a8e…, as in its
   `client/SHA256SUMS`), served unchanged from this site. v1.4.1 is v1.4.0 (6c57829, sha256 b7c3053e…) with the
   "What this page sent" panel closing on Escape and returning focus; nothing sent changes.
@@ -239,8 +240,9 @@ don't get major conflicts)". Since v0.1.50 a fork differs from this repository i
 - **Sign-in:** add the fork's address to `origins` in `site/js/config.js` here, upstream, in a normal release, and to
   the client's authorised origins in Google Cloud. The fork then takes config.js unchanged. Every address shares the
   one client, so a person sees the same results in their Drive on each.
-- **Counting:** `site/js/sg-obs-config.js` `hosts` lists where visits are counted; a new address is added by
-  cl-8.omkneehealth.observability, not by the fork.
+- **Counting:** `site/js/sg-obs-config.js` `hosts` lists where visits are counted (since v0.1.51: this site,
+  diniscruz-agent.github.io, test.mykneescore.com, mykneescore.com, www.mykneescore.com). Notes carry the address, so
+  the report splits them. A new address is added by cl-8.omkneehealth.observability, not by the fork.
 - **Taking a release:** in the fork, `git fetch upstream && git merge upstream/dev`. Only CNAME and robots.txt can
   conflict; keep the fork's. A fork that changed page addresses by hand before v0.1.50 takes upstream's copy of those
   files once (`git checkout upstream/dev -- site` then restore its CNAME and robots.txt) and from then on merges cleanly.
