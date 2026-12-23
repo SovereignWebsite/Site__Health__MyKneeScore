@@ -153,7 +153,10 @@ test('Drive panel flows in the browser', { skip: !chromium && 'Playwright is not
       assert.equal(JSON.parse(await pg.evaluate(() => localStorage.getItem('sg.obs.vid'))).id, vids[0]);
       const notes = await pg.evaluate(() => window.SGObs.sent().map((n) => n.note));
       assert.ok(notes.some((n) => n.type === 'view'));
-      for (const n of notes) assert.deepEqual(Object.keys(n).filter((k) => !['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'agent', 'name', 'value', 'ver', 'via', 'country', 'vid'].includes(k)), []);
+      for (const n of notes) assert.deepEqual(Object.keys(n).filter((k) => !['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'agent', 'name', 'value', 'ver', 'via', 'country', 'vid', 'host'].includes(k)), []);
+      // sg-obs v1.5.0: every note names the site's address, the page's own host (so the report splits this site from its copies).
+      const host = await pg.evaluate(() => location.host);
+      assert.ok(notes.every((n) => n.host === host), 'host on every note is the page\'s own');
       assert.equal(await pg.$$eval('[data-sg-obs-panel] button', (b) => b.length), 1);
     });
     await t.test('signed in at the start with earlier scores: the card lists them before question 1', async () => {
